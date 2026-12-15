@@ -199,7 +199,8 @@ export function DraftScreen() {
   const openSetupScreen = useGameStore((s) => s.openSetupScreen);
   const startDraftMatch = useGameStore((s) => s.startDraftMatch);
 
-  const pool = useMemo(() => DRAFT_CHARACTERS.map(enrichCharacter), []);
+  const catalogVersion = useGameStore((s) => s.catalogVersion);
+  const pool = useMemo(() => DRAFT_CHARACTERS.map(enrichCharacter), [catalogVersion]);
   const byId = useMemo(() => Object.fromEntries(pool.map((c) => [c.id, c])), [pool]);
 
   const [selId, setSelId] = useState<string>(() => byId['shuuya-gouenji']?.id ?? pool[0]!.id);

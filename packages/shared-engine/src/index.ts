@@ -10,4 +10,5 @@ export * from './ai';
 export * from './squadCode';
 export * from './protocol';
 export * from './puzzles';
+export * from './superOnzeParser';
 export * from './draftCatalog';

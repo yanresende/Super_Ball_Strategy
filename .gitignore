@@ -5,6 +5,7 @@ build/
 .wrangler/
 .env
 .env.local
+apps/server/data/
 coverage/
 *.log
 .DS_Store

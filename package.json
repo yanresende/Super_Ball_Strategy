@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "pnpm --filter @raio-tatico/web dev",
     "dev:server": "pnpm --filter @raio-tatico/server dev",
+    "start": "pnpm --filter @raio-tatico/server start",
+    "db:seed": "pnpm --filter @raio-tatico/server db:seed",
     "build": "pnpm -r build",
     "test": "pnpm --filter @raio-tatico/shared-engine test",
     "typecheck": "pnpm -r typecheck"

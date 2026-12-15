@@ -14,7 +14,17 @@
    "mao-demoniaca",
    "punho-da-justica",
    "cabecada-megaton"
-  ]
+  ],
+  "tier": "S",
+  "stats": {
+   "chu": 78,
+   "dri": 62,
+   "def": 98,
+   "pas": 75,
+   "vel": 76,
+   "fol": 99
+  },
+  "ovr": 92
  },
  {
   "id": "shuuya-gouenji",
@@ -31,7 +41,17 @@
    "tempestade-explosiva",
    "tormenta-de-fogo",
    "investida-de-calor"
-  ]
+  ],
+  "tier": "S",
+  "stats": {
+   "chu": 97,
+   "dri": 85,
+   "def": 55,
+   "pas": 78,
+   "vel": 88,
+   "fol": 87
+  },
+  "ovr": 89
  },
  {
   "id": "yuuto-kidou",
@@ -51,7 +71,17 @@
    "passe-relampago-tatica-de-jogo",
    "zona-mortal",
    "passe-relampago"
-  ]
+  ],
+  "tier": "S",
+  "stats": {
+   "chu": 84,
+   "dri": 90,
+   "def": 78,
+   "pas": 97,
+   "vel": 84,
+   "fol": 88
+  },
+  "ovr": 89
  },
  {
   "id": "shirou-fubuki",
@@ -68,7 +98,17 @@
    "lobo-lendario",
    "chao-de-gelo",
    "anjo-da-neve"
-  ]
+  ],
+  "tier": "S",
+  "stats": {
+   "chu": 93,
+   "dri": 86,
+   "def": 91,
+   "pas": 80,
+   "vel": 95,
+   "fol": 89
+  },
+  "ovr": 90
  },
  {
   "id": "ichirouta-kazemaru",
@@ -85,7 +125,17 @@
    "danca-do-vento",
    "catavento-de-fogo",
    "bananeira-chute-banana"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 79,
+   "dri": 88,
+   "def": 82,
+   "pas": 83,
+   "vel": 96,
+   "fol": 88
+  },
+  "ovr": 86
  },
  {
   "id": "heigorou-kabeyama",
@@ -102,7 +152,17 @@
    "a-montanha",
    "gol-relampago",
    "barreira-de-pedra"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 65,
+   "dri": 52,
+   "def": 92,
+   "pas": 64,
+   "vel": 55,
+   "fol": 86
+  },
+  "ovr": 78
  },
  {
   "id": "ryuugo-someoka",
@@ -118,7 +178,17 @@
    "impacto-dragao",
    "impacto-wyvern",
    "matador-de-dragoes"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 89,
+   "dri": 74,
+   "def": 58,
+   "pas": 68,
+   "vel": 78,
+   "fol": 85
+  },
+  "ovr": 80
  },
  {
   "id": "kazuya-ichinose",
@@ -135,7 +205,17 @@
    "chute-espiral",
    "a-fenix",
    "pegaso-triplo"
-  ]
+  ],
+  "tier": "S",
+  "stats": {
+   "chu": 87,
+   "dri": 94,
+   "def": 81,
+   "pas": 92,
+   "vel": 89,
+   "fol": 82
+  },
+  "ovr": 90
  },
  {
   "id": "asuka-domon",
@@ -151,7 +231,17 @@
    "carrinho-mortal",
    "corte-vulcanico",
    "a-fenix"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 72,
+   "dri": 70,
+   "def": 88,
+   "pas": 76,
+   "vel": 79,
+   "fol": 84
+  },
+  "ovr": 83
  },
  {
   "id": "yuuki-tachimukai",
@@ -168,7 +258,17 @@
    "mao-demoniaca",
    "mao-invencivel",
    "mao-demoniaca-suprema"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 58,
+   "dri": 55,
+   "def": 92,
+   "pas": 68,
+   "vel": 70,
+   "fol": 86
+  },
+  "ovr": 85
  },
  {
   "id": "jousuke-tsunami",
@@ -184,7 +284,17 @@
    "impulso-tsunami",
    "a-onda",
    "torre-perfeita"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 84,
+   "dri": 70,
+   "def": 85,
+   "pas": 74,
+   "vel": 81,
+   "fol": 92
+  },
+  "ovr": 83
  },
  {
   "id": "yuuya-kogure",
@@ -200,7 +310,17 @@
    "ciclone-sonico",
    "torre-perfeita",
    "giro-das-sombras"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 58,
+   "dri": 76,
+   "def": 82,
+   "pas": 72,
+   "vel": 83,
+   "fol": 78
+  },
+  "ovr": 80
  },
  {
   "id": "touko-zaizen",
@@ -216,7 +336,17 @@
    "a-torre",
    "torre-perfeita",
    "borboleta-de-sonhos"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 70,
+   "dri": 72,
+   "def": 84,
+   "pas": 74,
+   "vel": 79,
+   "fol": 82
+  },
+  "ovr": 81
  },
  {
   "id": "rika-urabe",
@@ -232,7 +362,17 @@
    "chuva-de-rosas",
    "torre-de-osaka",
    "borboleta-de-sonhos"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 76,
+   "dri": 73,
+   "def": 52,
+   "pas": 68,
+   "vel": 75,
+   "fol": 76
+  },
+  "ovr": 74
  },
  {
   "id": "teppei-kurimatsu",
@@ -248,7 +388,17 @@
    "acelerador-turbo",
    "drible-ilusorio",
    "chute-cometa"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 64,
+   "dri": 79,
+   "def": 76,
+   "pas": 73,
+   "vel": 78,
+   "fol": 80
+  },
+  "ovr": 77
  },
  {
   "id": "shinichi-handa",
@@ -264,7 +414,17 @@
    "giro-atomico",
    "faisca-zigue-zague",
    "estrela-cadente"
-  ]
+  ],
+  "tier": "C",
+  "stats": {
+   "chu": 66,
+   "dri": 65,
+   "def": 62,
+   "pas": 67,
+   "vel": 68,
+   "fol": 69
+  },
+  "ovr": 66
  },
  {
   "id": "sakichi-shishido",
@@ -280,7 +440,17 @@
    "chute-explosivo",
    "bola-falsa",
    "confusao"
-  ]
+  ],
+  "tier": "C",
+  "stats": {
+   "chu": 64,
+   "dri": 66,
+   "def": 60,
+   "pas": 65,
+   "vel": 66,
+   "fol": 68
+  },
+  "ovr": 65
  },
  {
   "id": "ayumu-shourinji",
@@ -296,7 +466,17 @@
    "super-tornado-de-areia",
    "cabecada-kung-fu",
    "ataque-kung-fu"
-  ]
+  ],
+  "tier": "C",
+  "stats": {
+   "chu": 65,
+   "dri": 70,
+   "def": 64,
+   "pas": 63,
+   "vel": 74,
+   "fol": 67
+  },
+  "ovr": 67
  },
  {
   "id": "kuusuke-matsuno",
@@ -312,7 +492,17 @@
    "impulso-cruzado",
    "saque-rapido",
    "tempestade-veloz"
-  ]
+  ],
+  "tier": "C",
+  "stats": {
+   "chu": 70,
+   "dri": 72,
+   "def": 61,
+   "pas": 68,
+   "vel": 75,
+   "fol": 72
+  },
+  "ovr": 71
  },
  {
   "id": "jin-kageno",
@@ -328,7 +518,17 @@
    "giro-espiral",
    "costura-das-sombras",
    "corte-giratorio"
-  ]
+  ],
+  "tier": "C",
+  "stats": {
+   "chu": 54,
+   "dri": 58,
+   "def": 71,
+   "pas": 60,
+   "vel": 64,
+   "fol": 66
+  },
+  "ovr": 67
  },
  {
   "id": "kakeru-megane",
@@ -344,7 +544,17 @@
    "impacto-quatro-olhos",
    "azar",
    "escaneamento-de-ataque"
-  ]
+  ],
+  "tier": "C",
+  "stats": {
+   "chu": 45,
+   "dri": 48,
+   "def": 40,
+   "pas": 62,
+   "vel": 50,
+   "fol": 45
+  },
+  "ovr": 49
  },
  {
   "id": "toramaru-utsunomiya",
@@ -361,7 +571,17 @@
    "espada-gladiadora",
    "tempestade-do-tigre",
    "passe-perfeito-assistencia"
-  ]
+  ],
+  "tier": "S",
+  "stats": {
+   "chu": 92,
+   "dri": 91,
+   "def": 62,
+   "pas": 88,
+   "vel": 90,
+   "fol": 84
+  },
+  "ovr": 91
  },
  {
   "id": "seiya-tobitaka",
@@ -376,7 +596,17 @@
   "habilidades": [
    "ataque-do-falcao-vacuo-cortante",
    "chute-do-falcao"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 78,
+   "dri": 66,
+   "def": 91,
+   "pas": 68,
+   "vel": 82,
+   "fol": 87
+  },
+  "ovr": 84
  },
  {
   "id": "hiroto-kiyama",
@@ -393,7 +623,17 @@
    "queda-celestial",
    "big-bang",
    "supernova"
-  ]
+  ],
+  "tier": "S",
+  "stats": {
+   "chu": 96,
+   "dri": 88,
+   "def": 72,
+   "pas": 86,
+   "vel": 91,
+   "fol": 90
+  },
+  "ovr": 92
  },
  {
   "id": "ryuji-midorikawa",
@@ -409,7 +649,17 @@
    "impulso-relampago",
    "quebra-astros",
    "explosao-do-universo"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 80,
+   "dri": 87,
+   "def": 74,
+   "pas": 83,
+   "vel": 90,
+   "fol": 85
+  },
+  "ovr": 84
  },
  {
   "id": "akio-fudou",
@@ -426,7 +676,17 @@
    "pinguim-imperial-no-3",
    "armadilha-do-deslizamento",
    "passe-estrategico"
-  ]
+  ],
+  "tier": "S",
+  "stats": {
+   "chu": 83,
+   "dri": 91,
+   "def": 84,
+   "pas": 94,
+   "vel": 86,
+   "fol": 87
+  },
+  "ovr": 90
  },
  {
   "id": "jirou-sakuma",
@@ -444,7 +704,17 @@
    "pinguim-imperial-no-3",
    "deslize-imperial",
    "pinguim-imperial-no-2"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 88,
+   "dri": 84,
+   "def": 66,
+   "pas": 80,
+   "vel": 85,
+   "fol": 83
+  },
+  "ovr": 85
  },
  {
   "id": "terumi-afuro",
@@ -463,7 +733,17 @@
    "tempo-celestial",
    "asas-celestiais",
    "quebra-divina"
-  ]
+  ],
+  "tier": "S",
+  "stats": {
+   "chu": 93,
+   "dri": 95,
+   "def": 70,
+   "pas": 88,
+   "vel": 89,
+   "fol": 86
+  },
+  "ovr": 92
  },
  {
   "id": "kojirou-genda",
@@ -483,7 +763,17 @@
    "escudo-de-forca-total",
    "presas-bestiais",
    "broca-destruidora"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 60,
+   "dri": 58,
+   "def": 90,
+   "pas": 70,
+   "vel": 74,
+   "fol": 84
+  },
+  "ovr": 84
  },
  {
   "id": "osamu-saginuma",
@@ -502,7 +792,17 @@
    "buraco-de-minhoca",
    "lanca-gungnir",
    "ilusao-de-fogo"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 89,
+   "dri": 82,
+   "def": 88,
+   "pas": 76,
+   "vel": 83,
+   "fol": 88
+  },
+  "ovr": 86
  },
  {
   "id": "haruya-nagumo",
@@ -520,7 +820,17 @@
    "chama-atomica",
    "nevaca-de-fogo",
    "ataque-incandescente"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 91,
+   "dri": 86,
+   "def": 65,
+   "pas": 76,
+   "vel": 87,
+   "fol": 85
+  },
+  "ovr": 87
  },
  {
   "id": "fuusuke-suzuno",
@@ -538,7 +848,17 @@
    "impacto-do-norte",
    "nevaca-de-fogo",
    "barreira-de-gelo"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 90,
+   "dri": 87,
+   "def": 74,
+   "pas": 80,
+   "vel": 89,
+   "fol": 84
+  },
+  "ovr": 88
  },
  {
   "id": "paolo-bianchi",
@@ -557,7 +877,17 @@
    "espada-de-odin",
    "contra-ataque-catenaccio",
    "drible-meteoro"
-  ]
+  ],
+  "tier": "S",
+  "stats": {
+   "chu": 95,
+   "dri": 93,
+   "def": 72,
+   "pas": 89,
+   "vel": 92,
+   "fol": 90
+  },
+  "ovr": 93
  },
  {
   "id": "mark-kruger",
@@ -575,7 +905,17 @@
    "impulso-unicornio",
    "grande-fenix",
    "escudo-icaro"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 86,
+   "dri": 88,
+   "def": 79,
+   "pas": 89,
+   "vel": 86,
+   "fol": 88
+  },
+  "ovr": 87
  },
  {
   "id": "edgar-partinus",
@@ -592,7 +932,17 @@
   "habilidades": [
    "excalibur",
    "paladino"
-  ]
+  ],
+  "tier": "S",
+  "stats": {
+   "chu": 94,
+   "dri": 84,
+   "def": 64,
+   "pas": 82,
+   "vel": 85,
+   "fol": 86
+  },
+  "ovr": 88
  },
  {
   "id": "mac-roniejo",
@@ -610,7 +960,17 @@
    "samba-de-ataque",
    "drible-samba",
    "onda-amazonica"
-  ]
+  ],
+  "tier": "S",
+  "stats": {
+   "chu": 96,
+   "dri": 97,
+   "def": 68,
+   "pas": 87,
+   "vel": 94,
+   "fol": 92
+  },
+  "ovr": 95
  },
  {
   "id": "rococo-urupa",
@@ -629,7 +989,17 @@
    "mao-fantasma-x",
    "mao-da-alma",
    "explosao-x"
-  ]
+  ],
+  "tier": "S",
+  "stats": {
+   "chu": 96,
+   "dri": 84,
+   "def": 99,
+   "pas": 82,
+   "vel": 91,
+   "fol": 98
+  },
+  "ovr": 96
  },
  {
   "id": "masaru-gojou",
@@ -645,7 +1015,17 @@
    "ciclone",
    "carrinho-veloz",
    "passe-preciso"
-  ]
+  ],
+  "tier": "C",
+  "stats": {
+   "chu": 52,
+   "dri": 55,
+   "def": 74,
+   "pas": 64,
+   "vel": 62,
+   "fol": 72
+  },
+  "ovr": 69
  },
  {
   "id": "kazumichi-banjou",
@@ -661,7 +1041,17 @@
    "ciclone",
    "corte-deslizante",
    "marcacao-cerrada"
-  ]
+  ],
+  "tier": "C",
+  "stats": {
+   "chu": 50,
+   "dri": 54,
+   "def": 75,
+   "pas": 62,
+   "vel": 63,
+   "fol": 73
+  },
+  "ovr": 70
  },
  {
   "id": "saburou-daimonji",
@@ -677,7 +1067,17 @@
    "ciclone",
    "bloqueio-de-ferro",
    "interceptacao-rapida"
-  ]
+  ],
+  "tier": "C",
+  "stats": {
+   "chu": 48,
+   "dri": 50,
+   "def": 76,
+   "pas": 60,
+   "vel": 58,
+   "fol": 74
+  },
+  "ovr": 69
  },
  {
   "id": "daiki-narukami",
@@ -693,7 +1093,17 @@
    "ciclone",
    "deslize-veloz",
    "passe-curto"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 64,
+   "dri": 72,
+   "def": 75,
+   "pas": 73,
+   "vel": 74,
+   "fol": 75
+  },
+  "ovr": 74
  },
  {
   "id": "wataru-henmi",
@@ -709,7 +1119,17 @@
    "ciclone",
    "deslize-imperial",
    "passe-diagonal"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 68,
+   "dri": 74,
+   "def": 73,
+   "pas": 76,
+   "vel": 75,
+   "fol": 76
+  },
+  "ovr": 74
  },
  {
   "id": "yasuo-sakiyama",
@@ -725,7 +1145,17 @@
    "ciclone",
    "drible-rapido",
    "passe-em-profundidade"
-  ]
+  ],
+  "tier": "C",
+  "stats": {
+   "chu": 65,
+   "dri": 71,
+   "def": 68,
+   "pas": 72,
+   "vel": 72,
+   "fol": 73
+  },
+  "ovr": 71
  },
  {
   "id": "genichirou-doumen",
@@ -741,7 +1171,17 @@
    "zona-mortal",
    "ciclone",
    "passe-tatico"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 75,
+   "dri": 70,
+   "def": 72,
+   "pas": 75,
+   "vel": 71,
+   "fol": 74
+  },
+  "ovr": 73
  },
  {
   "id": "shuuichirou-jimon",
@@ -757,7 +1197,17 @@
    "chute-dos-cem-pes",
    "pinguim-imperial-no-2",
    "zona-mortal"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 81,
+   "dri": 72,
+   "def": 56,
+   "pas": 68,
+   "vel": 75,
+   "fol": 76
+  },
+  "ovr": 76
  },
  {
   "id": "poseidon",
@@ -773,7 +1223,17 @@
    "muralha-tsunami",
    "muralha-gigante",
    "bloqueio-divino"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 58,
+   "dri": 54,
+   "def": 85,
+   "pas": 66,
+   "vel": 65,
+   "fol": 82
+  },
+  "ovr": 79
  },
  {
   "id": "apollo",
@@ -789,7 +1249,17 @@
    "terremoto",
    "avanco-solar",
    "corte-divino"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 68,
+   "dri": 74,
+   "def": 79,
+   "pas": 70,
+   "vel": 76,
+   "fol": 78
+  },
+  "ovr": 77
  },
  {
   "id": "hephaestus",
@@ -805,7 +1275,17 @@
    "terremoto",
    "mega-terremoto",
    "bloqueio-de-forja"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 62,
+   "dri": 58,
+   "def": 81,
+   "pas": 64,
+   "vel": 66,
+   "fol": 80
+  },
+  "ovr": 75
  },
  {
   "id": "ares",
@@ -821,7 +1301,17 @@
    "mega-terremoto",
    "investida-brutal",
    "carrinho-de-guerra"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 64,
+   "dri": 60,
+   "def": 80,
+   "pas": 63,
+   "vel": 69,
+   "fol": 79
+  },
+  "ovr": 75
  },
  {
   "id": "dionysus",
@@ -837,7 +1327,17 @@
    "mega-terremoto",
    "pressao-constante",
    "passe-seguro"
-  ]
+  ],
+  "tier": "C",
+  "stats": {
+   "chu": 58,
+   "dri": 60,
+   "def": 76,
+   "pas": 68,
+   "vel": 67,
+   "fol": 75
+  },
+  "ovr": 73
  },
  {
   "id": "artemis",
@@ -853,7 +1353,17 @@
    "flecha-divina",
    "corrida-veloz",
    "passe-preciso"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 77,
+   "dri": 76,
+   "def": 65,
+   "pas": 74,
+   "vel": 80,
+   "fol": 76
+  },
+  "ovr": 75
  },
  {
   "id": "hermes",
@@ -869,7 +1379,17 @@
    "tempo-celestial",
    "velocidade-divina",
    "passe-relampago"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 72,
+   "dri": 82,
+   "def": 64,
+   "pas": 76,
+   "vel": 86,
+   "fol": 77
+  },
+  "ovr": 77
  },
  {
   "id": "athena",
@@ -885,7 +1405,17 @@
    "sabedoria-divina",
    "tempo-celestial",
    "passe-estrategico"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 76,
+   "dri": 78,
+   "def": 70,
+   "pas": 80,
+   "vel": 75,
+   "fol": 77
+  },
+  "ovr": 77
  },
  {
   "id": "demeter",
@@ -901,7 +1431,17 @@
    "impacto-refletor",
    "tempo-celestial",
    "chute-divino"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 82,
+   "dri": 76,
+   "def": 58,
+   "pas": 68,
+   "vel": 77,
+   "fol": 78
+  },
+  "ovr": 77
  },
  {
   "id": "hera",
@@ -917,7 +1457,17 @@
    "quebra-divina",
    "tempo-celestial",
    "chute-poderoso"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 83,
+   "dri": 78,
+   "def": 60,
+   "pas": 70,
+   "vel": 78,
+   "fol": 78
+  },
+  "ovr": 79
  },
  {
   "id": "gigi-blasi",
@@ -933,7 +1483,17 @@
    "escudo-coliseu",
    "defesa-absoluta",
    "saida-rapida"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 60,
+   "dri": 62,
+   "def": 91,
+   "pas": 76,
+   "vel": 75,
+   "fol": 86
+  },
+  "ovr": 86
  },
  {
   "id": "marco-maseratti",
@@ -949,7 +1509,17 @@
    "contra-ataque-catenaccio",
    "corte-preciso",
    "bloqueio-italiano"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 62,
+   "dri": 68,
+   "def": 84,
+   "pas": 78,
+   "vel": 76,
+   "fol": 82
+  },
+  "ovr": 81
  },
  {
   "id": "vinnie",
@@ -965,7 +1535,17 @@
    "contra-ataque-catenaccio",
    "carrinho-limpo",
    "cobertura-tatica"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 60,
+   "dri": 66,
+   "def": 83,
+   "pas": 77,
+   "vel": 75,
+   "fol": 81
+  },
+  "ovr": 80
  },
  {
   "id": "anton",
@@ -981,7 +1561,17 @@
    "contra-ataque-catenaccio",
    "marcacao-cerrada",
    "desarme-rapido"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 58,
+   "dri": 65,
+   "def": 83,
+   "pas": 75,
+   "vel": 74,
+   "fol": 80
+  },
+  "ovr": 79
  },
  {
   "id": "giorgio-giannini",
@@ -997,7 +1587,17 @@
    "contra-ataque-catenaccio",
    "interceptacao",
    "lancamento-longo"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 61,
+   "dri": 67,
+   "def": 82,
+   "pas": 80,
+   "vel": 76,
+   "fol": 81
+  },
+  "ovr": 80
  },
  {
   "id": "angelo-gabrini",
@@ -1013,7 +1613,17 @@
    "contra-ataque-catenaccio",
    "drible-agil",
    "passe-filtrado"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 75,
+   "dri": 84,
+   "def": 74,
+   "pas": 86,
+   "vel": 84,
+   "fol": 82
+  },
+  "ovr": 83
  },
  {
   "id": "gianluca-zanardi",
@@ -1029,7 +1639,17 @@
    "contra-ataque-catenaccio",
    "corte-de-meio-campo",
    "virada-de-jogo"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 72,
+   "dri": 77,
+   "def": 78,
+   "pas": 84,
+   "vel": 78,
+   "fol": 81
+  },
+  "ovr": 79
  },
  {
   "id": "matteo-domani",
@@ -1045,7 +1665,17 @@
    "contra-ataque-catenaccio",
    "drible-curto",
    "assistencia-rapida"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 70,
+   "dri": 79,
+   "def": 74,
+   "pas": 82,
+   "vel": 79,
+   "fol": 80
+  },
+  "ovr": 79
  },
  {
   "id": "hidetoshi-nakata",
@@ -1061,7 +1691,17 @@
    "brilho-corajoso",
    "contra-ataque-catenaccio",
    "drible-magistral"
-  ]
+  ],
+  "tier": "S",
+  "stats": {
+   "chu": 94,
+   "dri": 96,
+   "def": 86,
+   "pas": 97,
+   "vel": 92,
+   "fol": 94
+  },
+  "ovr": 94
  },
  {
   "id": "raffaele-generani",
@@ -1077,7 +1717,17 @@
    "chute-congelante",
    "drible-rapido",
    "finalizacao-cruzada"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 87,
+   "dri": 83,
+   "def": 62,
+   "pas": 78,
+   "vel": 84,
+   "fol": 83
+  },
+  "ovr": 84
  },
  {
   "id": "walter-mountain",
@@ -1093,7 +1743,17 @@
    "salto-da-montanha",
    "bloqueio-pesado",
    "cabecada-defensiva"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 70,
+   "dri": 62,
+   "def": 93,
+   "pas": 70,
+   "vel": 68,
+   "fol": 92
+  },
+  "ovr": 84
  },
  {
   "id": "windy-faster",
@@ -1109,7 +1769,17 @@
    "furacao-de-areia",
    "corrida-veloz",
    "corte-lateral"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 74,
+   "dri": 86,
+   "def": 86,
+   "pas": 79,
+   "vel": 95,
+   "fol": 91
+  },
+  "ovr": 87
  },
  {
   "id": "jini-geino",
@@ -1125,7 +1795,17 @@
    "corte-rapido",
    "pressao-fisica",
    "passe-direto"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 64,
+   "dri": 70,
+   "def": 84,
+   "pas": 75,
+   "vel": 82,
+   "fol": 88
+  },
+  "ovr": 83
  },
  {
   "id": "kito-ryand",
@@ -1141,7 +1821,17 @@
    "bloqueio-firme",
    "carrinho-preciso",
    "saida-de-bola"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 62,
+   "dri": 68,
+   "def": 85,
+   "pas": 76,
+   "vel": 80,
+   "fol": 89
+  },
+  "ovr": 83
  },
  {
   "id": "shinti-hanpa",
@@ -1157,7 +1847,17 @@
    "drible-duplo",
    "roubo-de-bola",
    "passe-vertical"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 75,
+   "dri": 84,
+   "def": 78,
+   "pas": 82,
+   "vel": 85,
+   "fol": 89
+  },
+  "ovr": 82
  },
  {
   "id": "yumu-rindou",
@@ -1173,7 +1873,17 @@
    "corte-aereo",
    "avanco-rapido",
    "passe-curto"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 72,
+   "dri": 81,
+   "def": 80,
+   "pas": 81,
+   "vel": 84,
+   "fol": 88
+  },
+  "ovr": 80
  },
  {
   "id": "ryu-scale",
@@ -1189,7 +1899,17 @@
    "drible-veloz",
    "chute-de-longa-distancia",
    "passe-em-profundidade"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 84,
+   "dri": 85,
+   "def": 76,
+   "pas": 86,
+   "vel": 87,
+   "fol": 90
+  },
+  "ovr": 84
  },
  {
   "id": "drago-hill",
@@ -1205,7 +1925,17 @@
    "mandibula-dupla",
    "explosao-x-em-grupo",
    "drible-de-forca"
-  ]
+  ],
+  "tier": "S",
+  "stats": {
+   "chu": 94,
+   "dri": 87,
+   "def": 68,
+   "pas": 79,
+   "vel": 90,
+   "fol": 93
+  },
+  "ovr": 89
  },
  {
   "id": "maximino-cruz",
@@ -1221,7 +1951,17 @@
    "chute-do-ar",
    "drible-agil",
    "passe-para-finalizacao"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 88,
+   "dri": 86,
+   "def": 65,
+   "pas": 82,
+   "vel": 89,
+   "fol": 90
+  },
+  "ovr": 87
  },
  {
   "id": "goushu-flare",
@@ -1237,7 +1977,17 @@
    "raio-de-fogo",
    "arrancada-explosiva",
    "finalizacao-rapida"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 91,
+   "dri": 88,
+   "def": 64,
+   "pas": 77,
+   "vel": 92,
+   "fol": 91
+  },
+  "ovr": 88
  },
  {
   "id": "reina-yagami",
@@ -1255,7 +2005,17 @@
    "pinguim-espacial",
    "supernova",
    "drible-cosmico"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 89,
+   "dri": 86,
+   "def": 72,
+   "pas": 82,
+   "vel": 88,
+   "fol": 86
+  },
+  "ovr": 87
  },
  {
   "id": "nero",
@@ -1273,7 +2033,17 @@
    "muralha-temporal",
    "mao-protoplasmatica",
    "saida-rapida"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 56,
+   "dri": 60,
+   "def": 89,
+   "pas": 72,
+   "vel": 84,
+   "fol": 83
+  },
+  "ovr": 85
  },
  {
   "id": "nepper",
@@ -1291,7 +2061,17 @@
    "chama-atomica",
    "impacto-incandescente",
    "passe-preciso"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 83,
+   "dri": 82,
+   "def": 70,
+   "pas": 79,
+   "vel": 82,
+   "fol": 82
+  },
+  "ovr": 80
  },
  {
   "id": "zell",
@@ -1309,7 +2089,17 @@
    "raio-de-ganimedes",
    "lanca-meteoro",
    "drible-espacial"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 84,
+   "dri": 78,
+   "def": 62,
+   "pas": 72,
+   "vel": 80,
+   "fol": 80
+  },
+  "ovr": 80
  },
  {
   "id": "gocker",
@@ -1327,7 +2117,17 @@
    "barreira-de-gelo",
    "corte-congelante",
    "passe-curto"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 60,
+   "dri": 64,
+   "def": 84,
+   "pas": 72,
+   "vel": 75,
+   "fol": 81
+  },
+  "ovr": 80
  },
  {
   "id": "bomber",
@@ -1345,7 +2145,17 @@
    "chao-de-fogo",
    "bloqueio-vulcanico",
    "desarme-brutal"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 64,
+   "dri": 60,
+   "def": 85,
+   "pas": 68,
+   "vel": 72,
+   "fol": 83
+  },
+  "ovr": 79
  },
  {
   "id": "takeshi-sugimori",
@@ -1363,7 +2173,17 @@
    "soco-foguete",
    "escudo-de-energia",
    "mao-dupla"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 55,
+   "dri": 56,
+   "def": 88,
+   "pas": 74,
+   "vel": 72,
+   "fol": 82
+  },
+  "ovr": 83
  },
  {
   "id": "arata-shimozuru",
@@ -1381,7 +2201,17 @@
    "chute-patriota",
    "furacao-de-fogo",
    "lancamento-rapido"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 83,
+   "dri": 76,
+   "def": 58,
+   "pas": 72,
+   "vel": 79,
+   "fol": 78
+  },
+  "ovr": 79
  },
  {
   "id": "mamoru-nishigaki",
@@ -1399,7 +2229,17 @@
    "corte-giratorio",
    "carrinho-preciso",
    "passe-longo"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 64,
+   "dri": 70,
+   "def": 83,
+   "pas": 76,
+   "vel": 77,
+   "fol": 80
+  },
+  "ovr": 80
  },
  {
   "id": "irmaos-mukata",
@@ -1417,7 +2257,17 @@
    "triangulo-z",
    "giro-reverso",
    "tabela-rapida"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 82,
+   "dri": 75,
+   "def": 55,
+   "pas": 78,
+   "vel": 78,
+   "fol": 79
+  },
+  "ovr": 79
  },
  {
   "id": "gakuya-otomura",
@@ -1435,7 +2285,17 @@
    "ritmo-perfeito",
    "drible-musical",
    "interceptacao-sonora"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 68,
+   "dri": 80,
+   "def": 74,
+   "pas": 86,
+   "vel": 79,
+   "fol": 80
+  },
+  "ovr": 80
  },
  {
   "id": "talisman",
@@ -1453,7 +2313,17 @@
    "chute-fantasma",
    "ilusao-sombria",
    "passe-oculto"
-  ]
+  ],
+  "tier": "B",
+  "stats": {
+   "chu": 78,
+   "dri": 77,
+   "def": 54,
+   "pas": 70,
+   "vel": 74,
+   "fol": 72
+  },
+  "ovr": 76
  },
  {
   "id": "teres-tolue",
@@ -1471,7 +2341,17 @@
    "muralha-de-ferro",
    "bloqueio-argentino",
    "saida-de-bola"
-  ]
+  ],
+  "tier": "S",
+  "stats": {
+   "chu": 72,
+   "dri": 70,
+   "def": 98,
+   "pas": 80,
+   "vel": 82,
+   "fol": 92
+  },
+  "ovr": 90
  },
  {
   "id": "leone-batigo",
@@ -1489,7 +2369,17 @@
    "chute-do-inferno",
    "arrancada-veloz",
    "finalizacao-direta"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 90,
+   "dri": 84,
+   "def": 60,
+   "pas": 76,
+   "vel": 85,
+   "fol": 85
+  },
+  "ovr": 85
  },
  {
   "id": "dylan-keats",
@@ -1507,7 +2397,17 @@
    "impulso-unicornio",
    "grande-fenix",
    "drible-agil"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 89,
+   "dri": 86,
+   "def": 62,
+   "pas": 79,
+   "vel": 87,
+   "fol": 84
+  },
+  "ovr": 86
  },
  {
   "id": "chang-soo-choi",
@@ -1525,7 +2425,17 @@
    "estrategia-perfeita",
    "corte-tatico",
    "passe-filtrado"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 76,
+   "dri": 84,
+   "def": 82,
+   "pas": 95,
+   "vel": 82,
+   "fol": 86
+  },
+  "ovr": 86
  },
  {
   "id": "falcao-da-silva",
@@ -1543,7 +2453,17 @@
    "defesa-capoeira",
    "salto-acrobatico",
    "reposicao-rapida"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 62,
+   "dri": 70,
+   "def": 91,
+   "pas": 78,
+   "vel": 84,
+   "fol": 87
+  },
+  "ovr": 88
  },
  {
   "id": "lagarto-carlos",
@@ -1561,7 +2481,17 @@
    "corte-tropical",
    "onda-amazonica",
    "marcacao-veloz"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 70,
+   "dri": 82,
+   "def": 87,
+   "pas": 83,
+   "vel": 88,
+   "fol": 86
+  },
+  "ovr": 86
  },
  {
   "id": "cain-saito",
@@ -1579,7 +2509,17 @@
    "mao-fantasma-x",
    "defesa-dupla",
    "lancamento-longo"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 60,
+   "dri": 64,
+   "def": 90,
+   "pas": 76,
+   "vel": 80,
+   "fol": 88
+  },
+  "ovr": 87
  },
  {
   "id": "sein",
@@ -1597,7 +2537,17 @@
    "raio-celestial",
    "anjo-caido",
    "drible-angelical"
-  ]
+  ],
+  "tier": "S",
+  "stats": {
+   "chu": 94,
+   "dri": 90,
+   "def": 72,
+   "pas": 84,
+   "vel": 92,
+   "fol": 90
+  },
+  "ovr": 91
  },
  {
   "id": "desuta",
@@ -1615,7 +2565,17 @@
    "materia-negra",
    "anjo-caido",
    "investida-sombria"
-  ]
+  ],
+  "tier": "S",
+  "stats": {
+   "chu": 94,
+   "dri": 89,
+   "def": 74,
+   "pas": 82,
+   "vel": 91,
+   "fol": 91
+  },
+  "ovr": 90
  },
  {
   "id": "baddap-sleed",
@@ -1633,7 +2593,17 @@
    "lanca-da-morte",
    "quebra-da-morte",
    "impacto-brutal"
-  ]
+  ],
+  "tier": "S",
+  "stats": {
+   "chu": 98,
+   "dri": 91,
+   "def": 76,
+   "pas": 82,
+   "vel": 93,
+   "fol": 94
+  },
+  "ovr": 93
  },
  {
   "id": "mistrene-callous",
@@ -1651,7 +2621,17 @@
    "chuva-da-morte",
    "quebra-da-morte",
    "corte-sombrio"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 88,
+   "dri": 87,
+   "def": 83,
+   "pas": 88,
+   "vel": 88,
+   "fol": 87
+  },
+  "ovr": 87
  },
  {
   "id": "eska-bamel",
@@ -1669,7 +2649,17 @@
    "zona-da-morte",
    "quebra-da-morte",
    "avanco-rapido"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 91,
+   "dri": 89,
+   "def": 68,
+   "pas": 80,
+   "vel": 91,
+   "fol": 88
+  },
+  "ovr": 89
  },
  {
   "id": "zagogu",
@@ -1687,6 +2677,16 @@
    "agulha-eletrica",
    "escudo-de-alta-voltagem",
    "bloqueio-pesado"
-  ]
+  ],
+  "tier": "A",
+  "stats": {
+   "chu": 62,
+   "dri": 60,
+   "def": 92,
+   "pas": 72,
+   "vel": 76,
+   "fol": 89
+  },
+  "ovr": 87
  }
 ]

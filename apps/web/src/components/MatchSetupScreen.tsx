@@ -95,6 +95,7 @@ export function MatchSetupScreen() {
   const setAiDifficulty = useGameStore((s) => s.setAiDifficulty);
   const openBuilderScreen = useGameStore((s) => s.openBuilderScreen);
   const openDraftScreen = useGameStore((s) => s.openDraftScreen);
+  const openAdminScreen = useGameStore((s) => s.openAdminScreen);
   const connectPvpRoom = useGameStore((s) => s.connectPvpRoom);
 
   const [sec, setSec] = useState<MenuSectionId>('quick');
@@ -390,6 +391,18 @@ export function MatchSetupScreen() {
               </button>
             );
           })}
+          <button
+            className="mn-mi"
+            style={{ marginTop: 'auto', borderTop: '1px solid rgba(255,210,74,0.22)' }}
+            onClick={openAdminScreen}
+          >
+            <i className="cur" aria-hidden="true">
+              ⚙
+            </i>
+            <b>AD</b>
+            <span>PAINEL ADMIN</span>
+            <em>Personagens · Hissatsu · BD Railway</em>
+          </button>
         </nav>
 
         {/* PAINEL 1: PARTIDA RÁPIDA (Assistente 3 passos) */}

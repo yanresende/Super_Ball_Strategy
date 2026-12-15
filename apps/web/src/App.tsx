@@ -1,12 +1,27 @@
+import { useEffect } from 'react';
 import { MatchSetupScreen } from './components/MatchSetupScreen';
 import { SquadBuilderScreen } from './components/SquadBuilderScreen';
 import { DraftScreen } from './components/DraftScreen';
+import { AdminPanelScreen } from './components/AdminPanelScreen';
 import { MatchScreenOpcaoC } from './match/MatchScreenOpcaoC';
+import { syncCatalogFromServer } from './api/catalogClient';
 import { useGameStore } from './store/gameStore';
 
 export function App() {
   const screen = useGameStore((s) => s.screen);
+  const bumpCatalogVersion = useGameStore((s) => s.bumpCatalogVersion);
 
+  useEffect(() => {
+    void syncCatalogFromServer().then((res) => {
+      if (res.synced) {
+        bumpCatalogVersion();
+      }
+    });
+  }, [bumpCatalogVersion]);
+
+  if (screen === 'admin') {
+    return <AdminPanelScreen />;
+  }
   if (screen === 'setup') {
     return <MatchSetupScreen />;
   }

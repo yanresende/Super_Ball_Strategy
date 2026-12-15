@@ -12,6 +12,7 @@ import type {
 } from './types';
 import { ELEMENT_BEATS, FORMATION_ANCHORS } from './constants';
 import { HISSATSU_LIBRARY } from './catalog';
+import { computeCharacterOvr, type SuperOnzeStats } from './superOnzeParser';
 import rawPersonagens from './data/personagens.json';
 import rawHabilidades from './data/habilidades.json';
 
@@ -20,10 +21,16 @@ export type DraftTier = 'S' | 'A' | 'B' | 'C';
 interface RawPersonagem {
   id: string;
   nome: string;
+  tier?: DraftTier;
   posicoes: string[];
   times: string[];
   grupos: string[];
   habilidades: string[];
+  stats?: SuperOnzeStats;
+  ovr?: number;
+  elemento?: ElementType;
+  imageUrl?: string | null;
+  isActive?: boolean;
 }
 
 interface RawHabilidade {
@@ -55,8 +62,55 @@ export interface DraftCharacter {
   rawPosition: string;
   element: ElementType;
   groupLabel: string;
+  teams: string[];
+  groups: string[];
   stats: PlayerStats;
+  vel: number;
+  fol: number;
   hissatsuIds: string[];
+  imageUrl?: string | null;
+  isActive?: boolean;
+}
+
+export interface CatalogCharacterRecord {
+  id: string;
+  name: string;
+  shortName: string;
+  tier: DraftTier;
+  positions: string[];
+  teams: string[];
+  groups: string[];
+  element: ElementType;
+  chu: number;
+  dri: number;
+  def: number;
+  pas: number;
+  vel: number;
+  fol: number;
+  ovr: number;
+  skills: string[];
+  imageUrl?: string | null;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CatalogSkillRecord {
+  id: string;
+  name: string;
+  types: string[];
+  element: string;
+  category: HissatsuCategory;
+  tier: HissatsuDefinition['tier'];
+  spiritCost: number;
+  staminaCost: number;
+  powerBonus: number;
+  cooldownTurns: number;
+  phase: string;
+  effect?: Record<string, unknown>;
+  description: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 // Protagonistas e chefões icônicos de Super Onze (Tier S)
@@ -281,34 +335,54 @@ function makeShortName(fullName: string): string {
 
 const rawCharsList = rawPersonagens as RawPersonagem[];
 
-export const DRAFT_CHARACTERS: DraftCharacter[] = rawCharsList.map((raw, idx) => {
+function buildDraftCharacterFromRaw(raw: RawPersonagem, idx: number): DraftCharacter {
   const seed = hashStr(raw.id);
   const { role, positionLabel } = mapRawRole(raw.posicoes, raw.habilidades, rawSkillMap);
 
-  // Elemento dominante a partir da 1ª habilidade real do personagem
   const firstSkill = raw.habilidades
     .map((hid) => rawSkillMap.get(hid))
     .find((s): s is RawHabilidade => Boolean(s));
-  const element = firstSkill ? mapRawElement(firstSkill.elemento, seed) : mapRawElement('', seed);
+  const element = raw.elemento ?? (firstSkill ? mapRawElement(firstSkill.elemento, seed) : mapRawElement('', seed));
 
-  // Tier baseado em relevância no anime + quantidade de habilidades (distribuição S / A / B / C)
-  const skillCount = raw.habilidades.length;
-  const isMainGroup = raw.grupos.some((g) => /raimon|inazuma|imperial|zeus|alius/i.test(g));
   let tier: DraftTier;
-  if (TIER_S_IDS.has(raw.id)) {
-    tier = 'S';
-  } else if (skillCount >= 5 || (skillCount >= 4 && isMainGroup)) {
-    tier = 'A';
-  } else if (skillCount >= 4 || (isMainGroup && seed % 3 !== 0) || seed % 4 === 0) {
-    tier = 'B';
+  if (raw.tier === 'S' || raw.tier === 'A' || raw.tier === 'B' || raw.tier === 'C') {
+    tier = raw.tier;
   } else {
-    tier = 'C';
+    const skillCount = raw.habilidades.length;
+    const isMainGroup = raw.grupos.some((g) => /raimon|inazuma|imperial|zeus|alius/i.test(g));
+    if (TIER_S_IDS.has(raw.id)) tier = 'S';
+    else if (skillCount >= 5 || (skillCount >= 4 && isMainGroup)) tier = 'A';
+    else if (skillCount >= 4 || (isMainGroup && seed % 3 !== 0) || seed % 4 === 0) tier = 'B';
+    else tier = 'C';
   }
 
   const capCost: 2 | 3 | 4 = tier === 'S' ? 4 : tier === 'A' ? 3 : 2;
-  const { stats, ovr } = buildPolarizedStats(role, tier, seed);
+  let stats: PlayerStats;
+  let ovr: number;
+  let vel: number;
+  let fol: number;
 
-  // Garante pelo menos 1 habilidade jogável
+  if (raw.stats) {
+    const s = raw.stats;
+    vel = s.vel;
+    fol = s.fol;
+    stats = {
+      chu: s.chu,
+      dri: s.dri,
+      pas: s.pas,
+      def: s.def,
+      gol: role === 'GK' ? s.def : Math.max(20, Math.round(s.def * 0.45)),
+      mov: role === 'GK' ? 2 : s.vel >= 88 ? 4 : s.vel <= 58 ? 2 : 3,
+    };
+    ovr = raw.ovr ?? computeCharacterOvr(raw.posicoes, s);
+  } else {
+    const built = buildPolarizedStats(role, tier, seed);
+    stats = built.stats;
+    ovr = built.ovr;
+    vel = Math.min(98, 60 + stats.mov * 8);
+    fol = Math.min(98, 65 + (tier === 'S' ? 22 : tier === 'A' ? 16 : tier === 'B' ? 10 : 4));
+  }
+
   const validSkills = raw.habilidades.filter((hid) => Boolean(HISSATSU_LIBRARY[hid]));
   const fallbackSkill =
     role === 'GK'
@@ -333,14 +407,90 @@ export const DRAFT_CHARACTERS: DraftCharacter[] = rawCharsList.map((raw, idx) =>
     rawPosition: raw.posicoes[0] ?? positionLabel,
     element,
     groupLabel: raw.grupos[0] ?? raw.times[0] ?? 'Liga Estelar',
+    teams: raw.times ?? [],
+    groups: raw.grupos ?? [],
     stats,
+    vel,
+    fol,
     hissatsuIds,
+    imageUrl: raw.imageUrl ?? null,
+    isActive: raw.isActive ?? true,
   };
-});
+}
+
+export const DRAFT_CHARACTERS: DraftCharacter[] = rawCharsList.map((raw, idx) =>
+  buildDraftCharacterFromRaw(raw, idx)
+);
 
 export const DRAFT_CHARACTER_BY_ID: Record<string, DraftCharacter> = Object.fromEntries(
   DRAFT_CHARACTERS.map((c) => [c.id, c])
 );
+
+/**
+ * Sincroniza o catálogo em memória com registros vindos do banco de dados / Painel Admin.
+ */
+export function applyCatalogOverrides(
+  characters: CatalogCharacterRecord[],
+  skills?: CatalogSkillRecord[]
+): void {
+  if (skills && skills.length > 0) {
+    for (const sk of skills) {
+      const def: HissatsuDefinition = {
+        hissatsuId: sk.id,
+        name: sk.name,
+        category: sk.category,
+        element: mapRawElement(sk.element, hashStr(sk.id)),
+        tier: sk.tier,
+        spiritCost: sk.spiritCost,
+        staminaCost: sk.staminaCost,
+        powerBonus: sk.powerBonus,
+        cooldownTurns: sk.cooldownTurns,
+        supportsChainShot: sk.category === 'CH' && (sk.tier === 'quick' || sk.tier === 'advanced'),
+        description: sk.description,
+      };
+      DRAFT_HISSATSU_LIBRARY[sk.id] = def;
+      HISSATSU_LIBRARY[sk.id] = def;
+    }
+  }
+
+  if (characters.length === 0) return;
+
+  const active = characters.filter((c) => c.isActive !== false);
+  const rebuilt = active.map((c, idx) =>
+    buildDraftCharacterFromRaw(
+      {
+        id: c.id,
+        nome: c.name,
+        tier: c.tier,
+        posicoes: c.positions,
+        times: c.teams,
+        grupos: c.groups,
+        habilidades: c.skills,
+        stats: {
+          chu: c.chu,
+          dri: c.dri,
+          def: c.def,
+          pas: c.pas,
+          vel: c.vel,
+          fol: c.fol,
+        },
+        ovr: c.ovr,
+        elemento: c.element,
+        imageUrl: c.imageUrl,
+        isActive: c.isActive,
+      },
+      idx
+    )
+  );
+
+  DRAFT_CHARACTERS.splice(0, DRAFT_CHARACTERS.length, ...rebuilt);
+  for (const key of Object.keys(DRAFT_CHARACTER_BY_ID)) {
+    delete DRAFT_CHARACTER_BY_ID[key];
+  }
+  for (const char of rebuilt) {
+    DRAFT_CHARACTER_BY_ID[char.id] = char;
+  }
+}
 
 export function getFormationRoleQuotas(formation: FormationType): Record<PositionRole, number> {
   const slots = FORMATION_ANCHORS[formation];

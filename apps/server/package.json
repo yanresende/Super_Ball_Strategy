@@ -4,15 +4,19 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx src/devServer.ts",
+    "dev": "tsx watch src/devServer.ts",
+    "start": "tsx src/devServer.ts",
+    "db:seed": "tsx src/db/seed.ts",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit"
   },
   "dependencies": {
-    "@raio-tatico/shared-engine": "workspace:*"
+    "@raio-tatico/shared-engine": "workspace:*",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
+    "@types/pg": "^8.23.1",
     "tsx": "^4.23.16",
     "typescript": "^5.7.2"
   }

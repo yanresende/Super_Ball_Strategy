@@ -134,7 +134,8 @@ function sendPvpMessage(msg: ClientToServerMessage) {
 }
 
 interface GameStore {
-  screen: 'setup' | 'builder' | 'draft' | 'match';
+  screen: 'setup' | 'builder' | 'draft' | 'match' | 'admin';
+  catalogVersion: number;
   localSide: TeamSide;
   homeSchool: SchoolId;
   awaySchool: SchoolId;
@@ -181,6 +182,8 @@ interface GameStore {
   openSetupScreen: () => void;
   openBuilderScreen: () => void;
   openDraftScreen: () => void;
+  openAdminScreen: () => void;
+  bumpCatalogVersion: () => void;
   startDraftMatch: (opts: {
     homeDraftIds: string[];
     awayDraftIds: string[];
@@ -392,7 +395,12 @@ function createInitialReplayLog(match: MatchState): ReplayLog {
 }
 
 export const useGameStore = create<GameStore>((set, get) => ({
-  screen: 'setup',
+  screen:
+    typeof window !== 'undefined' &&
+    (window.location.pathname.startsWith('/admin') || window.location.hash === '#admin')
+      ? 'admin'
+      : 'setup',
+  catalogVersion: 0,
   localSide: 'home',
   homeSchool: 'estrela',
   awaySchool: 'cascata',
@@ -435,6 +443,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
   openSetupScreen: () => {
     get().disconnectPvp();
+    if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
+      window.history.replaceState(null, '', '/');
+    }
     set({ screen: 'setup', miniCup: null, activePuzzle: null, puzzleResult: null, localSide: 'home' });
   },
   openBuilderScreen: () => {
@@ -444,6 +455,16 @@ export const useGameStore = create<GameStore>((set, get) => ({
   openDraftScreen: () => {
     get().disconnectPvp();
     set({ screen: 'draft', miniCup: null, activePuzzle: null, puzzleResult: null, localSide: 'home' });
+  },
+  openAdminScreen: () => {
+    get().disconnectPvp();
+    if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/admin')) {
+      window.history.replaceState(null, '', '/admin');
+    }
+    set({ screen: 'admin', miniCup: null, activePuzzle: null, puzzleResult: null, localSide: 'home' });
+  },
+  bumpCatalogVersion: () => {
+    set((s) => ({ catalogVersion: s.catalogVersion + 1 }));
   },
   startDraftMatch: (opts) => {
     const s = get();
