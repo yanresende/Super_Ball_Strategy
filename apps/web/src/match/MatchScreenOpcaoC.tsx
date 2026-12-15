@@ -985,6 +985,16 @@ export function MatchScreenOpcaoC() {
         </div>
 
         <div className="oc-hud oc-topr">
+          {s.aiVsAi ? (
+            <button
+              className={`oc-ib ${s.aiVsAiPaused ? '' : 'on'}`}
+              onClick={s.toggleAiVsAiPaused}
+              title="Pausar ou continuar simulação IA vs IA"
+              style={{ width: 'auto', padding: '0 12px', gap: 6, fontWeight: 800, fontSize: 12 }}
+            >
+              {s.aiVsAiPaused ? '▶ Retomar IA vs IA' : '⏸ IA vs IA'}
+            </button>
+          ) : null}
           <div className={`oc-timer ${secs <= 10 ? 'low' : ''}`} title="Tempo para planejar">
             <svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true">
               <circle cx="24" cy="24" r="20" fill="none" stroke="#27396c" strokeWidth="5" />

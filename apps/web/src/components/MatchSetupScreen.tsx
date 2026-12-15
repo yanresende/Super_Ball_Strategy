@@ -598,16 +598,34 @@ export function MatchSetupScreen() {
                 </button>
               ) : null}
               {step < 3 ? (
-                <button className="mn-btn go" onClick={() => setStep((step + 1) as 2 | 3)}>
-                  PRÓXIMO ›
-                </button>
+                <>
+                  <button
+                    className="mn-btn"
+                    title="Assistir os dois times jogando automaticamente (IA vs IA)"
+                    onClick={() => startNewMatch({ homeSchool, awaySchool, arenaId, useCustomHome, aiVsAi: true })}
+                  >
+                    👁 IA vs IA
+                  </button>
+                  <button className="mn-btn go" onClick={() => setStep((step + 1) as 2 | 3)}>
+                    PRÓXIMO ›
+                  </button>
+                </>
               ) : (
-                <button
-                  className="mn-btn go"
-                  onClick={() => startNewMatch({ homeSchool, awaySchool, arenaId, useCustomHome })}
-                >
-                  ★ INICIAR PARTIDA
-                </button>
+                <>
+                  <button
+                    className="mn-btn"
+                    title="Assistir os dois times jogando automaticamente (IA vs IA)"
+                    onClick={() => startNewMatch({ homeSchool, awaySchool, arenaId, useCustomHome, aiVsAi: true })}
+                  >
+                    👁 ASSISTIR IA vs IA
+                  </button>
+                  <button
+                    className="mn-btn go"
+                    onClick={() => startNewMatch({ homeSchool, awaySchool, arenaId, useCustomHome })}
+                  >
+                    ★ INICIAR PARTIDA
+                  </button>
+                </>
               )}
             </div>
           </section>

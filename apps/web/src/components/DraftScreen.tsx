@@ -323,39 +323,43 @@ export function DraftScreen() {
     setNote('');
   }, []);
 
-  const handleConfirmTeam = useCallback(() => {
-    const filledCount = slots.filter(Boolean).length;
-    if (filledCount < 14) return;
-    const homeIds = slots.slice(0, 11).filter((id): id is string => Boolean(id));
+  const handleConfirmTeam = useCallback(
+    (aiVsAi = false) => {
+      const filledCount = slots.filter(Boolean).length;
+      if (filledCount < 14) return;
+      const homeIds = slots.slice(0, 11).filter((id): id is string => Boolean(id));
 
-    // Monta um rival equilibrado dentro do mesmo orçamento (150 pts) usando o pool restante
-    const usedByHome = new Set(slots.filter((id): id is string => Boolean(id)));
-    const rivalSlots: Array<string | null> = Array(14).fill(null);
-    for (let i = 0; i < SLOT_DEF.length; i++) {
-      const left = 14 - i;
-      const used = rivalSlots.reduce((sum, id) => sum + (id ? (byId[id]?.cost ?? 0) : 0), 0);
-      const cap = Math.ceil((BUDGET - used) / left) + 3;
-      const free = pool.filter(
-        (c) =>
-          !usedByHome.has(c.id) &&
-          !rivalSlots.includes(c.id) &&
-          (SLOT_DEF[i]!.p === 'RES' || c.pos === SLOT_DEF[i]!.p) &&
-          used + c.cost <= BUDGET
-      );
-      const ok = free.filter((c) => c.cost <= cap).sort((a, b) => b.geral - a.geral);
-      const pick = ok[0] ?? free.sort((a, b) => a.cost - b.cost || b.geral - a.geral)[0];
-      if (pick) rivalSlots[i] = pick.id;
-    }
-    const awayIds = rivalSlots.slice(0, 11).filter((id): id is string => Boolean(id));
+      // Monta um rival equilibrado dentro do mesmo orçamento (150 pts) usando o pool restante
+      const usedByHome = new Set(slots.filter((id): id is string => Boolean(id)));
+      const rivalSlots: Array<string | null> = Array(14).fill(null);
+      for (let i = 0; i < SLOT_DEF.length; i++) {
+        const left = 14 - i;
+        const used = rivalSlots.reduce((sum, id) => sum + (id ? (byId[id]?.cost ?? 0) : 0), 0);
+        const cap = Math.ceil((BUDGET - used) / left) + 3;
+        const free = pool.filter(
+          (c) =>
+            !usedByHome.has(c.id) &&
+            !rivalSlots.includes(c.id) &&
+            (SLOT_DEF[i]!.p === 'RES' || c.pos === SLOT_DEF[i]!.p) &&
+            used + c.cost <= BUDGET
+        );
+        const ok = free.filter((c) => c.cost <= cap).sort((a, b) => b.geral - a.geral);
+        const pick = ok[0] ?? free.sort((a, b) => a.cost - b.cost || b.geral - a.geral)[0];
+        if (pick) rivalSlots[i] = pick.id;
+      }
+      const awayIds = rivalSlots.slice(0, 11).filter((id): id is string => Boolean(id));
 
-    startDraftMatch({
-      homeDraftIds: homeIds,
-      awayDraftIds: awayIds,
-      arenaId,
-      homeFormation: '4-3-3',
-      awayFormation: '4-3-3',
-    });
-  }, [slots, byId, pool, startDraftMatch, arenaId]);
+      startDraftMatch({
+        homeDraftIds: homeIds,
+        awayDraftIds: awayIds,
+        arenaId,
+        homeFormation: '4-3-3',
+        awayFormation: '4-3-3',
+        aiVsAi,
+      });
+    },
+    [slots, byId, pool, startDraftMatch, arenaId]
+  );
 
   // Navegação por teclado (setas nas cartas, Enter recruta/remove, 1–5 filtros, Esc menu)
   useEffect(() => {
@@ -708,10 +712,19 @@ export function DraftScreen() {
           <button
             className={`dr-go dr-fin ${isFull ? '' : 'no'}`}
             disabled={!isFull}
-            onClick={handleConfirmTeam}
+            onClick={() => handleConfirmTeam(false)}
           >
             {isFull ? 'CONFIRMAR TIME ▶' : `FALTAM ${14 - count} ATLETAS`}
           </button>
+          {isFull ? (
+            <button
+              className="dr-go"
+              style={{ marginTop: 6, background: 'linear-gradient(180deg,#2b427a,#1a2a54)', color: '#ffd24a' }}
+              onClick={() => handleConfirmTeam(true)}
+            >
+              👁 ASSISTIR IA vs IA
+            </button>
+          ) : null}
         </aside>
       </div>
     </div>

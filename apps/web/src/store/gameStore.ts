@@ -126,6 +126,14 @@ export interface PvpSessionState {
 }
 
 let activePvpSocket: WebSocket | null = null;
+let aiVsAiTimer: ReturnType<typeof setTimeout> | null = null;
+
+function clearAiVsAiTimer() {
+  if (aiVsAiTimer) {
+    clearTimeout(aiVsAiTimer);
+    aiVsAiTimer = null;
+  }
+}
 
 function sendPvpMessage(msg: ClientToServerMessage) {
   if (activePvpSocket && activePvpSocket.readyState === WebSocket.OPEN) {
@@ -145,6 +153,8 @@ interface GameStore {
   activePuzzle: TacticalPuzzle | null;
   puzzleResult: 'won' | 'lost' | null;
   aiDifficulty: AiDifficulty;
+  aiVsAi: boolean;
+  aiVsAiPaused: boolean;
   pvp: PvpSessionState | null;
   match: MatchState;
   replayLog: ReplayLog;
@@ -190,14 +200,24 @@ interface GameStore {
     arenaId?: ArenaId;
     homeFormation?: FormationType;
     awayFormation?: FormationType;
+    aiVsAi?: boolean;
   }) => void;
   setSetupSelection: (opts: { homeSchool?: SchoolId; awaySchool?: SchoolId; arenaId?: ArenaId; useCustomHome?: boolean }) => void;
   saveCustomSquad: (config: CustomSquadConfig) => void;
-  startNewMatch: (opts?: { homeSchool?: SchoolId; awaySchool?: SchoolId; arenaId?: ArenaId; useCustomHome?: boolean; keepCup?: boolean }) => void;
+  startNewMatch: (opts?: {
+    homeSchool?: SchoolId;
+    awaySchool?: SchoolId;
+    arenaId?: ArenaId;
+    useCustomHome?: boolean;
+    keepCup?: boolean;
+    aiVsAi?: boolean;
+  }) => void;
   startMiniCup: () => void;
   advanceMiniCup: () => void;
   startPuzzle: (puzzleId: string) => void;
   setAiDifficulty: (diff: AiDifficulty) => void;
+  toggleAiVsAiPaused: () => void;
+  runAiVsAiStep: () => Promise<void>;
   toggleBgm: () => void;
   advanceTutorial: () => void;
   dismissTutorial: () => void;
@@ -410,6 +430,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
   activePuzzle: null,
   puzzleResult: null,
   aiDifficulty: 'normal',
+  aiVsAi: false,
+  aiVsAiPaused: false,
   pvp: null,
   match: initialMatch,
   replayLog: createInitialReplayLog(initialMatch),
@@ -442,33 +464,47 @@ export const useGameStore = create<GameStore>((set, get) => ({
   eventHistory: ['Partida iniciada: Escola Estrela vs Colégio Cascata!'],
 
   openSetupScreen: () => {
+    clearAiVsAiTimer();
     get().disconnectPvp();
     if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
       window.history.replaceState(null, '', '/');
     }
-    set({ screen: 'setup', miniCup: null, activePuzzle: null, puzzleResult: null, localSide: 'home' });
+    set({
+      screen: 'setup',
+      aiVsAi: false,
+      aiVsAiPaused: false,
+      miniCup: null,
+      activePuzzle: null,
+      puzzleResult: null,
+      localSide: 'home',
+    });
   },
   openBuilderScreen: () => {
+    clearAiVsAiTimer();
     get().disconnectPvp();
-    set({ screen: 'builder', activePuzzle: null, puzzleResult: null, localSide: 'home' });
+    set({ screen: 'builder', aiVsAi: false, aiVsAiPaused: false, activePuzzle: null, puzzleResult: null, localSide: 'home' });
   },
   openDraftScreen: () => {
+    clearAiVsAiTimer();
     get().disconnectPvp();
-    set({ screen: 'draft', miniCup: null, activePuzzle: null, puzzleResult: null, localSide: 'home' });
+    set({ screen: 'draft', aiVsAi: false, aiVsAiPaused: false, miniCup: null, activePuzzle: null, puzzleResult: null, localSide: 'home' });
   },
   openAdminScreen: () => {
+    clearAiVsAiTimer();
     get().disconnectPvp();
     if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/admin')) {
       window.history.replaceState(null, '', '/admin');
     }
-    set({ screen: 'admin', miniCup: null, activePuzzle: null, puzzleResult: null, localSide: 'home' });
+    set({ screen: 'admin', aiVsAi: false, aiVsAiPaused: false, miniCup: null, activePuzzle: null, puzzleResult: null, localSide: 'home' });
   },
   bumpCatalogVersion: () => {
     set((s) => ({ catalogVersion: s.catalogVersion + 1 }));
   },
   startDraftMatch: (opts) => {
     const s = get();
+    clearAiVsAiTimer();
     s.disconnectPvp();
+    const isAiVsAi = Boolean(opts.aiVsAi);
     const nextArena = opts.arenaId ?? s.arenaId;
     const state = createMatchState({
       homeDraftIds: opts.homeDraftIds,
@@ -482,6 +518,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({
       screen: 'match',
       localSide: 'home',
+      aiVsAi: isAiVsAi,
+      aiVsAiPaused: false,
+      tutorialStep: isAiVsAi ? null : s.tutorialStep,
       miniCup: null,
       activePuzzle: null,
       puzzleResult: null,
@@ -500,11 +539,81 @@ export const useGameStore = create<GameStore>((set, get) => ({
       currentSubphase: null,
       activeBanner: null,
       revealedAwayPlan: null,
-      liveHeadline: 'DRAFT 11v11 INICIADO! Planeje sua primeira rodada simultânea.',
-      eventHistory: ['Partida Draft Estelar 11v11 iniciada!'],
+      liveHeadline: isAiVsAi
+        ? 'MODO ESPECTADOR (IA vs IA): Assistindo Draft 11v11!'
+        : 'DRAFT 11v11 INICIADO! Planeje sua primeira rodada simultânea.',
+      eventHistory: [isAiVsAi ? 'Partida IA vs IA (Draft 11v11) iniciada!' : 'Partida Draft Estelar 11v11 iniciada!'],
     });
+    if (isAiVsAi) {
+      aiVsAiTimer = setTimeout(() => {
+        void get().runAiVsAiStep();
+      }, 700);
+    }
   },
   setAiDifficulty: (aiDifficulty) => set({ aiDifficulty }),
+  toggleAiVsAiPaused: () => {
+    const s = get();
+    if (!s.aiVsAi) return;
+    const nextPaused = !s.aiVsAiPaused;
+    clearAiVsAiTimer();
+    set({
+      aiVsAiPaused: nextPaused,
+      liveHeadline: nextPaused
+        ? 'MODO ESPECTADOR PAUSADO — clique em Continuar para retomar IA vs IA.'
+        : 'MODO ESPECTADOR (IA vs IA) retomado!',
+    });
+    if (!nextPaused && !s.isResolving && s.match.phase !== 'FINISHED') {
+      aiVsAiTimer = setTimeout(() => {
+        void get().runAiVsAiStep();
+      }, 300);
+    }
+  },
+  runAiVsAiStep: async () => {
+    clearAiVsAiTimer();
+    const state = get();
+    if (!state.aiVsAi || state.aiVsAiPaused || state.screen !== 'match' || state.isResolving) {
+      return;
+    }
+    if (state.match.phase === 'FINISHED') {
+      return;
+    }
+    if (state.match.phase === 'HALFTIME') {
+      state.resumeFromHalftime();
+      aiVsAiTimer = setTimeout(() => {
+        void get().runAiVsAiStep();
+      }, 900);
+      return;
+    }
+
+    set({ liveHeadline: `IA vs IA · Rodada ${state.match.roundNumber}: calculando planos dos dois times...` });
+    const seed = `${state.match.matchId}_aivsai_r${state.match.roundNumber}_${Date.now()}`;
+    const rng = createSeededRng(seed);
+    const [homePlan, awayPlan] = await Promise.all([
+      computeAiPlanAsync(state.match, 'home', `${seed}_h`, state.aiDifficulty),
+      computeAiPlanAsync(state.match, 'away', `${seed}_a`, state.aiDifficulty),
+    ]);
+
+    const afterCalc = get();
+    if (!afterCalc.aiVsAi || afterCalc.aiVsAiPaused || afterCalc.screen !== 'match') {
+      return;
+    }
+
+    const result = resolveSimultaneousRound(afterCalc.match, homePlan, awayPlan, rng);
+    await get().playResolutionResult(result);
+
+    const afterPlay = get();
+    if (
+      afterPlay.aiVsAi &&
+      !afterPlay.aiVsAiPaused &&
+      afterPlay.screen === 'match' &&
+      afterPlay.match.phase !== 'FINISHED'
+    ) {
+      const delayMs = afterPlay.speedMode === 'normal' ? 850 : 350;
+      aiVsAiTimer = setTimeout(() => {
+        void get().runAiVsAiStep();
+      }, delayMs);
+    }
+  },
   toggleBgm: () => {
     const enabled = bgm.toggle();
     set({ bgmEnabled: enabled });
@@ -714,6 +823,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
   startNewMatch: (opts) => {
     const s = get();
+    clearAiVsAiTimer();
+    const isAiVsAi = Boolean(opts?.aiVsAi);
     const homeSchool = opts?.homeSchool ?? s.homeSchool;
     const awaySchool = opts?.awaySchool ?? s.awaySchool;
     const useCustomHome = opts?.useCustomHome ?? s.useCustomHome;
@@ -730,6 +841,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({
       screen: 'match',
       localSide: 'home',
+      aiVsAi: isAiVsAi,
+      aiVsAiPaused: false,
+      tutorialStep: isAiVsAi ? null : s.tutorialStep,
       homeSchool,
       awaySchool,
       useCustomHome,
@@ -754,9 +868,20 @@ export const useGameStore = create<GameStore>((set, get) => ({
       activeBanner: null,
       activeVfxEvent: null,
       revealedAwayPlan: null,
-      liveHeadline: `${homeLabel} vs ${SCHOOL_PRESETS[awaySchool].displayName} — ${ARENA_META[chosenArena].name}!`,
-      eventHistory: [`Partida iniciada em ${ARENA_META[chosenArena].name}!`],
+      liveHeadline: isAiVsAi
+        ? `MODO ESPECTADOR (IA vs IA): ${homeLabel} vs ${SCHOOL_PRESETS[awaySchool].displayName}!`
+        : `${homeLabel} vs ${SCHOOL_PRESETS[awaySchool].displayName} — ${ARENA_META[chosenArena].name}!`,
+      eventHistory: [
+        isAiVsAi
+          ? `Partida IA vs IA iniciada em ${ARENA_META[chosenArena].name}!`
+          : `Partida iniciada em ${ARENA_META[chosenArena].name}!`,
+      ],
     });
+    if (isAiVsAi) {
+      aiVsAiTimer = setTimeout(() => {
+        void get().runAiVsAiStep();
+      }, 700);
+    }
   },
 
   selectUnit: (unitId) => {
