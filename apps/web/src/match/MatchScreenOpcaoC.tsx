@@ -23,6 +23,8 @@ import {
 } from '@raio-tatico/shared-engine';
 import { useGameStore, type ColorblindMode, type SpeedMode } from '../store/gameStore';
 import {
+  PH,
+  PW,
   STAGE_H,
   STAGE_W,
   THp,
@@ -757,7 +759,7 @@ export function MatchScreenOpcaoC() {
         {/* Fundo pixel-art oficial cenario_escola.png */}
         <div className="oc-backdrop" />
 
-        {/* Plano 1400x720 inclinado */}
+        {/* Plano inclinado sincronizado com PW x PH */}
         <div className="oc-plane">
           {specialTiles.map((t) => (
             <div
@@ -766,13 +768,28 @@ export function MatchScreenOpcaoC() {
               style={{ left: t.x * TWp, top: t.y * THp }}
             />
           ))}
-          <div className="oc-pl" style={{ left: 696, top: 0, width: 4, height: 720 }} />
-          <div className="oc-plb" style={{ left: 0, top: 0, width: 1400, height: 720 }} />
-          <div className="oc-plb" style={{ left: 625, top: 285, width: 150, height: 150, borderRadius: '50%' }} />
-          <div className="oc-plb" style={{ left: 0, top: 160, width: 262, height: 400, borderLeft: 'none' }} />
-          <div className="oc-plb" style={{ left: 1138, top: 160, width: 262, height: 400, borderRight: 'none' }} />
-          <div className="oc-plb" style={{ left: 0, top: 240, width: 88, height: 240, borderLeft: 'none' }} />
-          <div className="oc-plb" style={{ left: 1312, top: 240, width: 88, height: 240, borderRight: 'none' }} />
+          <div className="oc-pl" style={{ left: PW / 2 - 2, top: 0, width: 4, height: PH }} />
+          <div className="oc-plb" style={{ left: 0, top: 0, width: PW, height: PH }} />
+          <div
+            className="oc-plb"
+            style={{ left: PW / 2 - 78, top: PH / 2 - 78, width: 156, height: 156, borderRadius: '50%' }}
+          />
+          <div
+            className="oc-plb"
+            style={{ left: 0, top: THp * 2, width: TWp * 3, height: THp * 5, borderLeft: 'none' }}
+          />
+          <div
+            className="oc-plb"
+            style={{ left: PW - TWp * 3, top: THp * 2, width: TWp * 3, height: THp * 5, borderRight: 'none' }}
+          />
+          <div
+            className="oc-plb"
+            style={{ left: 0, top: THp * 3, width: TWp, height: THp * 3, borderLeft: 'none' }}
+          />
+          <div
+            className="oc-plb"
+            style={{ left: PW - TWp, top: THp * 3, width: TWp, height: THp * 3, borderRight: 'none' }}
+          />
 
           {/* Mini-linhas sutis do FORMATION_SHIFT */}
           {shiftPreviews.map((pv) => (

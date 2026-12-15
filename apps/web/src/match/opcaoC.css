@@ -97,13 +97,13 @@
 
 .oc-plane {
   position: absolute;
-  left: 220px;
+  left: 260px;
   top: 40px;
-  width: 1480px;
+  width: 1400px;
   height: 810px;
   transform: perspective(2000px) rotateX(37deg);
   transform-origin: 50% 50%;
-  background: repeating-linear-gradient(90deg, #5ec062 0 92.5px, #6ccf70 92.5px 185px);
+  background: repeating-linear-gradient(90deg, #5ec062 0 87.5px, #6ccf70 87.5px 175px);
   pointer-events: none;
   z-index: 2;
 }
@@ -123,7 +123,7 @@
 
 .oc-terrain-cell {
   position: absolute;
-  width: 92.5px;
+  width: 87.5px;
   height: 90px;
   pointer-events: none;
 }
@@ -179,7 +179,7 @@
 /* ---------- campo: casas, linhas, fantasmas, tokens ---------- */
 .oc-tile {
   position: absolute;
-  width: 86.5px;
+  width: 81.5px;
   height: 84px;
   background: rgba(120, 220, 255, 0.34);
   border: 3px dashed rgba(255, 255, 255, 0.9);
