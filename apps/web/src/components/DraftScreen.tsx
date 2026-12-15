@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   DRAFT_CHARACTERS,
   ELEMENT_META,
@@ -159,35 +159,45 @@ function DraftArtImg({
   alt?: string;
   onModeChange?: (isSplash: boolean) => void;
 }) {
-  const [splashLoaded, setSplashLoaded] = useState(false);
   const [splashFailed, setSplashFailed] = useState(false);
+  const [splashLoaded, setSplashLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const onModeChangeRef = useRef(onModeChange);
+  onModeChangeRef.current = onModeChange;
 
   useEffect(() => {
-    setSplashLoaded(false);
     setSplashFailed(false);
-    onModeChange?.(false);
-  }, [splashUrl, onModeChange]);
+    const el = imgRef.current;
+    if (splashUrl && el && el.complete && el.naturalWidth > 0) {
+      setSplashLoaded(true);
+      onModeChangeRef.current?.(true);
+    } else {
+      setSplashLoaded(false);
+      onModeChangeRef.current?.(false);
+    }
+  }, [splashUrl]);
 
-  const showSplash = Boolean(splashUrl && !splashFailed && splashLoaded);
+  const canTrySplash = Boolean(splashUrl && !splashFailed);
 
   return (
     <>
-      {!showSplash ? <img className={baseClass} src={pixelUrl} alt={alt} /> : null}
-      {splashUrl && !splashFailed ? (
+      {(!canTrySplash || !splashLoaded) ? <img className={baseClass} src={pixelUrl} alt={alt} /> : null}
+      {canTrySplash ? (
         <img
+          ref={imgRef}
           className={`${baseClass} splash`}
-          src={splashUrl}
+          src={splashUrl!}
           alt={alt}
-          loading="lazy"
           referrerPolicy="no-referrer"
-          style={showSplash ? undefined : { display: 'none' }}
+          style={splashLoaded ? undefined : { opacity: 0, position: 'absolute', pointerEvents: 'none' }}
           onLoad={() => {
             setSplashLoaded(true);
-            onModeChange?.(true);
+            onModeChangeRef.current?.(true);
           }}
           onError={() => {
             setSplashFailed(true);
-            onModeChange?.(false);
+            setSplashLoaded(false);
+            onModeChangeRef.current?.(false);
           }}
         />
       ) : null}
