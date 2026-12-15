@@ -106,8 +106,8 @@ function statNumColor(v: number): string {
 function enrichCharacter(c: DraftCharacter): EnrichedDraftChar {
   const pos = ROLE_TO_POS[c.role];
   const defStat = c.role === 'GK' ? c.stats.gol : c.stats.def;
-  const velStat = Math.min(96, Math.max(54, c.stats.mov * 20 + (c.tier === 'S' ? 14 : c.tier === 'A' ? 10 : 6)));
-  const folStat = Math.min(95, Math.max(60, 62 + (c.tier === 'S' ? 24 : c.tier === 'A' ? 18 : c.tier === 'B' ? 12 : 6) + (c.catalogIndex % 7)));
+  const velStat = c.vel ?? Math.min(96, Math.max(54, c.stats.mov * 20 + (c.tier === 'S' ? 14 : c.tier === 'A' ? 10 : 6)));
+  const folStat = c.fol ?? Math.min(95, Math.max(60, 62 + (c.tier === 'S' ? 24 : c.tier === 'A' ? 18 : c.tier === 'B' ? 12 : 6) + (c.catalogIndex % 7)));
 
   const stats6 = [
     { key: 'CHU', label: 'CHUTE', value: c.stats.chu },
@@ -117,7 +117,7 @@ function enrichCharacter(c: DraftCharacter): EnrichedDraftChar {
     { key: 'VEL', label: 'VELOC.', value: velStat },
     { key: 'FOL', label: 'FÔLEGO', value: folStat },
   ];
-  const geral = Math.round(stats6.reduce((acc, s) => acc + s.value, 0) / 6);
+  const geral = c.ovr || Math.round(stats6.reduce((acc, s) => acc + s.value, 0) / 6);
 
   const skills = c.hissatsuIds.slice(0, 3).map((hid) => {
     const def = HISSATSU_LIBRARY[hid];
@@ -139,7 +139,7 @@ function enrichCharacter(c: DraftCharacter): EnrichedDraftChar {
     tier: c.tier,
     cost: TIER_COST[c.tier],
     elemLabel: ELEMENT_META[c.element].label,
-    splashUrl: SPLASH_URLS[c.id] ?? null,
+    splashUrl: (c.imageUrl && c.imageUrl.trim()) || SPLASH_URLS[c.id] || null,
     stats6,
     geral,
     skills,
@@ -179,6 +179,7 @@ function DraftArtImg({
           src={splashUrl}
           alt={alt}
           loading="lazy"
+          referrerPolicy="no-referrer"
           style={showSplash ? undefined : { display: 'none' }}
           onLoad={() => {
             setSplashLoaded(true);

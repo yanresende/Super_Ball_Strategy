@@ -133,6 +133,7 @@ export function AdminPanelScreen() {
 
   // Modais
   const [charModal, setCharModal] = useState<CharacterFormState | null>(null);
+  const [imgPreviewErr, setImgPreviewErr] = useState(false);
   const [skillPickerQuery, setSkillPickerQuery] = useState('');
   const [skillModal, setSkillModal] = useState<SkillFormState | null>(null);
 
@@ -286,6 +287,7 @@ export function AdminPanelScreen() {
 
   const openEditCharacter = (c: CatalogCharacterRecord) => {
     setSkillPickerQuery('');
+    setImgPreviewErr(false);
     setCharModal({
       isEdit: true,
       id: c.id,
@@ -1110,13 +1112,41 @@ export function AdminPanelScreen() {
                 />
               </div>
               <div className="adm-field">
-                <label>URL da Imagem / Sprite (opcional)</label>
+                <label>URL Direta da Imagem (.png, .jpg, .webp)</label>
                 <input
                   className="adm-input"
                   value={charModal.imageUrl}
-                  onChange={(e) => setCharModal({ ...charModal, imageUrl: e.target.value })}
-                  placeholder="https://..."
+                  onChange={(e) => {
+                    setImgPreviewErr(false);
+                    setCharModal({ ...charModal, imageUrl: e.target.value });
+                  }}
+                  placeholder="https://.../personagem.png"
                 />
+                {charModal.imageUrl.trim() && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 6 }}>
+                    {!imgPreviewErr ? (
+                      <img
+                        src={charModal.imageUrl.trim()}
+                        alt="Prévia"
+                        referrerPolicy="no-referrer"
+                        onError={() => setImgPreviewErr(true)}
+                        style={{
+                          width: 48,
+                          height: 48,
+                          objectFit: 'contain',
+                          borderRadius: 6,
+                          background: '#0b1120',
+                          border: '1px solid rgba(74, 222, 128, 0.45)',
+                        }}
+                      />
+                    ) : (
+                      <span style={{ fontSize: '0.76rem', color: '#fca5a5' }}>
+                        Link inválido para imagem! Clique com o botão direito na imagem → &quot;Copiar endereço da
+                        imagem&quot; (deve terminar em .png, .jpg ou .webp).
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 
