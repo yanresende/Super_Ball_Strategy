@@ -1,0 +1,4318 @@
+[
+ {
+  "id": "a-fenix",
+  "nome": "A Fênix",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "kazuya-ichinose",
+   "asuka-domon"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "besta",
+   "v": "ave",
+   "pal": "fogo"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "a-montanha",
+  "nome": "A Montanha",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "heigorou-kabeyama"
+  ],
+  "elemento": "Terra",
+  "efeito": {
+   "arq": "pilares",
+   "v": "terra",
+   "pal": "terra"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "a-onda",
+  "nome": "A Onda",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "jousuke-tsunami"
+  ],
+  "elemento": "Água",
+  "efeito": {
+   "arq": "defesa",
+   "v": "tsunami",
+   "pal": "agua"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "a-torre",
+  "nome": "A Torre",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "touko-zaizen"
+  ],
+  "elemento": "Terra",
+  "efeito": {
+   "arq": "pilares",
+   "v": "terra",
+   "pal": "terra"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "acelerador-turbo",
+  "nome": "Acelerador Turbo",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "teppei-kurimatsu"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "rapido",
+   "pal": "neutro"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "agulha-eletrica",
+  "nome": "Agulha Elétrica",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "zagogu"
+  ],
+  "elemento": "Raio",
+  "efeito": {
+   "arq": "goleiro",
+   "v": "broca",
+   "pal": "raio"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "anjo-caido",
+  "nome": "Anjo Caído",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "sein",
+   "desuta"
+  ],
+  "elemento": "Sombra",
+  "efeito": {
+   "arq": "escuro",
+   "v": "morte",
+   "pal": "sombra"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "anjo-da-neve",
+  "nome": "Anjo da Neve",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "shirou-fubuki"
+  ],
+  "elemento": "Gelo",
+  "efeito": {
+   "arq": "defesa",
+   "v": "escudo",
+   "pal": "gelo",
+   "mix": [
+    {
+     "arq": "asas",
+     "v": "asas",
+     "pal": "gelo",
+     "at": 0
+    }
+   ]
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "armadilha-do-deslizamento",
+  "nome": "Armadilha do Deslizamento",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "akio-fudou"
+  ],
+  "elemento": "Terra",
+  "efeito": {
+   "arq": "pilares",
+   "v": "fenda",
+   "pal": "terra"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "arrancada-explosiva",
+  "nome": "Arrancada Explosiva",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "goushu-flare"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "investida",
+   "v": "rapido",
+   "pal": "fogo"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "arrancada-veloz",
+  "nome": "Arrancada Veloz",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "leone-batigo"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "rapido",
+   "pal": "neutro"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "asas-celestiais",
+  "nome": "Asas Celestiais",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "terumi-afuro"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "asas",
+   "v": "asas",
+   "pal": "luz",
+   "mix": [
+    {
+     "arq": "chute",
+     "v": "cometa",
+     "pal": "luz",
+     "at": 500
+    }
+   ]
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "assistencia-rapida",
+  "nome": "Assistência Rápida",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "matteo-domani"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "passe",
+   "v": "curto",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "ataque-incandescente",
+  "nome": "Ataque Incandescente",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "haruya-nagumo"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "investida",
+   "v": "fogo",
+   "pal": "fogo"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "ataque-kung-fu",
+  "nome": "Ataque Kung Fu",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "ayumu-shourinji"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "rapido",
+   "pal": "neutro"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "ataque-do-falcao-vacuo-cortante",
+  "nome": "Ataque do Falcão / Vácuo Cortante",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "seiya-tobitaka"
+  ],
+  "elemento": "Vento",
+  "efeito": {
+   "arq": "corte",
+   "v": "corte",
+   "pal": "vento"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "avanco-rapido",
+  "nome": "Avanço Rápido",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "yumu-rindou",
+   "eska-bamel"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "rapido",
+   "pal": "neutro"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "avanco-solar",
+  "nome": "Avanço Solar",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "apollo"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "investida",
+   "v": "divino",
+   "pal": "luz"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "azar",
+  "nome": "Azar",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "kakeru-megane"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "ilusao",
+   "pal": "neutro"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "bananeira-chute-banana",
+  "nome": "Bananeira / Chute Banana",
+  "tipos": [
+   "Passe",
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "ichirouta-kazemaru"
+  ],
+  "elemento": "Vento",
+  "efeito": {
+   "arq": "chute",
+   "v": "cometa",
+   "pal": "vento"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "barreira-de-gelo",
+  "nome": "Barreira de Gelo",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "fuusuke-suzuno",
+   "gocker"
+  ],
+  "elemento": "Gelo",
+  "efeito": {
+   "arq": "pilares",
+   "v": "gelo",
+   "pal": "gelo"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "barreira-de-pedra",
+  "nome": "Barreira de Pedra",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "heigorou-kabeyama"
+  ],
+  "elemento": "Terra",
+  "efeito": {
+   "arq": "pilares",
+   "v": "terra",
+   "pal": "terra"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "big-bang",
+  "nome": "Big Bang",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "hiroto-kiyama"
+  ],
+  "elemento": "Cósmico",
+  "efeito": {
+   "arq": "nova",
+   "v": "bigbang",
+   "pal": "cosmico"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "bloqueio-argentino",
+  "nome": "Bloqueio Argentino",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "teres-tolue"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "muralha",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "bloqueio-divino",
+  "nome": "Bloqueio Divino",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "poseidon"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "defesa",
+   "v": "escudo",
+   "pal": "luz"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "bloqueio-firme",
+  "nome": "Bloqueio Firme",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "kito-ryand"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "muralha",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "bloqueio-italiano",
+  "nome": "Bloqueio Italiano",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "marco-maseratti"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "muralha",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "bloqueio-pesado",
+  "nome": "Bloqueio Pesado",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "walter-mountain",
+   "zagogu"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "muralha",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "bloqueio-vulcanico",
+  "nome": "Bloqueio Vulcânico",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "bomber"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "defesa",
+   "v": "muralha",
+   "pal": "fogo"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "bloqueio-de-ferro",
+  "nome": "Bloqueio de Ferro",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "saburou-daimonji"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "muralha",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "bloqueio-de-forja",
+  "nome": "Bloqueio de Forja",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "hephaestus"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "muralha",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "bola-falsa",
+  "nome": "Bola Falsa",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "sakichi-shishido"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "ilusao",
+   "pal": "neutro"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "bola-ilusao",
+  "nome": "Bola Ilusão",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "yuuto-kidou"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "ilusao",
+   "pal": "neutro"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "borboleta-de-sonhos",
+  "nome": "Borboleta de Sonhos",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "touko-zaizen",
+   "rika-urabe"
+  ],
+  "elemento": "Flor",
+  "efeito": {
+   "arq": "besta",
+   "v": "borboleta",
+   "pal": "rosa"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "brilho-corajoso",
+  "nome": "Brilho Corajoso",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "hidetoshi-nakata"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "chute",
+   "v": "espiral",
+   "pal": "luz"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "broca-destruidora",
+  "nome": "Broca Destruidora",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "kojirou-genda",
+   "osamu-saginuma"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "goleiro",
+   "v": "broca",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "buraco-de-minhoca",
+  "nome": "Buraco de Minhoca",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "osamu-saginuma"
+  ],
+  "elemento": "Cósmico",
+  "efeito": {
+   "arq": "defesa",
+   "v": "vazio",
+   "pal": "cosmico"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "cabecada-defensiva",
+  "nome": "Cabeçada Defensiva",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "walter-mountain"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "escudo",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "cabecada-kung-fu",
+  "nome": "Cabeçada Kung Fu",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "ayumu-shourinji"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "chute",
+   "v": "cabeca",
+   "pal": "neutro"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "cabecada-megaton",
+  "nome": "Cabeçada Megaton",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "mamoru-endou"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "chute",
+   "v": "cabeca",
+   "pal": "neutro"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "carrinho-limpo",
+  "nome": "Carrinho Limpo",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "vinnie"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "carrinho",
+   "pal": "neutro",
+   "exec": "T"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "carrinho-mortal",
+  "nome": "Carrinho Mortal",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "asuka-domon"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "carrinho",
+   "pal": "neutro",
+   "exec": "T"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "carrinho-preciso",
+  "nome": "Carrinho Preciso",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "kito-ryand",
+   "mamoru-nishigaki"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "carrinho",
+   "pal": "neutro",
+   "exec": "T"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "carrinho-veloz",
+  "nome": "Carrinho Veloz",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "masaru-gojou"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "carrinho",
+   "pal": "neutro",
+   "exec": "T"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "carrinho-de-guerra",
+  "nome": "Carrinho de Guerra",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "ares"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "carrinho",
+   "pal": "neutro",
+   "exec": "T"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "catavento-de-fogo",
+  "nome": "Catavento de Fogo",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "ichirouta-kazemaru"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "chute",
+   "v": "multi",
+   "pal": "fogo",
+   "n": 3
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "chama-atomica",
+  "nome": "Chama Atômica",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "haruya-nagumo",
+   "nepper"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "nova",
+   "v": "nova",
+   "pal": "fogo"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "chute-cometa",
+  "nome": "Chute Cometa",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "teppei-kurimatsu"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "chute",
+   "v": "cometa",
+   "pal": "luz"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "chute-congelante",
+  "nome": "Chute Congelante",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "raffaele-generani"
+  ],
+  "elemento": "Gelo",
+  "efeito": {
+   "arq": "chute",
+   "v": "cometa",
+   "pal": "gelo"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "chute-divino",
+  "nome": "Chute Divino",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "demeter"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "chute",
+   "v": "cometa",
+   "pal": "luz"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "chute-espiral",
+  "nome": "Chute Espiral",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "kazuya-ichinose"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "chute",
+   "v": "cometa",
+   "pal": "neutro"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "chute-explosivo",
+  "nome": "Chute Explosivo",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "sakichi-shishido"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "chute",
+   "v": "bola",
+   "pal": "fogo"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "chute-fantasma",
+  "nome": "Chute Fantasma",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "talisman"
+  ],
+  "elemento": "Sombra",
+  "efeito": {
+   "arq": "chute",
+   "v": "fantasma",
+   "pal": "sombra"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "chute-patriota",
+  "nome": "Chute Patriota",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "arata-shimozuru"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "chute",
+   "v": "bola",
+   "pal": "fogo"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "chute-poderoso",
+  "nome": "Chute Poderoso",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "hera"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "chute",
+   "v": "bola",
+   "pal": "neutro"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "chute-de-longa-distancia",
+  "nome": "Chute de Longa Distância",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "ryu-scale"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "chute",
+   "v": "cometa",
+   "pal": "neutro"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "chute-do-ar",
+  "nome": "Chute do Ar",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "maximino-cruz"
+  ],
+  "elemento": "Vento",
+  "efeito": {
+   "arq": "chute",
+   "v": "espiral",
+   "pal": "vento"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "chute-do-falcao",
+  "nome": "Chute do Falcão",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "seiya-tobitaka"
+  ],
+  "elemento": "Vento",
+  "efeito": {
+   "arq": "besta",
+   "v": "ave",
+   "pal": "vento"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "chute-do-inferno",
+  "nome": "Chute do Inferno",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "leone-batigo"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "chute",
+   "v": "cometa",
+   "pal": "fogo"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "chute-dos-cem-pes",
+  "nome": "Chute dos Cem Pés",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "shuuichirou-jimon"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "chute",
+   "v": "multi",
+   "pal": "neutro",
+   "n": 3
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "chuva-da-morte",
+  "nome": "Chuva da Morte",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "mistrene-callous"
+  ],
+  "elemento": "Trevas",
+  "efeito": {
+   "arq": "meteoro",
+   "v": "chuva",
+   "pal": "morte"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "chuva-de-rosas",
+  "nome": "Chuva de Rosas",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "rika-urabe"
+  ],
+  "elemento": "Flor",
+  "efeito": {
+   "arq": "meteoro",
+   "v": "chuva",
+   "pal": "rosa"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "chao-de-fogo",
+  "nome": "Chão de Fogo",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "bomber"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "pilares",
+   "v": "fogo",
+   "pal": "fogo"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "chao-de-gelo",
+  "nome": "Chão de Gelo",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "shirou-fubuki"
+  ],
+  "elemento": "Gelo",
+  "efeito": {
+   "arq": "pilares",
+   "v": "gelo",
+   "pal": "gelo"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "ciclone",
+  "nome": "Ciclone",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "masaru-gojou",
+   "kazumichi-banjou",
+   "saburou-daimonji",
+   "daiki-narukami",
+   "wataru-henmi",
+   "yasuo-sakiyama",
+   "genichirou-doumen"
+  ],
+  "elemento": "Vento",
+  "efeito": {
+   "arq": "vortice",
+   "v": "ciclone",
+   "pal": "vento"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "ciclone-sonico",
+  "nome": "Ciclone Sônico",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "yuuya-kogure"
+  ],
+  "elemento": "Vento",
+  "efeito": {
+   "arq": "vortice",
+   "v": "ciclone",
+   "pal": "vento"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "cobertura-tatica",
+  "nome": "Cobertura Tática",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "vinnie"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "escudo",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "confusao",
+  "nome": "Confusão",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "sakichi-shishido"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "defesa",
+   "v": "escudo",
+   "pal": "neutro"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "contra-ataque-catenaccio",
+  "nome": "Contra-Ataque Catenaccio",
+  "tipos": [
+   "Passe",
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "paolo-bianchi",
+   "marco-maseratti",
+   "vinnie",
+   "anton",
+   "giorgio-giannini",
+   "angelo-gabrini",
+   "gianluca-zanardi",
+   "matteo-domani",
+   "hidetoshi-nakata"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "passe",
+   "v": "curto",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "corrida-veloz",
+  "nome": "Corrida Veloz",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "artemis",
+   "windy-faster"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "rapido",
+   "pal": "neutro"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "corte-aereo",
+  "nome": "Corte Aéreo",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "yumu-rindou"
+  ],
+  "elemento": "Vento",
+  "efeito": {
+   "arq": "defesa",
+   "v": "corte",
+   "pal": "vento"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "corte-congelante",
+  "nome": "Corte Congelante",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "gocker"
+  ],
+  "elemento": "Gelo",
+  "efeito": {
+   "arq": "defesa",
+   "v": "corte",
+   "pal": "gelo"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "corte-deslizante",
+  "nome": "Corte Deslizante",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "kazumichi-banjou"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "corte",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "corte-divino",
+  "nome": "Corte Divino",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "apollo"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "defesa",
+   "v": "corte",
+   "pal": "luz"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "corte-giratorio",
+  "nome": "Corte Giratório",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "jin-kageno",
+   "mamoru-nishigaki"
+  ],
+  "elemento": "Vento",
+  "efeito": {
+   "arq": "defesa",
+   "v": "corte",
+   "pal": "vento"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "corte-lateral",
+  "nome": "Corte Lateral",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "windy-faster"
+  ],
+  "elemento": "Vento",
+  "efeito": {
+   "arq": "defesa",
+   "v": "corte",
+   "pal": "vento"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "corte-preciso",
+  "nome": "Corte Preciso",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "marco-maseratti"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "corte",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "corte-rapido",
+  "nome": "Corte Rápido",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "jini-geino"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "corte",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "corte-sombrio",
+  "nome": "Corte Sombrio",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "mistrene-callous"
+  ],
+  "elemento": "Sombra",
+  "efeito": {
+   "arq": "defesa",
+   "v": "corte",
+   "pal": "sombra"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "corte-tropical",
+  "nome": "Corte Tropical",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "lagarto-carlos"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "corte",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "corte-tatico",
+  "nome": "Corte Tático",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "chang-soo-choi"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "corte",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "corte-vulcanico",
+  "nome": "Corte Vulcânico",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "asuka-domon"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "pilares",
+   "v": "fogo",
+   "pal": "fogo"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "corte-de-meio-campo",
+  "nome": "Corte de Meio-Campo",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "gianluca-zanardi"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "corte",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "costura-das-sombras",
+  "nome": "Costura das Sombras",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "jin-kageno"
+  ],
+  "elemento": "Sombra",
+  "efeito": {
+   "arq": "defesa",
+   "v": "vazio",
+   "pal": "sombra"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "danca-das-chamas",
+  "nome": "Dança das Chamas",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "kazuya-ichinose"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "defesa",
+   "v": "muralha",
+   "pal": "fogo"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "danca-do-vento",
+  "nome": "Dança do Vento",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "ichirouta-kazemaru"
+  ],
+  "elemento": "Vento",
+  "efeito": {
+   "arq": "investida",
+   "v": "giro",
+   "pal": "vento"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "defesa-absoluta",
+  "nome": "Defesa Absoluta",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "gigi-blasi"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "defesa",
+   "v": "escudo",
+   "pal": "luz"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "defesa-capoeira",
+  "nome": "Defesa Capoeira",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "falcao-da-silva"
+  ],
+  "elemento": "Madeira",
+  "efeito": {
+   "arq": "goleiro",
+   "v": "dupla",
+   "pal": "madeira"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "defesa-dupla",
+  "nome": "Defesa Dupla",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "cain-saito"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "goleiro",
+   "v": "dupla",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "desarme-brutal",
+  "nome": "Desarme Brutal",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "bomber"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "corte",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "desarme-rapido",
+  "nome": "Desarme Rápido",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "anton"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "corte",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "deslize-imperial",
+  "nome": "Deslize Imperial",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "jirou-sakuma",
+   "wataru-henmi"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "rapido",
+   "pal": "neutro"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "deslize-veloz",
+  "nome": "Deslize Veloz",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "ichirouta-kazemaru",
+   "daiki-narukami"
+  ],
+  "elemento": "Vento",
+  "efeito": {
+   "arq": "investida",
+   "v": "rapido",
+   "pal": "vento"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "drible-angelical",
+  "nome": "Drible Angelical",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "sein"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "investida",
+   "v": "divino",
+   "pal": "luz"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "drible-curto",
+  "nome": "Drible Curto",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "matteo-domani"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "rapido",
+   "pal": "neutro"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "drible-cosmico",
+  "nome": "Drible Cósmico",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "reina-yagami"
+  ],
+  "elemento": "Cósmico",
+  "efeito": {
+   "arq": "investida",
+   "v": "ilusao",
+   "pal": "cosmico"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "drible-duplo",
+  "nome": "Drible Duplo",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "shinti-hanpa"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "zigue",
+   "pal": "neutro"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "drible-espacial",
+  "nome": "Drible Espacial",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "zell"
+  ],
+  "elemento": "Cósmico",
+  "efeito": {
+   "arq": "investida",
+   "v": "zigue",
+   "pal": "cosmico"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "drible-ilusorio",
+  "nome": "Drible Ilusório",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "teppei-kurimatsu"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "ilusao",
+   "pal": "neutro"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "drible-magistral",
+  "nome": "Drible Magistral",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "hidetoshi-nakata"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "rapido",
+   "pal": "neutro"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "drible-meteoro",
+  "nome": "Drible Meteoro",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "paolo-bianchi"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "investida",
+   "v": "fogo",
+   "pal": "fogo"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "drible-musical",
+  "nome": "Drible Musical",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "gakuya-otomura"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "musical",
+   "pal": "neutro"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "drible-rapido",
+  "nome": "Drible Rápido",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "yasuo-sakiyama",
+   "raffaele-generani"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "rapido",
+   "pal": "neutro"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "drible-samba",
+  "nome": "Drible Samba",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "mac-roniejo"
+  ],
+  "elemento": "Madeira",
+  "efeito": {
+   "arq": "investida",
+   "v": "musical",
+   "pal": "madeira"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "drible-veloz",
+  "nome": "Drible Veloz",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "ryu-scale"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "rapido",
+   "pal": "neutro"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "drible-de-forca",
+  "nome": "Drible de Força",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "drago-hill"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "rapido",
+   "pal": "neutro"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "drible-agil",
+  "nome": "Drible Ágil",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "angelo-gabrini",
+   "maximino-cruz",
+   "dylan-keats"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "rapido",
+   "pal": "neutro"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "escaneamento-de-ataque",
+  "nome": "Escaneamento de Ataque",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "kakeru-megane"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "tatica",
+   "v": "scan",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "escudo-coliseu",
+  "nome": "Escudo Coliseu",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "gigi-blasi"
+  ],
+  "elemento": "Terra",
+  "efeito": {
+   "arq": "defesa",
+   "v": "muralha",
+   "pal": "terra"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "escudo-de-alta-voltagem",
+  "nome": "Escudo de Alta Voltagem",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "zagogu"
+  ],
+  "elemento": "Raio",
+  "efeito": {
+   "arq": "defesa",
+   "v": "escudo",
+   "pal": "raio"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "escudo-de-energia",
+  "nome": "Escudo de Energia",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "takeshi-sugimori"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "defesa",
+   "v": "escudo",
+   "pal": "luz"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "escudo-de-forca",
+  "nome": "Escudo de Força",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "kojirou-genda"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "escudo",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "escudo-de-forca-total",
+  "nome": "Escudo de Força Total",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "kojirou-genda"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "defesa",
+   "v": "escudo",
+   "pal": "luz"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "escudo-icaro",
+  "nome": "Escudo Ícaro",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "mark-kruger"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "investida",
+   "v": "divino",
+   "pal": "fogo"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "espada-gladiadora",
+  "nome": "Espada Gladiadora",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "toramaru-utsunomiya"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "feixe",
+   "v": "espada",
+   "pal": "metal"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "espada-de-odin",
+  "nome": "Espada de Odin",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "paolo-bianchi"
+  ],
+  "elemento": "Raio",
+  "efeito": {
+   "arq": "feixe",
+   "v": "espada",
+   "pal": "raio"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "estrategia-perfeita",
+  "nome": "Estratégia Perfeita",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "chang-soo-choi"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "tatica",
+   "v": "rede",
+   "pal": "luz"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "estrela-cadente",
+  "nome": "Estrela Cadente",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "shinichi-handa"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "meteoro",
+   "v": "meteoro",
+   "pal": "luz"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "excalibur",
+  "nome": "Excalibur",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "edgar-partinus"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "feixe",
+   "v": "espada",
+   "pal": "luz"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "explosao-x",
+  "nome": "Explosão X",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "rococo-urupa"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "nova",
+   "v": "nova",
+   "pal": "luz"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "explosao-x-em-grupo",
+  "nome": "Explosão X em Grupo",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "drago-hill"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "nova",
+   "v": "supernova",
+   "pal": "luz"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "explosao-do-universo",
+  "nome": "Explosão do Universo",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "ryuji-midorikawa"
+  ],
+  "elemento": "Cósmico",
+  "efeito": {
+   "arq": "nova",
+   "v": "supernova",
+   "pal": "cosmico"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "faisca-zigue-zague",
+  "nome": "Faísca Zigue-Zague",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "shinichi-handa"
+  ],
+  "elemento": "Raio",
+  "efeito": {
+   "arq": "investida",
+   "v": "zigue",
+   "pal": "raio"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "finalizacao-cruzada",
+  "nome": "Finalização Cruzada",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "raffaele-generani"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "chute",
+   "v": "multi",
+   "pal": "neutro",
+   "n": 2
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "finalizacao-direta",
+  "nome": "Finalização Direta",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "leone-batigo"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "chute",
+   "v": "bola",
+   "pal": "neutro"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "finalizacao-rapida",
+  "nome": "Finalização Rápida",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "goushu-flare"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "chute",
+   "v": "bola",
+   "pal": "fogo"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "flecha-divina",
+  "nome": "Flecha Divina",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "artemis"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "feixe",
+   "v": "flecha",
+   "pal": "luz"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "furacao-de-areia",
+  "nome": "Furacão de Areia",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "windy-faster"
+  ],
+  "elemento": "Terra",
+  "efeito": {
+   "arq": "vortice",
+   "v": "areia",
+   "pal": "terra"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "furacao-de-fogo",
+  "nome": "Furacão de Fogo",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "shuuya-gouenji",
+   "arata-shimozuru"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "chute",
+   "v": "espiral",
+   "pal": "fogo"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "giro-atomico",
+  "nome": "Giro Atômico",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "shinichi-handa"
+  ],
+  "elemento": "Raio",
+  "efeito": {
+   "arq": "chute",
+   "v": "espiral",
+   "pal": "raio"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "giro-espiral",
+  "nome": "Giro Espiral",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "jin-kageno"
+  ],
+  "elemento": "Vento",
+  "efeito": {
+   "arq": "defesa",
+   "v": "corte",
+   "pal": "vento"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "giro-reverso",
+  "nome": "Giro Reverso",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "irmaos-mukata"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "chute",
+   "v": "espiral",
+   "pal": "metal"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "giro-das-sombras",
+  "nome": "Giro das Sombras",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "yuuya-kogure"
+  ],
+  "elemento": "Sombra",
+  "efeito": {
+   "arq": "investida",
+   "v": "giro",
+   "pal": "sombra"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "gol-relampago",
+  "nome": "Gol Relâmpago",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "heigorou-kabeyama"
+  ],
+  "elemento": "Raio",
+  "efeito": {
+   "arq": "feixe",
+   "v": "raio",
+   "pal": "raio"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "grande-fenix",
+  "nome": "Grande Fênix",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "mark-kruger",
+   "dylan-keats"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "besta",
+   "v": "ave",
+   "pal": "fogo"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "ilusao-sombria",
+  "nome": "Ilusão Sombria",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "talisman"
+  ],
+  "elemento": "Sombra",
+  "efeito": {
+   "arq": "investida",
+   "v": "sombra",
+   "pal": "sombra"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "ilusao-de-fogo",
+  "nome": "Ilusão de Fogo",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "osamu-saginuma"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "investida",
+   "v": "ilusao",
+   "pal": "fogo"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "impacto-brutal",
+  "nome": "Impacto Brutal",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "baddap-sleed"
+  ],
+  "elemento": "Trevas",
+  "efeito": {
+   "arq": "investida",
+   "v": "rapido",
+   "pal": "morte"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "impacto-dragao",
+  "nome": "Impacto Dragão",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "ryuugo-someoka"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "besta",
+   "v": "dragao",
+   "pal": "fogo"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "impacto-incandescente",
+  "nome": "Impacto Incandescente",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "nepper"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "investida",
+   "v": "fogo",
+   "pal": "fogo"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "impacto-quatro-olhos",
+  "nome": "Impacto Quatro Olhos",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "kakeru-megane"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "chute",
+   "v": "bola",
+   "pal": "neutro"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "impacto-refletor",
+  "nome": "Impacto Refletor",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "demeter"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "chute",
+   "v": "bola",
+   "pal": "metal"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "impacto-wyvern",
+  "nome": "Impacto Wyvern",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "ryuugo-someoka"
+  ],
+  "elemento": "Raio",
+  "efeito": {
+   "arq": "besta",
+   "v": "wyvern",
+   "pal": "raio"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "impacto-do-norte",
+  "nome": "Impacto do Norte",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "fuusuke-suzuno"
+  ],
+  "elemento": "Gelo",
+  "efeito": {
+   "arq": "nova",
+   "v": "nova",
+   "pal": "gelo"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "impulso-cruzado",
+  "nome": "Impulso Cruzado",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "kuusuke-matsuno"
+  ],
+  "elemento": "Raio",
+  "efeito": {
+   "arq": "chute",
+   "v": "multi",
+   "pal": "raio",
+   "n": 2
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "impulso-relampago",
+  "nome": "Impulso Relâmpago",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "ryuji-midorikawa"
+  ],
+  "elemento": "Raio",
+  "efeito": {
+   "arq": "investida",
+   "v": "rapido",
+   "pal": "raio"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "impulso-tigre",
+  "nome": "Impulso Tigre",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "toramaru-utsunomiya"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "besta",
+   "v": "tigre",
+   "pal": "fogo"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "impulso-tsunami",
+  "nome": "Impulso Tsunami",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "jousuke-tsunami"
+  ],
+  "elemento": "Água",
+  "efeito": {
+   "arq": "chute",
+   "v": "onda",
+   "pal": "agua"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "impulso-unicornio",
+  "nome": "Impulso Unicórnio",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "mark-kruger",
+   "dylan-keats"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "besta",
+   "v": "unicornio",
+   "pal": "luz"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "interceptacao",
+  "nome": "Interceptação",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "giorgio-giannini"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "corte",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "interceptacao-rapida",
+  "nome": "Interceptação Rápida",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "saburou-daimonji"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "corte",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "interceptacao-sonora",
+  "nome": "Interceptação Sonora",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "gakuya-otomura"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "defesa",
+   "v": "escudo",
+   "pal": "neutro"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "investida-brutal",
+  "nome": "Investida Brutal",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "ares"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "escudo",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "investida-sombria",
+  "nome": "Investida Sombria",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "desuta"
+  ],
+  "elemento": "Sombra",
+  "efeito": {
+   "arq": "investida",
+   "v": "sombra",
+   "pal": "sombra"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "investida-de-calor",
+  "nome": "Investida de Calor",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "shuuya-gouenji"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "investida",
+   "v": "fogo",
+   "pal": "fogo"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "lanca-gungnir",
+  "nome": "Lança Gungnir",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "osamu-saginuma"
+  ],
+  "elemento": "Raio",
+  "efeito": {
+   "arq": "feixe",
+   "v": "lanca",
+   "pal": "raio"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "lanca-meteoro",
+  "nome": "Lança Meteoro",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "zell"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "feixe",
+   "v": "lanca",
+   "pal": "fogo"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "lanca-da-morte",
+  "nome": "Lança da Morte",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "baddap-sleed"
+  ],
+  "elemento": "Trevas",
+  "efeito": {
+   "arq": "feixe",
+   "v": "lanca",
+   "pal": "morte"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "lancamento-longo",
+  "nome": "Lançamento Longo",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "giorgio-giannini",
+   "cain-saito"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "passe",
+   "v": "longo",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "lancamento-rapido",
+  "nome": "Lançamento Rápido",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "arata-shimozuru"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "passe",
+   "v": "longo",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "lobo-lendario",
+  "nome": "Lobo Lendário",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "shirou-fubuki"
+  ],
+  "elemento": "Gelo",
+  "efeito": {
+   "arq": "besta",
+   "v": "lobo",
+   "pal": "gelo"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "lamina-meteoro",
+  "nome": "Lâmina Meteoro",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "hiroto-kiyama"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "corte",
+   "v": "lamina",
+   "pal": "fogo"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "mandibula-dupla",
+  "nome": "Mandíbula Dupla",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "drago-hill"
+  ],
+  "elemento": "Terra",
+  "efeito": {
+   "arq": "besta",
+   "v": "dragao",
+   "pal": "terra"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "marcacao-cerrada",
+  "nome": "Marcação Cerrada",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "kazumichi-banjou",
+   "anton"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "escudo",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "marcacao-veloz",
+  "nome": "Marcação Veloz",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "lagarto-carlos"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "escudo",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "matador-de-dragoes",
+  "nome": "Matador de Dragões",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "ryuugo-someoka"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "besta",
+   "v": "dragao",
+   "pal": "fogo",
+   "mix": [
+    {
+     "arq": "feixe",
+     "v": "espada",
+     "pal": "luz",
+     "at": 720
+    }
+   ]
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "materia-negra",
+  "nome": "Matéria Negra",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "desuta"
+  ],
+  "elemento": "Sombra",
+  "efeito": {
+   "arq": "escuro",
+   "v": "cosmico",
+   "pal": "sombra"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "mega-terremoto",
+  "nome": "Mega Terremoto",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "hephaestus",
+   "ares",
+   "dionysus"
+  ],
+  "elemento": "Terra",
+  "efeito": {
+   "arq": "pilares",
+   "v": "fenda",
+   "pal": "terra"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "muralha-gigante",
+  "nome": "Muralha Gigante",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "poseidon"
+  ],
+  "elemento": "Terra",
+  "efeito": {
+   "arq": "defesa",
+   "v": "muralha",
+   "pal": "terra"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "muralha-temporal",
+  "nome": "Muralha Temporal",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "nero"
+  ],
+  "elemento": "Cósmico",
+  "efeito": {
+   "arq": "defesa",
+   "v": "escudo",
+   "pal": "cosmico"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "muralha-tsunami",
+  "nome": "Muralha Tsunami",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "poseidon"
+  ],
+  "elemento": "Água",
+  "efeito": {
+   "arq": "defesa",
+   "v": "tsunami",
+   "pal": "agua"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "muralha-de-ferro",
+  "nome": "Muralha de Ferro",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "teres-tolue"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "muralha",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "mao-demoniaca",
+  "nome": "Mão Demoníaca",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "mamoru-endou",
+   "yuuki-tachimukai"
+  ],
+  "elemento": "Trevas",
+  "efeito": {
+   "arq": "goleiro",
+   "v": "mao",
+   "pal": "morte"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "mao-demoniaca-suprema",
+  "nome": "Mão Demoníaca Suprema",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "yuuki-tachimukai"
+  ],
+  "elemento": "Trevas",
+  "efeito": {
+   "arq": "goleiro",
+   "v": "dupla",
+   "pal": "morte"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "mao-dupla",
+  "nome": "Mão Dupla",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "takeshi-sugimori"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "goleiro",
+   "v": "dupla",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "mao-fantasma",
+  "nome": "Mão Fantasma",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "mamoru-endou",
+   "yuuki-tachimukai"
+  ],
+  "elemento": "Cósmico",
+  "efeito": {
+   "arq": "goleiro",
+   "v": "mao",
+   "pal": "cosmico"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "mao-fantasma-x",
+  "nome": "Mão Fantasma X",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "rococo-urupa",
+   "cain-saito"
+  ],
+  "elemento": "Raio",
+  "efeito": {
+   "arq": "goleiro",
+   "v": "mao",
+   "pal": "raio"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "mao-invencivel",
+  "nome": "Mão Invencível",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "yuuki-tachimukai"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "goleiro",
+   "v": "dupla",
+   "pal": "luz"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "mao-protoplasmatica",
+  "nome": "Mão Protoplasmática",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "nero"
+  ],
+  "elemento": "Madeira",
+  "efeito": {
+   "arq": "goleiro",
+   "v": "mao",
+   "pal": "madeira"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "mao-da-alma",
+  "nome": "Mão da Alma",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "rococo-urupa"
+  ],
+  "elemento": "Cósmico",
+  "efeito": {
+   "arq": "goleiro",
+   "v": "dupla",
+   "pal": "cosmico"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "nevaca-de-fogo",
+  "nome": "Nevaca de Fogo",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "haruya-nagumo",
+   "fuusuke-suzuno"
+  ],
+  "elemento": "Gelo",
+  "efeito": {
+   "arq": "chute",
+   "v": "espiral",
+   "pal": "gelo",
+   "mix": [
+    {
+     "arq": "chute",
+     "v": "bola",
+     "pal": "fogo",
+     "at": 140
+    }
+   ]
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "o-muro",
+  "nome": "O Muro",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "heigorou-kabeyama"
+  ],
+  "elemento": "Terra",
+  "efeito": {
+   "arq": "defesa",
+   "v": "muralha",
+   "pal": "terra"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "onda-amazonica",
+  "nome": "Onda Amazônica",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "mac-roniejo",
+   "lagarto-carlos"
+  ],
+  "elemento": "Água",
+  "efeito": {
+   "arq": "passe",
+   "v": "longo",
+   "pal": "agua"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "paladino",
+  "nome": "Paladino",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "edgar-partinus"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "feixe",
+   "v": "espada",
+   "pal": "luz"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "passe-curto",
+  "nome": "Passe Curto",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "daiki-narukami",
+   "yumu-rindou",
+   "gocker"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "passe",
+   "v": "curto",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "passe-diagonal",
+  "nome": "Passe Diagonal",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "wataru-henmi"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "passe",
+   "v": "tatico",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "passe-direto",
+  "nome": "Passe Direto",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "jini-geino"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "passe",
+   "v": "curto",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "passe-estrategico",
+  "nome": "Passe Estratégico",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "akio-fudou",
+   "athena"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "passe",
+   "v": "tatico",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "passe-filtrado",
+  "nome": "Passe Filtrado",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "angelo-gabrini",
+   "chang-soo-choi"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "passe",
+   "v": "tatico",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "passe-longo",
+  "nome": "Passe Longo",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "mamoru-nishigaki"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "passe",
+   "v": "longo",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "passe-oculto",
+  "nome": "Passe Oculto",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "talisman"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "passe",
+   "v": "curto",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "passe-perfeito-assistencia",
+  "nome": "Passe Perfeito / Assistência",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "toramaru-utsunomiya"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "passe",
+   "v": "curto",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "passe-preciso",
+  "nome": "Passe Preciso",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "masaru-gojou",
+   "artemis",
+   "nepper"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "passe",
+   "v": "curto",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "passe-relampago",
+  "nome": "Passe Relâmpago",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "yuuto-kidou",
+   "hermes"
+  ],
+  "elemento": "Raio",
+  "efeito": {
+   "arq": "passe",
+   "v": "relampago",
+   "pal": "raio"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "passe-relampago-tatica-de-jogo",
+  "nome": "Passe Relâmpago / Tática de Jogo",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "yuuto-kidou"
+  ],
+  "elemento": "Raio",
+  "efeito": {
+   "arq": "passe",
+   "v": "relampago",
+   "pal": "raio"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "passe-seguro",
+  "nome": "Passe Seguro",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "dionysus"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "passe",
+   "v": "curto",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "passe-tatico",
+  "nome": "Passe Tático",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "genichirou-doumen"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "passe",
+   "v": "tatico",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "passe-vertical",
+  "nome": "Passe Vertical",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "shinti-hanpa"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "passe",
+   "v": "tatico",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "passe-em-profundidade",
+  "nome": "Passe em Profundidade",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "yasuo-sakiyama",
+   "ryu-scale"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "passe",
+   "v": "tatico",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "passe-para-finalizacao",
+  "nome": "Passe para Finalização",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "maximino-cruz"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "passe",
+   "v": "curto",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "pinguim-espacial",
+  "nome": "Pinguim Espacial",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "reina-yagami"
+  ],
+  "elemento": "Cósmico",
+  "efeito": {
+   "arq": "besta",
+   "v": "pinguim",
+   "pal": "cosmico",
+   "n": 5
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "pinguim-imperial-no-1",
+  "nome": "Pinguim Imperial nº 1",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "jirou-sakuma"
+  ],
+  "elemento": "Gelo",
+  "efeito": {
+   "arq": "besta",
+   "v": "pinguim",
+   "pal": "gelo",
+   "n": 1
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "pinguim-imperial-no-2",
+  "nome": "Pinguim Imperial nº 2",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "yuuto-kidou",
+   "jirou-sakuma",
+   "shuuichirou-jimon"
+  ],
+  "elemento": "Gelo",
+  "efeito": {
+   "arq": "besta",
+   "v": "pinguim",
+   "pal": "gelo",
+   "n": 2
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "pinguim-imperial-no-3",
+  "nome": "Pinguim Imperial nº 3",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "akio-fudou",
+   "jirou-sakuma"
+  ],
+  "elemento": "Gelo",
+  "efeito": {
+   "arq": "besta",
+   "v": "pinguim",
+   "pal": "gelo",
+   "n": 3
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "presas-bestiais",
+  "nome": "Presas Bestiais",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "kojirou-genda"
+  ],
+  "elemento": "Terra",
+  "efeito": {
+   "arq": "goleiro",
+   "v": "mao",
+   "pal": "terra"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "pressao-constante",
+  "nome": "Pressão Constante",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "dionysus"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "escudo",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "pressao-fisica",
+  "nome": "Pressão Física",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "jini-geino"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "escudo",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "punho-da-justica",
+  "nome": "Punho da Justiça",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "mamoru-endou"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "goleiro",
+   "v": "punho",
+   "pal": "luz"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "pegaso-triplo",
+  "nome": "Pégaso Triplo",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "kazuya-ichinose"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "besta",
+   "v": "unicornio",
+   "pal": "luz",
+   "n": 3
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "quebra-divina",
+  "nome": "Quebra Divina",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "terumi-afuro",
+   "hera"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "nova",
+   "v": "nova",
+   "pal": "luz"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "quebra-da-morte",
+  "nome": "Quebra da Morte",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "baddap-sleed",
+   "mistrene-callous",
+   "eska-bamel"
+  ],
+  "elemento": "Trevas",
+  "efeito": {
+   "arq": "escuro",
+   "v": "morte",
+   "pal": "morte"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "quebra-astros",
+  "nome": "Quebra-Astros",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "ryuji-midorikawa"
+  ],
+  "elemento": "Raio",
+  "efeito": {
+   "arq": "nova",
+   "v": "nova",
+   "pal": "raio"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "queda-celestial",
+  "nome": "Queda Celestial",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "hiroto-kiyama"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "meteoro",
+   "v": "meteoro",
+   "pal": "luz"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "raio-celestial",
+  "nome": "Raio Celestial",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "sein"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "relampago",
+   "v": "descarga",
+   "pal": "luz"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "raio-de-fogo",
+  "nome": "Raio de Fogo",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "goushu-flare"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "feixe",
+   "v": "raio",
+   "pal": "fogo"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "raio-de-ganimedes",
+  "nome": "Raio de Ganimedes",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "zell"
+  ],
+  "elemento": "Raio",
+  "efeito": {
+   "arq": "relampago",
+   "v": "cadeia",
+   "pal": "raio"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "reposicao-rapida",
+  "nome": "Reposição Rápida",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "falcao-da-silva"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "passe",
+   "v": "curto",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "ritmo-perfeito",
+  "nome": "Ritmo Perfeito",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "gakuya-otomura"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "passe",
+   "v": "musical",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "roubo-de-bola",
+  "nome": "Roubo de Bola",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "shinti-hanpa"
+  ],
+  "elemento": "Metal",
+  "efeito": {
+   "arq": "defesa",
+   "v": "corte",
+   "pal": "metal"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "sabedoria-divina",
+  "nome": "Sabedoria Divina",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "athena"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "asas",
+   "v": "halo",
+   "pal": "luz",
+   "mix": [
+    {
+     "arq": "chute",
+     "v": "bola",
+     "pal": "luz",
+     "at": 500
+    }
+   ]
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "salto-acrobatico",
+  "nome": "Salto Acrobático",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "falcao-da-silva"
+  ],
+  "elemento": "Vento",
+  "efeito": {
+   "arq": "goleiro",
+   "v": "mao",
+   "pal": "vento"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "salto-da-montanha",
+  "nome": "Salto da Montanha",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "walter-mountain"
+  ],
+  "elemento": "Terra",
+  "efeito": {
+   "arq": "pilares",
+   "v": "terra",
+   "pal": "terra"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "samba-de-ataque",
+  "nome": "Samba de Ataque",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "mac-roniejo"
+  ],
+  "elemento": "Madeira",
+  "efeito": {
+   "arq": "chute",
+   "v": "multi",
+   "pal": "madeira",
+   "n": 3
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "saque-rapido",
+  "nome": "Saque Rápido",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "kuusuke-matsuno"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "rapido",
+   "pal": "neutro"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "saida-rapida",
+  "nome": "Saída Rápida",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "gigi-blasi",
+   "nero"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "passe",
+   "v": "curto",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "saida-de-bola",
+  "nome": "Saída de Bola",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "kito-ryand",
+   "teres-tolue"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "passe",
+   "v": "curto",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "soco-foguete",
+  "nome": "Soco Foguete",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "takeshi-sugimori"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "goleiro",
+   "v": "soco",
+   "pal": "fogo"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "super-tornado-de-areia",
+  "nome": "Super Tornado de Areia",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "ayumu-shourinji"
+  ],
+  "elemento": "Terra",
+  "efeito": {
+   "arq": "vortice",
+   "v": "areia",
+   "pal": "terra"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "supernova",
+  "nome": "Supernova",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "hiroto-kiyama",
+   "reina-yagami"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "nova",
+   "v": "supernova",
+   "pal": "luz"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "tabela-rapida",
+  "nome": "Tabela Rápida",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "irmaos-mukata"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "passe",
+   "v": "tatico",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "tempestade-explosiva",
+  "nome": "Tempestade Explosiva",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "shuuya-gouenji"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "nova",
+   "v": "nova",
+   "pal": "fogo"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "tempestade-veloz",
+  "nome": "Tempestade Veloz",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "kuusuke-matsuno"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "investida",
+   "v": "rapido",
+   "pal": "neutro"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "tempestade-do-tigre",
+  "nome": "Tempestade do Tigre",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "toramaru-utsunomiya"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "besta",
+   "v": "tigre",
+   "pal": "fogo",
+   "mix": [
+    {
+     "arq": "nova",
+     "v": "nova",
+     "pal": "fogo",
+     "at": 800
+    }
+   ]
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "tempo-celestial",
+  "nome": "Tempo Celestial",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "terumi-afuro",
+   "hermes",
+   "athena",
+   "demeter",
+   "hera"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "investida",
+   "v": "divino",
+   "pal": "luz"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "terremoto",
+  "nome": "Terremoto",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "apollo",
+   "hephaestus"
+  ],
+  "elemento": "Terra",
+  "efeito": {
+   "arq": "pilares",
+   "v": "fenda",
+   "pal": "terra"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "tormenta-de-fogo",
+  "nome": "Tormenta de Fogo",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "shuuya-gouenji"
+  ],
+  "elemento": "Fogo",
+  "efeito": {
+   "arq": "meteoro",
+   "v": "chuva",
+   "pal": "fogo"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "torre-perfeita",
+  "nome": "Torre Perfeita",
+  "tipos": [
+   "Defensiva"
+  ],
+  "usadaPor": [
+   "jousuke-tsunami",
+   "yuuya-kogure",
+   "touko-zaizen"
+  ],
+  "elemento": "Terra",
+  "efeito": {
+   "arq": "pilares",
+   "v": "terra",
+   "pal": "terra"
+  },
+  "fase": "defesa"
+ },
+ {
+  "id": "torre-de-osaka",
+  "nome": "Torre de Osaka",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "rika-urabe"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "feixe",
+   "v": "lanca",
+   "pal": "neutro"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "triangulo-z",
+  "nome": "Triângulo Z",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "irmaos-mukata"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "chute",
+   "v": "multi",
+   "pal": "luz",
+   "n": 3
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "velocidade-divina",
+  "nome": "Velocidade Divina",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "hermes"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "investida",
+   "v": "rapido",
+   "pal": "luz"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "vendaval-eterno",
+  "nome": "Vendaval Eterno",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "shirou-fubuki"
+  ],
+  "elemento": "Gelo",
+  "efeito": {
+   "arq": "chute",
+   "v": "espiral",
+   "pal": "gelo"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "virada-de-jogo",
+  "nome": "Virada de Jogo",
+  "tipos": [
+   "Passe"
+  ],
+  "usadaPor": [
+   "gianluca-zanardi"
+  ],
+  "elemento": "Neutro",
+  "efeito": {
+   "arq": "passe",
+   "v": "longo",
+   "pal": "neutro"
+  },
+  "fase": "passe"
+ },
+ {
+  "id": "zona-mortal",
+  "nome": "Zona Mortal",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "yuuto-kidou",
+   "genichirou-doumen",
+   "shuuichirou-jimon"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "nova",
+   "v": "nova",
+   "pal": "luz"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "zona-mortal-campo-mortal",
+  "nome": "Zona Mortal / Campo Mortal",
+  "tipos": [
+   "Drible"
+  ],
+  "usadaPor": [
+   "akio-fudou"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "investida",
+   "v": "ilusao",
+   "pal": "luz"
+  },
+  "fase": "drible"
+ },
+ {
+  "id": "zona-mortal-2",
+  "nome": "Zona Mortal 2",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "yuuto-kidou"
+  ],
+  "elemento": "Luz",
+  "efeito": {
+   "arq": "nova",
+   "v": "supernova",
+   "pal": "luz"
+  },
+  "fase": "finalizacao"
+ },
+ {
+  "id": "zona-da-morte",
+  "nome": "Zona da Morte",
+  "tipos": [
+   "Ofensiva"
+  ],
+  "usadaPor": [
+   "eska-bamel"
+  ],
+  "elemento": "Trevas",
+  "efeito": {
+   "arq": "escuro",
+   "v": "morte",
+   "pal": "morte"
+  },
+  "fase": "finalizacao"
+ }
+]

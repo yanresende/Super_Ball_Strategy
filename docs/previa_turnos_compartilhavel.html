@@ -1,0 +1,3092 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raio Tático: Liga Estelar | Prévia Interativa Compartilhável</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --rt-bg: #0b1120;
+      --rt-card: #111827;
+      --rt-sub: rgba(15, 23, 42, 0.82);
+      --rt-border: #263248;
+      --rt-fg: #f8fafc;
+      --rt-muted: #94a3b8;
+      --rt-primary: #f43f5e;
+      --rt-primary-fg: #ffffff;
+    }
+    body {
+      background-color: var(--rt-bg);
+      color: var(--rt-fg);
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .panel-card {
+      background-color: var(--rt-card);
+      border: 1px solid var(--rt-border);
+    }
+    .panel-sub {
+      background-color: var(--rt-sub);
+      border: 1px solid var(--rt-border);
+    }
+    .muted-text {
+      color: var(--rt-muted);
+    }
+    .pixel-canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    @keyframes cutinSlide {
+      0% { transform: translateX(-100%) skewX(-12deg); opacity: 0; }
+      18% { transform: translateX(0%) skewX(-12deg); opacity: 1; }
+      82% { transform: translateX(0%) skewX(-12deg); opacity: 1; }
+      100% { transform: translateX(100%) skewX(-12deg); opacity: 0; }
+    }
+    .animate-cutin {
+      animation: cutinSlide 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes popBoom {
+      0% { transform: scale(0.55) rotate(-4deg); opacity: 0; }
+      20% { transform: scale(1.08) rotate(1deg); opacity: 1; }
+      82% { transform: scale(1) rotate(0deg); opacity: 1; }
+      100% { transform: scale(1.12); opacity: 0; }
+    }
+    .animate-boom {
+      animation: popBoom 1.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(250, 204, 21, 0); }
+    }
+    .pulse-cta {
+      animation: pulseBorder 1.8s infinite;
+    }
+    .mode-tab-active {
+      background-color: var(--rt-primary);
+      color: var(--rt-primary-fg);
+      border-color: transparent;
+    }
+    .mode-tab-idle {
+      background-color: var(--rt-card);
+      color: #e2e8f0;
+      border-color: #334155;
+    }
+    .mode-tab-idle:hover {
+      border-color: var(--rt-primary);
+    }
+    .hissatsu-card {
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .hissatsu-card:not(:disabled):hover {
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="max-w-[1360px] mx-auto px-3 py-3 space-y-3">
+
+    <!-- CABECALHO: PLACAR + SELETOR DOS 3 MODELOS DE TURNO -->
+    <header class="panel-card rounded-xl p-3 space-y-3 shadow-lg">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-lg flex items-center justify-center font-black text-sm shrink-0"
+               style="background: linear-gradient(135deg, #f43f5e, #f59e0b); color: #ffffff;">
+            RT
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight truncate">
+              Raio Tático: Liga Estelar <span class="text-xs font-semibold px-2 py-0.5 rounded-full ml-1" style="background: rgba(244,63,94,0.18); color: #fb7185;">Prévia Playtest</span>
+            </h1>
+            <p class="text-xs muted-text truncate">
+              Teste na prática os 3 modelos de turno (6v6 diorama 12x7) e compartilhe seu feedback com os amigos
+            </p>
+          </div>
+        </div>
+
+        <!-- PLACAR E RECURSOS GLOBAIS -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="panel-sub rounded-lg px-3 py-1.5 flex items-center gap-3 text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
+              <span class="font-bold">Escola Estrela</span>
+              <span id="scoreA" class="text-base font-black tabular-nums text-amber-400">1</span>
+            </div>
+            <span class="muted-text font-bold">x</span>
+            <div class="flex items-center gap-1.5">
+              <span id="scoreB" class="text-base font-black tabular-nums text-cyan-400">1</span>
+              <span class="font-bold">Colégio Cascata</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span>
+            </div>
+          </div>
+
+          <div class="panel-sub rounded-lg px-3 py-1.5 flex items-center gap-3 text-xs tabular-nums">
+            <div>
+              <span class="muted-text">Turno:</span>
+              <strong id="hudTurn" class="ml-1">11/14</strong>
+              <span id="climaxBadge" class="hidden ml-1 px-1.5 py-0.5 rounded text-[11px] font-bold bg-amber-500/20 text-amber-300">CLÍMAX +3% CRIT</span>
+            </div>
+            <div class="border-l border-slate-700 pl-3">
+              <span class="muted-text">Espírito:</span>
+              <strong id="hudSpiritA" class="ml-1 text-amber-400">20/30</strong>
+              <span class="muted-text mx-1">|</span>
+              <strong id="hudSpiritB" class="text-cyan-400">20/30</strong>
+            </div>
+            <div class="border-l border-slate-700 pl-3">
+              <span id="hudPaLabel" class="muted-text">PA:</span>
+              <strong id="hudPaVal" class="ml-1 text-emerald-400">2/2</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SELETOR DOS 3 MODELOS + BOTOES DE CENARIO -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+        <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Modelos de turno">
+          <button id="btnModeA" onclick="switchMode('A')"
+            class="px-3 py-1.5 rounded-lg border text-xs font-bold transition cursor-pointer">
+            Modelo A: Alternado + Reação (8s)
+          </button>
+          <button id="btnModeB" onclick="switchMode('B')"
+            class="px-3 py-1.5 rounded-lg border text-xs font-bold transition cursor-pointer">
+            Modelo B: Alternado + Gatilhos
+          </button>
+          <button id="btnModeC" onclick="switchMode('C')"
+            class="px-3 py-1.5 rounded-lg border text-xs font-bold transition cursor-pointer">
+            Modelo C: Turnos Simultâneos
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="resetScenario('attack')"
+            class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-amber-400 text-xs font-bold transition cursor-pointer"
+            style="background: rgba(245,158,11,0.12); color: #fbbf24;">
+            Reiniciar Cenário (Ataque)
+          </button>
+          <button onclick="resetScenario('defense')"
+            class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-cyan-400 text-xs font-bold transition cursor-pointer"
+            style="background: rgba(6,182,212,0.14); color: #22d3ee;">
+            Testar Defesa (IA Ataca)
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- INSTRUCAO EM 1 LINHA -->
+    <div id="stepGuideBar" class="panel-card rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="px-2 py-0.5 rounded font-extrabold uppercase tracking-wide shrink-0"
+              style="background: rgba(244,63,94,0.2); color: #fb7185;">Passo atual</span>
+        <span id="stepGuideText" class="font-medium truncate sm:whitespace-normal">
+          Clique em Kael (com a bola) para ver o alcance ciano, ou clique em qualquer atleta para ver suas Hissatsu.
+        </span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0 text-xs muted-text">
+        <span>Ciclo:</span>
+        <span class="font-bold text-rose-400">Fogo</span>
+        <span>&gt;</span>
+        <span class="font-bold text-emerald-400">Bosque</span>
+        <span>&gt;</span>
+        <span class="font-bold text-cyan-400">Vento</span>
+        <span>&gt;</span>
+        <span class="font-bold text-amber-400">Terra</span>
+        <span>&gt;</span>
+        <span class="font-bold text-rose-400">Fogo</span>
+      </div>
+    </div>
+
+    <!-- CORPO PRINCIPAL: CAMPO + COLUNA LATERAL -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+
+      <!-- COLUNA ESQUERDA (8 cols): CANVAS + BARRA ESPECIFICA DO MODO + ELENCO/HISSATSU -->
+      <div class="lg:col-span-8 space-y-3 min-w-0">
+
+        <!-- CONTAINER DO CANVAS DIORAMA COM OVERLAYS CINEMATOGRAFICOS -->
+        <div class="panel-card rounded-xl p-2 relative overflow-hidden shadow-xl">
+          <div class="relative w-full overflow-x-auto rounded-lg">
+            <canvas id="pitchCanvas" width="864" height="540"
+              class="pixel-canvas w-full h-auto block rounded-lg cursor-pointer select-none"
+              style="min-width: 560px;"></canvas>
+
+            <!-- OVERLAY: CUT-IN DE HISSATSU -->
+            <div id="cutInLayer" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden z-20">
+              <div id="cutInBanner" class="w-full py-4 px-6 border-y-4 shadow-2xl flex items-center justify-between gap-4"
+                   style="background: linear-gradient(90deg, rgba(15,23,42,0.95), rgba(225,29,72,0.92), rgba(245,158,11,0.92)); border-color: #fde047;">
+                <div class="flex items-center gap-4">
+                  <div id="cutInBadge" class="w-12 h-12 rounded-xl border-2 border-white flex items-center justify-center text-xl font-black text-white shadow-lg">
+                    F
+                  </div>
+                  <div>
+                    <div id="cutInActor" class="text-xs font-extrabold uppercase tracking-widest text-amber-200">
+                      KAEL (ESCOLA ESTRELA)
+                    </div>
+                    <div id="cutInTitle" class="text-2xl sm:text-3xl font-black italic uppercase tracking-tight text-white drop-shadow">
+                      FURACÃO CARMESIM!
+                    </div>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div id="cutInMeta" class="text-xs font-extrabold uppercase px-2.5 py-1 rounded bg-black/40 text-amber-300">
+                    CHUTE FOGO +45 PE
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- OVERLAY: CALLOUT EXPLOSIVO (CRITICO / DEFESA MILAGROSA / GOL) -->
+            <div id="calloutLayer" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center z-30">
+              <div id="calloutBox" class="px-6 py-4 rounded-2xl border-4 text-center shadow-2xl max-w-md mx-4"
+                   style="background: rgba(15,23,42,0.95); border-color: #facc15;">
+                <div id="calloutKicker" class="text-xs font-black uppercase tracking-widest text-amber-300">
+                  CRÍTICO!
+                </div>
+                <div id="calloutTitle" class="text-2xl sm:text-3xl font-black italic text-white mt-0.5">
+                  ESTALO RELÂMPAGO!
+                </div>
+                <div id="calloutSub" class="text-xs font-semibold text-slate-200 mt-1">
+                  +30% de Poder Efetivo aplicado antes da rolagem final!
+                </div>
+              </div>
+            </div>
+
+            <!-- OVERLAY: SPLIT-SCREEN DE CONFRONTO (CLASH) -->
+            <div id="clashLayer" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center z-20 p-4"
+                 style="background: rgba(2, 6, 23, 0.72);">
+              <div class="w-full max-w-xl rounded-2xl border-2 border-amber-400 overflow-hidden shadow-2xl"
+                   style="background: #0f172a;">
+                <div class="px-4 py-2 text-center text-xs font-black uppercase tracking-widest bg-amber-500/20 text-amber-300 border-b border-amber-400/30">
+                  CONFRONTO EM TELA DIVIDIDA (SPLIT-SCREEN)
+                </div>
+                <div class="grid grid-cols-2 divide-x divide-slate-700">
+                  <div class="p-4 text-left" style="background: linear-gradient(135deg, rgba(244,63,94,0.22), rgba(15,23,42,0.95));">
+                    <div id="clashLeftTeam" class="text-[11px] font-bold uppercase text-rose-300">ATACANTE</div>
+                    <div id="clashLeftName" class="text-lg font-black text-white">Kael</div>
+                    <div id="clashLeftMove" class="text-xs font-bold text-amber-300 mt-0.5">Furacão Carmesim</div>
+                    <div class="mt-2 text-xs text-slate-300">Poder Efetivo: <strong id="clashLeftPe" class="text-base text-white tabular-nums">163.6</strong></div>
+                  </div>
+                  <div class="p-4 text-right" style="background: linear-gradient(225deg, rgba(6,182,212,0.22), rgba(15,23,42,0.95));">
+                    <div id="clashRightTeam" class="text-[11px] font-bold uppercase text-cyan-300">DEFENSOR</div>
+                    <div id="clashRightName" class="text-lg font-black text-white">GK Léo</div>
+                    <div id="clashRightMove" class="text-xs font-bold text-cyan-300 mt-0.5">Vórtice das Marés</div>
+                    <div class="mt-2 text-xs text-slate-300">Poder Efetivo: <strong id="clashRightPe" class="text-base text-white tabular-nums">140.0</strong></div>
+                  </div>
+                </div>
+                <div class="px-4 py-2.5 bg-slate-900/95 border-t border-slate-700 flex items-center justify-between text-xs">
+                  <span id="clashElemNote" class="text-slate-300 font-semibold">Fogo vs Vento (Neutro)</span>
+                  <span id="clashChanceNote" class="font-black text-amber-300 text-sm tabular-nums">Chance: 46%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- OVERLAY MODAL: JANELA DE REACAO 8s (EXCLUSIVO DO MODELO A) -->
+            <div id="reactionModal" class="hidden absolute inset-0 flex items-center justify-center z-40 p-3"
+                 style="background: rgba(2, 6, 23, 0.80);">
+              <div class="w-full max-w-lg rounded-2xl border-2 border-amber-400 shadow-2xl overflow-hidden"
+                   style="background: #0f172a; color: #f8fafc;">
+                <div class="px-4 py-2.5 flex items-center justify-between bg-rose-600/25 border-b border-rose-400/40">
+                  <div>
+                    <div class="text-[11px] font-black uppercase tracking-widest text-amber-300">
+                      MODELO A: JANELA DE REAÇÃO AO VIVO
+                    </div>
+                    <div id="reactionHeadline" class="text-sm font-extrabold text-white">
+                      Caio disparou Canhão de Raízes contra GK Bruno!
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0 ml-3">
+                    <div id="reactionTimerText" class="text-2xl font-black tabular-nums text-amber-300 leading-none">8.0s</div>
+                    <div class="text-[11px] text-slate-300">para reagir</div>
+                  </div>
+                </div>
+                <div class="w-full h-2 bg-slate-800">
+                  <div id="reactionTimerBar" class="h-full bg-amber-400 transition-all duration-100" style="width: 100%;"></div>
+                </div>
+                <div class="p-4 space-y-3">
+                  <div id="reactionSummary" class="text-xs text-slate-300 bg-slate-900/90 border border-slate-700 rounded-lg p-2.5">
+                    Escolha sua resposta tática antes do tempo acabar.
+                  </div>
+                  <div id="reactionOptions" class="space-y-2"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LEGENDA RAPIDA DO CAMPO -->
+          <div class="mt-2 px-1 flex flex-wrap items-center justify-between gap-2 text-xs muted-text">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-cyan-400/70 border border-cyan-300 inline-block"></span> Alcance MOV</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400/40 border border-amber-300 inline-block"></span> Arrancada (+1 tile, 1 Fôl)</span>
+              <span class="flex items-center gap-1"><span class="px-1 rounded bg-rose-500/30 text-rose-300 font-bold text-[11px]">P</span> Pressão</span>
+              <span class="flex items-center gap-1"><span class="px-1 rounded bg-amber-500/30 text-amber-300 font-bold text-[11px]">A</span> Atordoado</span>
+              <span class="flex items-center gap-1"><span class="px-1 rounded bg-slate-600/50 text-slate-200 font-bold text-[11px]">E</span> Exausto</span>
+            </div>
+            <span id="hoverReadout" class="font-mono text-xs text-cyan-300">Passe o mouse no campo para ver %</span>
+          </div>
+        </div>
+
+        <!-- PAINEL DINAMICO EXCLUSIVO DO MODELO B: GATILHOS PRE-ARMADOS -->
+        <div id="modeBPanel" class="hidden panel-card rounded-xl p-3 space-y-2 border-l-4" style="border-left-color: #22d3ee;">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-cyan-400">
+                Modelo B: Gatilhos Pré-Armados (Zero Popups no Turno Rival)
+              </h2>
+              <p class="text-xs muted-text">
+                Ative com 1 clique antes de passar o turno. Quando o Colégio Cascata atacar, a defesa dispara sozinha se houver Espírito e Fôlego.
+              </p>
+            </div>
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300">Sem Pausa</span>
+          </div>
+          <div id="triggersGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- PAINEL DINAMICO EXCLUSIVO DO MODELO C: PLANO SIMULTANEO -->
+        <div id="modeCPanel" class="hidden panel-card rounded-xl p-3 space-y-2.5 border-l-4" style="border-left-color: #f59e0b;">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-400">
+                Modelo C: Planejamento Simultâneo (Até 2 Ordens por Rodada)
+              </h2>
+              <p class="text-xs muted-text">
+                Clique em 1 ou 2 atletas seus, trace o movimento e/ou ação no campo, e execute junto com o plano secreto da IA!
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="clearSimOrders()"
+                class="px-2.5 py-1.5 rounded-lg border border-slate-700 text-xs font-bold hover:border-rose-400 cursor-pointer">
+                Limpar Ordens
+              </button>
+              <button id="btnExecSim" onclick="executeSimultaneousTurn()"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-black uppercase tracking-wide text-slate-950 bg-amber-400 hover:bg-amber-300 cursor-pointer pulse-cta">
+                Executar Turno Simultâneo
+              </button>
+            </div>
+          </div>
+          <div id="simOrdersList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- BARRA INFERIOR: FICHA DO ATLETA + ACOES BASICAS + 2 A 3 HISSATSU PROPRIAS -->
+        <div class="panel-card rounded-xl p-3 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <!-- FICHA DO ATLETA -->
+            <div id="athleteCard" class="flex items-start gap-3 min-w-[230px] flex-1"></div>
+
+            <!-- ACOES BASICAS -->
+            <div class="flex flex-col gap-2 items-end">
+              <div id="basicActionsBar" class="flex flex-wrap gap-1.5 justify-end"></div>
+              <div id="turnControlBar" class="flex flex-wrap gap-1.5 justify-end"></div>
+            </div>
+          </div>
+
+          <!-- HISSATSU PROPRIAS DO ATLETA (SEM BARALHO SEPARADO) -->
+          <div class="pt-2.5 border-t border-slate-800 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span id="hissatsuHeader" class="font-extrabold uppercase tracking-wider text-amber-400">
+                Hissatsu Próprias do Atleta (100% no Elenco, sem baralho)
+              </span>
+              <span id="hissatsuHint" class="muted-text">
+                Clique numa técnica para armar e ver a chance exata (%) no campo
+              </span>
+            </div>
+            <div id="hissatsuCards" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUNA DIREITA (4 cols): COMPARATIVO AO VIVO + ELENCOS + LOG TATICO -->
+      <div class="lg:col-span-4 space-y-3 min-w-0">
+
+        <!-- MINI QUADRO COMPARATIVO AO VIVO DO MODO ATIVO -->
+        <div class="panel-card rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-rose-400">
+              Análise ao Vivo do Modelo Ativo
+            </h2>
+            <span id="modeBadgeRight" class="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">
+              Modelo A
+            </span>
+          </div>
+          <div id="modeCompareBody" class="space-y-2 text-xs"></div>
+          <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-800 text-xs tabular-nums">
+            <div class="panel-sub rounded-lg px-2.5 py-1.5">
+              <div class="muted-text text-[11px]">Reações / Gatilhos</div>
+              <div id="statReactions" class="font-extrabold text-sm text-cyan-400">0</div>
+            </div>
+            <div class="panel-sub rounded-lg px-2.5 py-1.5">
+              <div class="muted-text text-[11px]">Críticos / Milagrosas</div>
+              <div id="statDramas" class="font-extrabold text-sm text-amber-400">0 / 0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SELECAO RAPIDA DE ELENCO (OS 2 TIMES) -->
+        <div class="panel-card rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <h2 class="font-extrabold uppercase tracking-wider">Elencos em Campo (6v6)</h2>
+            <span class="muted-text">Clique para selecionar / inspecionar</span>
+          </div>
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold uppercase text-rose-400">Escola Estrela (Você)</div>
+            <div id="rosterA" class="grid grid-cols-3 gap-1.5"></div>
+            <div class="text-[11px] font-bold uppercase text-cyan-400 pt-1">Colégio Cascata (IA)</div>
+            <div id="rosterB" class="grid grid-cols-3 gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- LOG TATICO DA PARTIDA -->
+        <div class="panel-card rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <h2 class="font-extrabold uppercase tracking-wider">Log Tático da Partida</h2>
+            <span class="muted-text">Fórmula: 5% a 95%</span>
+          </div>
+          <div id="battleLog" class="space-y-1.5 max-h-[290px] overflow-y-auto pr-1 text-xs"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RODAPE DISCRETO: VOTO RAPIDO + COPIAR FEEDBACK DOS 3 MODOS -->
+    <footer class="panel-card rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="muted-text font-semibold">Testou os 3 modelos? Marque seu favorito:</span>
+        <div class="flex items-center gap-1" role="group" aria-label="Voto do modelo favorito">
+          <button id="voteA" onclick="setFavoriteVote('A')" class="px-2.5 py-1 rounded-md border border-slate-700 text-xs font-bold hover:border-amber-400 transition cursor-pointer">Modelo A</button>
+          <button id="voteB" onclick="setFavoriteVote('B')" class="px-2.5 py-1 rounded-md border border-slate-700 text-xs font-bold hover:border-cyan-400 transition cursor-pointer">Modelo B</button>
+          <button id="voteC" onclick="setFavoriteVote('C')" class="px-2.5 py-1 rounded-md border border-slate-700 text-xs font-bold hover:border-rose-400 transition cursor-pointer">Modelo C</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="feedbackCopiedMsg" class="hidden text-emerald-400 font-bold">Copiado! Cole no WhatsApp ou Discord.</span>
+        <button id="btnCopyFeedback" onclick="copyFeedbackSummary()"
+          class="px-3 py-1.5 rounded-lg border border-slate-600 hover:border-emerald-400 text-xs font-bold transition cursor-pointer"
+          style="background: rgba(16,185,129,0.14); color: #34d399;">
+          Copiar Meu Feedback dos 3 Modos
+        </button>
+      </div>
+    </footer>
+  </div>
+
+<script>
+// =========================================================================
+// RAIO TATICO: LIGA ESTELAR (PREVIA INTERATIVA COMPARTILHAVEL)
+// Motor completo de grid 12x7, matematica 5%..95%, criticos, defesa milagrosa,
+// os 3 modelos de turno jogaveis (A, B, C) e resumo copiavel de feedback.
+// =========================================================================
+
+const GRID_COLS = 12;
+const GRID_ROWS = 7;
+const TILE_W = 64;
+const TILE_H = 60;
+const PITCH_X = 48;
+const PITCH_Y = 44;
+
+const ELEMENTS = {
+  Fogo:   { label: 'Fogo',   short: 'F', color: '#f43f5e', bg: 'rgba(244,63,94,0.22)',   beats: 'Bosque' },
+  Bosque: { label: 'Bosque', short: 'B', color: '#10b981', bg: 'rgba(16,185,129,0.22)', beats: 'Vento'  },
+  Vento:  { label: 'Vento',  short: 'V', color: '#06b6d4', bg: 'rgba(6,182,212,0.22)',   beats: 'Terra'  },
+  Terra:  { label: 'Terra',  short: 'T', color: '#f59e0b', bg: 'rgba(245,158,11,0.22)', beats: 'Fogo'   }
+};
+
+const MODE_INFO = {
+  A: {
+    badge: 'Modelo A',
+    title: 'Alternado + Janela de Reação (8s)',
+    rhythm: 'Dramático e teatral (10 a 12 min)',
+    interrupts: 'Sim: abre 8s em chutes e duelos defensivos',
+    tactics: 'Reagir ao vivo na hora H, estilo clássico de anime',
+    tip: 'Dica: teste clicar em "Testar Defesa (IA Ataca)" para sentir o cronômetro de 8s ao vivo!'
+  },
+  B: {
+    badge: 'Modelo B',
+    title: 'Alternado Sem Pausa (Gatilhos)',
+    rhythm: 'Ultra fluido e direto (7 a 9 min)',
+    interrupts: 'Zero popups! Tudo resolve sem parar o fluxo',
+    tactics: 'Preparar armadilhas e gatilhos antes de passar o turno',
+    tip: 'Dica: ligue/desligue os Gatilhos acima do elenco e clique em "Testar Defesa (IA Ataca)".'
+  },
+  C: {
+    badge: 'Modelo C',
+    title: 'Turnos Simultâneos (Plano + Resolução)',
+    rhythm: 'Intenso, zero tempo ocioso (8 a 10 min)',
+    interrupts: 'Zero espera: os dois times revelam e executam juntos',
+    tactics: 'Jogo mental puro: prever onde o rival vai correr ou chutar',
+    tip: 'Dica: agende até 2 ordens (ex: Kael move + chuta, Tina avança) e clique em Executar!'
+  }
+};
+
+// Elencos oficiais (Escola Estrela vs Colegio Cascata)
+const ROSTER_BLUEPRINTS = [
+  // ESCOLA ESTRELA (TIME A - VOCE)
+  {
+    id: 'kael', team: 'A', name: 'Kael', role: 'Atacante (Cap.)', elem: 'Fogo', isGK: false,
+    hair: '#991b1b', skin: '#fcd5b5',
+    stats: { CHU: 82, DRI: 68, PAS: 58, DEF: 40, GOL: 25, MOV: 3 },
+    hissatsu: [
+      { id: 'kael_dr', name: 'Arrancada Flamejante', cat: 'DR', elem: 'Fogo', sp: 9, st: 2, bonus: 30, cdMax: 1, desc: '+30 Poder em drible. Quebra marcação.' },
+      { id: 'kael_ch1', name: 'Furacão Carmesim', cat: 'CH', elem: 'Fogo', sp: 12, st: 2, bonus: 45, halfDist: true, cdMax: 2, desc: '+45 Poder, metade da penalidade de distância.' },
+      { id: 'kael_ch2', name: 'Chute Meteoro', cat: 'CH', elem: 'Fogo', sp: 24, st: 3, bonus: 70, coop: true, ignoreBlock: true, cdMax: 4, desc: 'Suprema Co-op (aliado a <=2 tiles): +70, ignora bloqueios.' }
+    ]
+  },
+  {
+    id: 'tina', team: 'A', name: 'Tina', role: 'Ala Relâmpago', elem: 'Vento', isGK: false,
+    hair: '#facc15', skin: '#fde2c8',
+    stats: { CHU: 66, DRI: 76, PAS: 64, DEF: 42, GOL: 22, MOV: 4 },
+    hissatsu: [
+      { id: 'tina_dr', name: 'Passo Fantasma', cat: 'DR', elem: 'Vento', sp: 9, st: 2, bonus: 32, cdMax: 1, desc: '+32 Poder em drible veloz atravessando rival.' },
+      { id: 'tina_ch', name: 'Bicicleta Relâmpago', cat: 'CH', elem: 'Vento', sp: 15, st: 2, bonus: 60, chain: true, cdMax: 2, desc: '+60 Poder (Chain/Voleio com bônus aéreo).' }
+    ]
+  },
+  {
+    id: 'gael', team: 'A', name: 'Gael', role: 'Zagueiro Muralha', elem: 'Terra', isGK: false,
+    hair: '#78350f', skin: '#eab68a',
+    stats: { CHU: 42, DRI: 50, PAS: 56, DEF: 80, GOL: 30, MOV: 2 },
+    hissatsu: [
+      { id: 'gael_bl', name: 'Muralha de Basalto', cat: 'BL', elem: 'Terra', sp: 10, st: 2, bonus: 40, shotReduce: 0.40, cdMax: 2, desc: '+40 em desarme ou -40% no poder de chute rival.' },
+      { id: 'gael_dr', name: 'Investida Trator', cat: 'DR', elem: 'Terra', sp: 12, st: 3, bonus: 40, cdMax: 2, desc: '+40 Poder em drible de impacto, atordoa rival.' }
+    ]
+  },
+  {
+    id: 'lia', team: 'A', name: 'Lia', role: 'Meia Maestrino', elem: 'Bosque', isGK: false,
+    hair: '#15803d', skin: '#fde2c8',
+    stats: { CHU: 62, DRI: 70, PAS: 80, DEF: 54, GOL: 24, MOV: 3 },
+    hissatsu: [
+      { id: 'lia_dr', name: 'Dança das Folhas', cat: 'DR', elem: 'Bosque', sp: 9, st: 2, bonus: 35, cdMax: 1, desc: '+35 Poder em drible elegante e controle.' },
+      { id: 'lia_ch', name: 'Canhão de Raízes', cat: 'CH', elem: 'Bosque', sp: 14, st: 2, bonus: 50, drainGk: 2, cdMax: 2, desc: '+50 Poder, drena 2 Fôlego do GK se defender comum.' }
+    ]
+  },
+  {
+    id: 'vito', team: 'A', name: 'Vito', role: 'Volante Guardião', elem: 'Fogo', isGK: false,
+    hair: '#1e293b', skin: '#e8b48a',
+    stats: { CHU: 56, DRI: 60, PAS: 70, DEF: 72, GOL: 25, MOV: 3 },
+    hissatsu: [
+      { id: 'vito_ut', name: 'Passe Relâmpago', cat: 'UTIL', elem: 'Fogo', sp: 8, st: 1, bonus: 25, noIntercept: true, cdMax: 1, desc: 'Passe/Lob sem interceptação +2 Espírito extra.' },
+      { id: 'vito_bl', name: 'Pressão Ardente', cat: 'BL', elem: 'Fogo', sp: 10, st: 2, bonus: 38, shotReduce: 0.35, cdMax: 2, desc: '+38 em desarme ou -35% no chute rival.' }
+    ]
+  },
+  {
+    id: 'bruno', team: 'A', name: 'Bruno', role: 'Goleiro (GK)', elem: 'Terra', isGK: true,
+    hair: '#451a03', skin: '#e6b286',
+    stats: { CHU: 25, DRI: 35, PAS: 62, DEF: 50, GOL: 82, MOV: 2 },
+    hissatsu: [
+      { id: 'bruno_gk1', name: 'Punho do Guardião', cat: 'GK', elem: 'Terra', sp: 12, st: 2, bonus: 50, noRebound: true, cdMax: 1, desc: '+50 GOL e anula rebote.' },
+      { id: 'bruno_gk2', name: 'Mão Sísmica', cat: 'GK', elem: 'Terra', sp: 22, st: 3, bonus: 72, noRebound: true, bonusSp: 3, cdMax: 3, desc: 'Suprema GK: +72 GOL, anula rebote e +3 Espírito.' }
+    ]
+  },
+
+  // COLEGIO CASCATA (TIME B - IA)
+  {
+    id: 'marina', team: 'B', name: 'Marina', role: 'Meia (Cap.)', elem: 'Vento', isGK: false,
+    hair: '#0284c7', skin: '#fde2c8',
+    stats: { CHU: 70, DRI: 76, PAS: 86, DEF: 56, GOL: 24, MOV: 3 },
+    hissatsu: [
+      { id: 'marina_ut', name: 'Lançamento Torrente', cat: 'UTIL', elem: 'Vento', sp: 9, st: 1, bonus: 25, noIntercept: true, cdMax: 1, desc: 'LOB +25% precisão ignorando marcação.' },
+      { id: 'marina_ch1', name: 'Espiral da Cachoeira', cat: 'CH', elem: 'Vento', sp: 15, st: 2, bonus: 55, chain: true, cdMax: 2, desc: '+55 Poder em chute em espiral.' },
+      { id: 'marina_ch2', name: 'Maré Gêmea', cat: 'CH', elem: 'Vento', sp: 24, st: 3, bonus: 68, coop: true, ignoreBlock: true, cdMax: 4, desc: 'Suprema Co-op: +68 Poder ignorando bloqueios.' }
+    ]
+  },
+  {
+    id: 'caio', team: 'B', name: 'Caio', role: 'Atacante', elem: 'Bosque', isGK: false,
+    hair: '#065f46', skin: '#f3c69f',
+    stats: { CHU: 76, DRI: 64, PAS: 58, DEF: 40, GOL: 22, MOV: 3 },
+    hissatsu: [
+      { id: 'caio_ch1', name: 'Disparo Lótus', cat: 'CH', elem: 'Bosque', sp: 10, st: 2, bonus: 36, cdMax: 1, desc: '+36 Poder em chute rápido.' },
+      { id: 'caio_ch2', name: 'Canhão de Raízes', cat: 'CH', elem: 'Bosque', sp: 14, st: 2, bonus: 50, drainGk: 2, cdMax: 2, desc: '+50 Poder, drena 2 Fôlego do GK.' }
+    ]
+  },
+  {
+    id: 'sora', team: 'B', name: 'Sora', role: 'Ala Veloz', elem: 'Vento', isGK: false,
+    hair: '#94a3b8', skin: '#fde2c8',
+    stats: { CHU: 62, DRI: 74, PAS: 68, DEF: 44, GOL: 20, MOV: 4 },
+    hissatsu: [
+      { id: 'sora_dr1', name: 'Passo Fantasma', cat: 'DR', elem: 'Vento', sp: 9, st: 2, bonus: 32, cdMax: 1, desc: '+32 Poder em drible veloz.' },
+      { id: 'sora_dr2', name: 'Cruzamento Névoa', cat: 'DR', elem: 'Vento', sp: 10, st: 2, bonus: 32, cdMax: 2, desc: '+32 Poder e prepara voleio aliado.' }
+    ]
+  },
+  {
+    id: 'beto', team: 'B', name: 'Beto', role: 'Volante', elem: 'Bosque', isGK: false,
+    hair: '#3f6212', skin: '#e6b286',
+    stats: { CHU: 52, DRI: 58, PAS: 72, DEF: 74, GOL: 25, MOV: 3 },
+    hissatsu: [
+      { id: 'beto_dr', name: 'Dança das Folhas', cat: 'DR', elem: 'Bosque', sp: 9, st: 2, bonus: 35, cdMax: 1, desc: '+35 Poder em drible técnico.' },
+      { id: 'beto_bl', name: 'Raio Cortante', cat: 'BL', elem: 'Bosque', sp: 12, st: 2, bonus: 36, shotReduce: 0.30, cdMax: 2, desc: '+36 em desarme/interceptação.' }
+    ]
+  },
+  {
+    id: 'rafa', team: 'B', name: 'Rafa', role: 'Zagueiro Muralha', elem: 'Terra', isGK: false,
+    hair: '#713f12', skin: '#d9a06e',
+    stats: { CHU: 40, DRI: 48, PAS: 60, DEF: 78, GOL: 28, MOV: 2 },
+    hissatsu: [
+      { id: 'rafa_bl1', name: 'Barreira de Musgo', cat: 'BL', elem: 'Terra', sp: 10, st: 2, bonus: 34, shotReduce: 0.35, cdMax: 2, desc: '-35% no chute rival e drena 1 Fôlego.' },
+      { id: 'rafa_bl2', name: 'Muralha de Basalto', cat: 'BL', elem: 'Terra', sp: 10, st: 2, bonus: 40, shotReduce: 0.40, cdMax: 2, desc: '+40 desarme ou -40% no chute rival.' }
+    ]
+  },
+  {
+    id: 'leo', team: 'B', name: 'Léo', role: 'Goleiro (GK)', elem: 'Bosque', isGK: true,
+    hair: '#047857', skin: '#f5cfa8',
+    stats: { CHU: 24, DRI: 36, PAS: 68, DEF: 48, GOL: 80, MOV: 2 },
+    hissatsu: [
+      { id: 'leo_gk1', name: 'Escudo de Vitórias-Régias', cat: 'GK', elem: 'Bosque', sp: 10, st: 2, bonus: 45, cdMax: 1, desc: '+45 GOL defensivo.' },
+      { id: 'leo_gk2', name: 'Vórtice das Marés', cat: 'GK', elem: 'Vento', sp: 18, st: 3, bonus: 60, autoLob: true, cdMax: 2, desc: '+60 GOL (Vento) + LOB de contra-ataque.' },
+      { id: 'leo_gk3', name: 'Muralha da Floresta', cat: 'GK', elem: 'Bosque', sp: 24, st: 3, bonus: 72, noRebound: true, cdMax: 3, desc: 'Suprema GK: +72 GOL e anula rebote.' }
+    ]
+  }
+];
+
+const SCENARIOS = {
+  attack: {
+    turn: 11,
+    activeTeam: 'A',
+    ballHolder: 'kael',
+    spiritA: 20,
+    spiritB: 20,
+    positions: {
+      bruno: [0, 3], gael: [3, 3], vito: [5, 3], lia: [6, 5], tina: [8, 1], kael: [7, 3],
+      leo: [11, 3], rafa: [9, 4], beto: [8, 2], marina: [6, 2], sora: [7, 5], caio: [5, 1]
+    },
+    introLog: 'Cenário de Ataque (Turno 11/14): Kael está a 4 tiles do gol de GK Léo! Teste chutar Furacão Carmesim, mover, passar para Tina ou driblar Beto.'
+  },
+  defense: {
+    turn: 12,
+    activeTeam: 'B',
+    ballHolder: 'caio',
+    spiritA: 22,
+    spiritB: 22,
+    positions: {
+      bruno: [0, 3], gael: [2, 3], vito: [3, 2], lia: [4, 5], tina: [6, 1], kael: [6, 3],
+      leo: [11, 3], rafa: [9, 3], beto: [7, 4], marina: [5, 2], sora: [4, 1], caio: [5, 3]
+    },
+    introLog: 'Cenário de Defesa (Turno 12/14 - CLÍMAX): Caio avança perigosamente na entrada da área com Canhão de Raízes! Veja como este modelo lida com a defesa.'
+  }
+};
+
+// =========================================================================
+// ESTADO GLOBAL DO JOGO + TELEMETRIA DE PLAYTEST PARA FEEDBACK
+// =========================================================================
+const state = {
+  mode: 'A', // 'A', 'B', 'C'
+  turn: 11,
+  maxTurns: 14,
+  score: { A: 1, B: 1 },
+  spirit: { A: 20, B: 20 },
+  pa: 2,
+  maxPa: 2,
+  activeTeam: 'A',
+  players: [],
+  ball: { holderId: 'kael', x: 7, y: 3, vx: 7, vy: 3, flying: false, arc: 0 },
+  selectedId: 'kael',
+  pendingAction: null,
+  hoverTile: null,
+  animating: false,
+  triggers: {
+    bruno_hissatsu: true,
+    bruno_suprema: false,
+    gael_block: true,
+    vito_duel: true
+  },
+  simOrders: [],
+  aiSimOrders: [],
+  showingSimReveal: false,
+  reactionInterval: null,
+  reactionResolver: null,
+  particles: [],
+  stats: { reactions: 0, crits: 0, miracles: 0 },
+  session: {
+    playsByMode: { A: 0, B: 0, C: 0 },
+    reactionsByMode: { A: 0, B: 0, C: 0 },
+    totalCrits: 0,
+    totalMiracles: 0,
+    totalGoals: 0,
+    favoriteVote: null
+  },
+  log: [],
+  tick: 0
+};
+
+function recordPlayAction() {
+  state.session.playsByMode[state.mode]++;
+}
+
+function recordReactionStat() {
+  state.stats.reactions++;
+  state.session.reactionsByMode[state.mode]++;
+}
+
+function recordCritStat() {
+  state.stats.crits++;
+  state.session.totalCrits++;
+}
+
+function recordMiracleStat() {
+  state.stats.miracles++;
+  state.session.totalMiracles++;
+}
+
+// =========================================================================
+// UTILITARIOS E MATEMATICA RPG CLASSICA v2.0 (5% A 95%)
+// =========================================================================
+function clamp(v, min, max) {
+  return Math.max(min, Math.min(max, v));
+}
+
+function manhattan(x1, y1, x2, y2) {
+  return Math.abs(x1 - x2) + Math.abs(y1 - y2);
+}
+
+function getPlayer(id) {
+  return state.players.find(p => p.id === id) || null;
+}
+
+function getPlayerAt(x, y) {
+  return state.players.find(p => p.x === x && p.y === y) || null;
+}
+
+function getGK(team) {
+  return state.players.find(p => p.team === team && p.isGK);
+}
+
+function getElemMult(atkElem, defElem) {
+  if (!atkElem || !defElem) return 1.0;
+  if (ELEMENTS[atkElem].beats === defElem) return 1.2;
+  if (ELEMENTS[defElem].beats === atkElem) return 0.8;
+  return 1.0;
+}
+
+function isPressured(p) {
+  return state.players.some(o =>
+    o.team !== p.team && o.stunned === 0 && manhattan(p.x, p.y, o.x, o.y) === 1
+  );
+}
+
+function hasCoopAlly(p) {
+  return state.players.some(a =>
+    a.team === p.team && a.id !== p.id && !a.isGK && a.stunned === 0 && manhattan(p.x, p.y, a.x, a.y) <= 2
+  );
+}
+
+function getCritChance(actor, hissatsu) {
+  let base = 8;
+  if (hissatsu && hissatsu.elem === actor.elem) base = 12;
+  if (state.turn >= 12) base += 3;
+  return base;
+}
+
+function canUseHissatsu(actor, h) {
+  if (!actor || !h) return { ok: false, reason: 'Inválido' };
+  const sp = state.spirit[actor.team];
+  const cd = actor.cooldowns[h.id] || 0;
+  if (cd > 0) return { ok: false, reason: 'Recarga (' + cd + 't)' };
+  if (sp < h.sp) return { ok: false, reason: 'Espírito insuficiente' };
+  if (actor.stamina < h.st) return { ok: false, reason: 'Fôlego insuficiente' };
+  if (h.coop && !hasCoopAlly(actor)) return { ok: false, reason: 'Precisa aliado a <=2 tiles' };
+  return { ok: true, reason: '' };
+}
+
+function findLineInterceptors(x1, y1, x2, y2, defTeam, excludeIds = []) {
+  const list = [];
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const lenSq = dx * dx + dy * dy;
+  if (lenSq === 0) return list;
+
+  for (const p of state.players) {
+    if (p.team !== defTeam || p.isGK || p.stunned > 0 || excludeIds.includes(p.id)) continue;
+    const t = ((p.x - x1) * dx + (p.y - y1) * dy) / lenSq;
+    if (t > 0.08 && t < 0.96) {
+      const px = x1 + t * dx;
+      const py = y1 + t * dy;
+      const dist = Math.hypot(p.x - px, p.y - py);
+      if (dist <= 0.62) {
+        list.push(p);
+      }
+    }
+  }
+  return list;
+}
+
+function calcShotPreview(shooter, atkHissatsu, gk, gkHissatsu, blockReduction = 0, fromPos = null) {
+  const sx = fromPos ? fromPos.x : shooter.x;
+  const sy = fromPos ? fromPos.y : shooter.y;
+  const goalX = shooter.team === 'A' ? 11 : 0;
+  const goalY = 3;
+  const dist = manhattan(sx, sy, goalX, goalY);
+
+  const atkElem = atkHissatsu ? atkHissatsu.elem : shooter.elem;
+  const defElem = gkHissatsu ? gkHissatsu.elem : gk.elem;
+  const elemMult = getElemMult(atkElem, defElem);
+  const stabMult = (atkHissatsu && atkHissatsu.elem === shooter.elem) ? 1.10 : 1.00;
+  const stamMult = shooter.stamina <= 1 ? 0.85 : 1.00;
+  const volleyMult = shooter.volleyReady ? 1.12 : 1.00;
+
+  const baseAtk = shooter.stats.CHU + (atkHissatsu ? atkHissatsu.bonus : 0);
+  let distPen = Math.max(0, dist - 2) * 4;
+  if (atkHissatsu && atkHissatsu.halfDist) distPen = distPen * 0.5;
+  const pressPen = (!atkHissatsu && isPressured(shooter)) ? baseAtk * 0.10 : 0;
+
+  let peAtk = (baseAtk * elemMult * stabMult * stamMult * volleyMult) - distPen - pressPen;
+
+  const blockers = (atkHissatsu && atkHissatsu.ignoreBlock)
+    ? []
+    : findLineInterceptors(sx, sy, goalX, goalY, gk.team, [shooter.id]);
+
+  let totalBlockPct = blockReduction;
+  if (blockers.length > 0 && totalBlockPct === 0) {
+    totalBlockPct = Math.min(0.30, blockers.length * 0.15);
+  }
+  if (totalBlockPct > 0) {
+    peAtk = peAtk * (1 - totalBlockPct);
+  }
+  peAtk = Math.max(10, Number(peAtk.toFixed(1)));
+
+  const gkStab = (gkHissatsu && gkHissatsu.elem === gk.elem) ? 1.10 : 1.00;
+  const gkStam = gk.stamina <= 1 ? 0.85 : 1.00;
+  const baseDef = gk.stats.GOL + (gkHissatsu ? gkHissatsu.bonus : 0);
+  const peDef = Number((baseDef * gkStab * gkStam).toFixed(1));
+
+  const diff = peAtk - peDef;
+  const chance = Math.round(clamp(50 + diff * 0.9, 5, 95));
+  const critChance = getCritChance(shooter, atkHissatsu);
+
+  return {
+    peAtk, peDef, diff, chance, critChance,
+    atkElem, defElem, elemMult, dist, blockers, totalBlockPct
+  };
+}
+
+function calcDuelPreview(actor, target, atkHissatsu, defHissatsu, isTackle) {
+  const atkStat = isTackle ? actor.stats.DEF : actor.stats.DRI;
+  const defStat = isTackle ? target.stats.DRI : target.stats.DEF;
+
+  const atkElem = atkHissatsu ? atkHissatsu.elem : actor.elem;
+  const defElem = defHissatsu ? defHissatsu.elem : target.elem;
+  const elemMult = getElemMult(atkElem, defElem);
+  const atkStab = (atkHissatsu && atkHissatsu.elem === actor.elem) ? 1.10 : 1.00;
+  const defStab = (defHissatsu && defHissatsu.elem === target.elem) ? 1.10 : 1.00;
+  const atkStam = actor.stamina <= 1 ? 0.85 : 1.00;
+  const defStam = target.stamina <= 1 ? 0.85 : 1.00;
+  const holdBonus = (isTackle && target.holding) ? 1.15 : 1.00;
+
+  const peAtk = Number(((atkStat + (atkHissatsu ? atkHissatsu.bonus : 0)) * elemMult * atkStab * atkStam).toFixed(1));
+  const peDef = Number(((defStat + (defHissatsu ? defHissatsu.bonus : 0)) * defStab * defStam * holdBonus).toFixed(1));
+
+  const diff = peAtk - peDef;
+  const chance = Math.round(clamp(50 + diff * 0.9, 5, 95));
+  const critChance = getCritChance(actor, atkHissatsu);
+
+  return { peAtk, peDef, diff, chance, critChance, atkElem, defElem, elemMult };
+}
+
+function calcPassPreview(passer, receiver, isLob, utilHissatsu = null, fromPos = null) {
+  const sx = fromPos ? fromPos.x : passer.x;
+  const sy = fromPos ? fromPos.y : passer.y;
+  const dist = manhattan(sx, sy, receiver.x, receiver.y);
+  const maxRange = isLob ? 6 : 5;
+  if (dist > maxRange) return { valid: false, chance: 0, dist, maxRange, interceptors: [] };
+
+  let chance = isLob ? 78 : 90;
+  if (utilHissatsu) chance += 20;
+  if (isPressured(passer) && !utilHissatsu) chance -= 12;
+
+  const defTeam = passer.team === 'A' ? 'B' : 'A';
+  const interceptors = (isLob || (utilHissatsu && utilHissatsu.noIntercept))
+    ? []
+    : findLineInterceptors(sx, sy, receiver.x, receiver.y, defTeam, [passer.id, receiver.id]);
+
+  if (interceptors.length > 0) chance -= 25;
+  if (isLob && isPressured(receiver) && !utilHissatsu) chance -= 15;
+
+  chance = Math.round(clamp(chance, 5, 95));
+  return { valid: true, chance, dist, maxRange, interceptors };
+}
+
+function getReachableTiles(player, fromPos = null) {
+  const sx = fromPos ? fromPos.x : player.x;
+  const sy = fromPos ? fromPos.y : player.y;
+  const baseMov = Math.max(1, player.stats.MOV - (player.stamina <= 1 ? 1 : 0));
+  const maxMov = player.stamina >= 1 ? baseMov + 1 : baseMov;
+  const results = [];
+
+  for (let x = 0; x < GRID_COLS; x++) {
+    for (let y = 0; y < GRID_ROWS; y++) {
+      if (x === sx && y === sy) continue;
+      if (player.isGK) {
+        const minX = player.team === 'A' ? 0 : 10;
+        const maxX = player.team === 'A' ? 1 : 11;
+        if (x < minX || x > maxX || y < 1 || y > 5) continue;
+      }
+      const d = manhattan(sx, sy, x, y);
+      if (d <= maxMov) {
+        const occ = getPlayerAt(x, y);
+        if (!occ) {
+          results.push({ x, y, sprint: d > baseMov, dist: d });
+        }
+      }
+    }
+  }
+  return results;
+}
+
+// =========================================================================
+// INICIALIZACAO E RESET DE CENARIO
+// =========================================================================
+function createFreshPlayers(positions) {
+  return ROSTER_BLUEPRINTS.map(bp => {
+    const [x, y] = positions[bp.id];
+    return {
+      ...bp,
+      x, y,
+      vx: x, vy: y,
+      stamina: bp.isGK ? 7 : 6,
+      maxStamina: 8,
+      stunned: 0,
+      holding: false,
+      volleyReady: false,
+      movedThisTurn: false,
+      actedThisTurn: false,
+      cooldowns: {}
+    };
+  });
+}
+
+function clearReactionTimer() {
+  if (state.reactionInterval) {
+    clearInterval(state.reactionInterval);
+    state.reactionInterval = null;
+  }
+  state.reactionResolver = null;
+  document.getElementById('reactionModal').classList.add('hidden');
+}
+
+function resetScenario(type = 'attack') {
+  clearReactionTimer();
+  const sc = SCENARIOS[type] || SCENARIOS.attack;
+  state.turn = sc.turn;
+  state.score = { A: 1, B: 1 };
+  state.spirit = { A: sc.spiritA, B: sc.spiritB };
+  state.pa = state.maxPa;
+  state.activeTeam = state.mode === 'C' ? 'A' : sc.activeTeam;
+  state.players = createFreshPlayers(sc.positions);
+  const holder = getPlayer(sc.ballHolder);
+  state.ball = { holderId: holder.id, x: holder.x, y: holder.y, vx: holder.x, vy: holder.y, flying: false, arc: 0 };
+  state.selectedId = type === 'attack' ? 'kael' : 'gael';
+  state.pendingAction = null;
+  state.simOrders = [];
+  state.aiSimOrders = [];
+  state.showingSimReveal = false;
+  state.animating = false;
+  state.particles = [];
+  state.log = [];
+
+  addLog('info', sc.introLog);
+  updateUI();
+
+  if (type === 'defense' && state.mode !== 'C') {
+    setTimeout(() => {
+      if (!state.animating && state.activeTeam === 'B') {
+        runAiTurn(true);
+      }
+    }, 550);
+  } else if (type === 'defense' && state.mode === 'C') {
+    addLog('warn', 'Modo Simultâneo: Caio vai avançar e chutar! Agende Gael ou Vito para fechar a área e clique em Executar.');
+    updateUI();
+  }
+}
+
+function switchMode(newMode) {
+  if (state.mode === newMode) return;
+  clearReactionTimer();
+  state.mode = newMode;
+  state.pendingAction = null;
+  state.simOrders = [];
+  state.aiSimOrders = [];
+  state.showingSimReveal = false;
+  state.animating = false;
+  state.stats = { reactions: 0, crits: 0, miracles: 0 };
+
+  if (newMode === 'C') {
+    state.activeTeam = 'A';
+  }
+  resetScenario('attack');
+  addLog('mode', 'Alternado para ' + MODE_INFO[newMode].title + '.');
+  updateUI();
+}
+
+// =========================================================================
+// FEEDBACK COPIAVEL PARA WHATSAPP / DISCORD
+// =========================================================================
+function setFavoriteVote(modeKey) {
+  state.session.favoriteVote = (state.session.favoriteVote === modeKey) ? null : modeKey;
+  updateVoteButtons();
+}
+
+function updateVoteButtons() {
+  ['A', 'B', 'C'].forEach(k => {
+    const btn = document.getElementById('vote' + k);
+    if (!btn) return;
+    const active = state.session.favoriteVote === k;
+    btn.className = 'px-2.5 py-1 rounded-md border text-xs font-bold transition cursor-pointer ' +
+      (active
+        ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+        : 'border-slate-700 text-slate-200 hover:border-amber-400');
+  });
+}
+
+function buildFeedbackText() {
+  const plays = state.session.playsByMode;
+  const reacts = state.session.reactionsByMode;
+  const totalReacts = reacts.A + reacts.B + reacts.C;
+
+  const sortedModes = ['A', 'B', 'C'].sort((x, y) => plays[y] - plays[x]);
+  const mostTestedKey = plays[sortedModes[0]] > 0 ? sortedModes[0] : state.mode;
+  const favKey = state.session.favoriteVote;
+
+  const lines = [
+    'Feedback do Playtest: Raio Tático: Liga Estelar',
+    '- Modelo favorito: ' + (favKey ? MODE_INFO[favKey].badge + ' (' + MODE_INFO[favKey].title + ')' : 'Ainda decidindo (mais testado: ' + MODE_INFO[mostTestedKey].badge + ')'),
+    '- Jogadas testadas por modelo: A (' + plays.A + ') | B (' + plays.B + ') | C (' + plays.C + ')',
+    '- Reações / Gatilhos disparados: ' + totalReacts + ' (A: ' + reacts.A + ', B: ' + reacts.B + ', C: ' + reacts.C + ')',
+    '- Momentos épicos: ' + state.session.totalCrits + ' Estalo Relâmpago (Crítico), ' + state.session.totalMiracles + ' Defesa Milagrosa, ' + state.session.totalGoals + ' Gol(s)',
+    '- Impressão rápida: '
+  ];
+  return lines.join('\n');
+}
+
+function fallbackCopyText(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch (e) {
+    ok = false;
+  }
+  document.body.removeChild(ta);
+  return ok;
+}
+
+function copyFeedbackSummary() {
+  const text = buildFeedbackText();
+  const msg = document.getElementById('feedbackCopiedMsg');
+  const showOk = () => {
+    msg.textContent = 'Copiado! Cole no WhatsApp ou Discord.';
+    msg.classList.remove('hidden');
+    setTimeout(() => msg.classList.add('hidden'), 3200);
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(showOk).catch(() => {
+      if (fallbackCopyText(text)) showOk();
+    });
+  } else {
+    if (fallbackCopyText(text)) showOk();
+  }
+}
+
+// =========================================================================
+// LOG E FEEDBACK CINEMATOGRAFICO
+// =========================================================================
+function addLog(kind, text) {
+  state.log.unshift({ kind, text, turn: state.turn });
+  if (state.log.length > 35) state.log.pop();
+  renderLog();
+}
+
+function sleep(ms) {
+  return new Promise(r => setTimeout(r, ms));
+}
+
+function spawnParticles(gx, gy, color, count = 22) {
+  const cx = PITCH_X + gx * TILE_W + TILE_W / 2;
+  const cy = PITCH_Y + gy * TILE_H + TILE_H / 2;
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 1.2 + Math.random() * 4.5;
+    state.particles.push({
+      x: cx, y: cy,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 1.0,
+      size: 3 + Math.random() * 4,
+      color
+    });
+  }
+}
+
+async function showCutIn(actor, hissatsu) {
+  const layer = document.getElementById('cutInLayer');
+  const banner = document.getElementById('cutInBanner');
+  const elInfo = ELEMENTS[hissatsu.elem];
+
+  document.getElementById('cutInBadge').textContent = elInfo.short;
+  document.getElementById('cutInBadge').style.backgroundColor = elInfo.color;
+  document.getElementById('cutInActor').textContent =
+    actor.name.toUpperCase() + ' (' + (actor.team === 'A' ? 'ESCOLA ESTRELA' : 'COLÉGIO CASCATA') + ')';
+  document.getElementById('cutInTitle').textContent = hissatsu.name.toUpperCase() + '!';
+  document.getElementById('cutInMeta').textContent =
+    hissatsu.cat + ' ' + elInfo.label.toUpperCase() + ' +' + hissatsu.bonus + ' PE';
+
+  const gradStart = actor.team === 'A' ? 'rgba(159,18,57,0.95)' : 'rgba(14,116,144,0.95)';
+  banner.style.background = 'linear-gradient(90deg, rgba(15,23,42,0.96), ' + gradStart + ', ' + elInfo.color + ')';
+  banner.style.borderColor = '#fde047';
+
+  banner.classList.remove('animate-cutin');
+  void banner.offsetWidth;
+  layer.classList.remove('hidden');
+  banner.classList.add('animate-cutin');
+  spawnParticles(actor.x, actor.y, elInfo.color, 28);
+
+  await sleep(1150);
+  layer.classList.add('hidden');
+}
+
+async function showCallout(kicker, title, sub, borderColor = '#facc15') {
+  const layer = document.getElementById('calloutLayer');
+  const box = document.getElementById('calloutBox');
+  document.getElementById('calloutKicker').textContent = kicker;
+  document.getElementById('calloutTitle').textContent = title;
+  document.getElementById('calloutSub').textContent = sub;
+  box.style.borderColor = borderColor;
+
+  box.classList.remove('animate-boom');
+  void box.offsetWidth;
+  layer.classList.remove('hidden');
+  box.classList.add('animate-boom');
+
+  await sleep(1350);
+  layer.classList.add('hidden');
+}
+
+async function showSplitClash(left, right, elemNote, chanceText) {
+  const layer = document.getElementById('clashLayer');
+  document.getElementById('clashLeftTeam').textContent = left.role;
+  document.getElementById('clashLeftName').textContent = left.name;
+  document.getElementById('clashLeftMove').textContent = left.move;
+  document.getElementById('clashLeftPe').textContent = left.pe;
+
+  document.getElementById('clashRightTeam').textContent = right.role;
+  document.getElementById('clashRightName').textContent = right.name;
+  document.getElementById('clashRightMove').textContent = right.move;
+  document.getElementById('clashRightPe').textContent = right.pe;
+
+  document.getElementById('clashElemNote').textContent = elemNote;
+  document.getElementById('clashChanceNote').textContent = chanceText;
+
+  layer.classList.remove('hidden');
+  await sleep(1250);
+  layer.classList.add('hidden');
+}
+
+async function animateBallMove(fromX, fromY, toX, toY, color = '#ffffff', isLob = false, ms = 480) {
+  state.ball.flying = true;
+  const start = performance.now();
+  return new Promise(resolve => {
+    function step(now) {
+      const t = Math.min(1, (now - start) / ms);
+      state.ball.vx = fromX + (toX - fromX) * t;
+      state.ball.vy = fromY + (toY - fromY) * t;
+      state.ball.arc = isLob ? Math.sin(t * Math.PI) * 34 : Math.sin(t * Math.PI) * 7;
+      if (Math.random() < 0.65) {
+        spawnParticles(state.ball.vx, state.ball.vy, color, 2);
+      }
+      if (t < 1) {
+        requestAnimationFrame(step);
+      } else {
+        state.ball.x = toX;
+        state.ball.y = toY;
+        state.ball.vx = toX;
+        state.ball.vy = toY;
+        state.ball.arc = 0;
+        state.ball.flying = false;
+        resolve();
+      }
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+async function animatePlayerMove(player, toX, toY, ms = 260) {
+  const sx = player.x;
+  const sy = player.y;
+  const start = performance.now();
+  return new Promise(resolve => {
+    function step(now) {
+      const t = Math.min(1, (now - start) / ms);
+      player.vx = sx + (toX - sx) * t;
+      player.vy = sy + (toY - sy) * t;
+      if (state.ball.holderId === player.id) {
+        state.ball.vx = player.vx;
+        state.ball.vy = player.vy;
+      }
+      if (t < 1) {
+        requestAnimationFrame(step);
+      } else {
+        player.x = toX;
+        player.y = toY;
+        player.vx = toX;
+        player.vy = toY;
+        if (state.ball.holderId === player.id) {
+          state.ball.x = toX;
+          state.ball.y = toY;
+        }
+        resolve();
+      }
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+// =========================================================================
+// JANELA DE REACAO 8s (MODELO A) E GATILHOS AUTOMATICOS (MODELO B)
+// =========================================================================
+function openReactionWindow(headline, summary, options) {
+  return new Promise(resolve => {
+    clearReactionTimer();
+    const modal = document.getElementById('reactionModal');
+    const optContainer = document.getElementById('reactionOptions');
+    const timerText = document.getElementById('reactionTimerText');
+    const timerBar = document.getElementById('reactionTimerBar');
+
+    document.getElementById('reactionHeadline').textContent = headline;
+    document.getElementById('reactionSummary').textContent = summary;
+    optContainer.innerHTML = '';
+
+    let settled = false;
+    function finish(choice) {
+      if (settled) return;
+      settled = true;
+      clearReactionTimer();
+      recordReactionStat();
+      resolve(choice);
+    }
+    state.reactionResolver = finish;
+
+    options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.disabled = !!opt.disabled;
+      btn.className = 'w-full text-left p-2.5 rounded-xl border transition flex items-center justify-between gap-2 ' +
+        (opt.disabled
+          ? 'opacity-45 cursor-not-allowed border-slate-700 bg-slate-900'
+          : 'cursor-pointer border-slate-600 hover:border-amber-400 bg-slate-800/90 hover:bg-slate-800');
+
+      const leftDiv = document.createElement('div');
+      leftDiv.innerHTML =
+        '<div class="text-xs font-extrabold text-white">' + opt.label + '</div>' +
+        '<div class="text-[11px] text-slate-300 mt-0.5">' + opt.desc + '</div>';
+
+      const rightDiv = document.createElement('div');
+      rightDiv.className = 'text-right shrink-0';
+      rightDiv.innerHTML =
+        '<div class="text-xs font-black ' + (opt.dangerColor || 'text-amber-300') + '">' + opt.preview + '</div>' +
+        '<div class="text-[11px] text-slate-400">' + opt.costText + '</div>';
+
+      btn.appendChild(leftDiv);
+      btn.appendChild(rightDiv);
+      if (!opt.disabled) {
+        btn.onclick = () => finish(opt.value);
+      }
+      optContainer.appendChild(btn);
+    });
+
+    modal.classList.remove('hidden');
+    let remaining = 8.0;
+    timerText.textContent = '8.0s';
+    timerBar.style.width = '100%';
+
+    state.reactionInterval = setInterval(() => {
+      remaining = Math.max(0, remaining - 0.1);
+      timerText.textContent = remaining.toFixed(1) + 's';
+      timerBar.style.width = ((remaining / 8.0) * 100) + '%';
+      if (remaining <= 0) {
+        addLog('warn', 'Tempo de reação (8s) esgotado! Aplicada Defesa Padrão automaticamente.');
+        finish(null);
+      }
+    }, 100);
+  });
+}
+
+function evaluateModeBShotTrigger(shooter, atkHissatsu, gk, blockers) {
+  let blockerUsed = null;
+  if (state.triggers.gael_block && (!atkHissatsu || !atkHissatsu.ignoreBlock)) {
+    const gael = blockers.find(b => b.id === 'gael') ||
+      (getPlayer('gael') && manhattan(getPlayer('gael').x, getPlayer('gael').y, shooter.x, shooter.y) <= 2 && getPlayer('gael').stunned === 0 ? getPlayer('gael') : null);
+    if (gael) {
+      const h = gael.hissatsu.find(t => t.id === 'gael_bl');
+      if (canUseHissatsu(gael, h).ok) {
+        blockerUsed = { player: gael, hissatsu: h };
+      }
+    }
+  }
+
+  let gkHissatsu = null;
+  const basePrev = calcShotPreview(shooter, atkHissatsu, gk, null, blockerUsed ? blockerUsed.hissatsu.shotReduce : 0);
+  if (state.triggers.bruno_suprema && basePrev.chance >= 75) {
+    const sup = gk.hissatsu.find(t => t.id === 'bruno_gk2');
+    if (canUseHissatsu(gk, sup).ok) gkHissatsu = sup;
+  }
+  if (!gkHissatsu && state.triggers.bruno_hissatsu && (atkHissatsu || basePrev.chance >= 60)) {
+    const basic = gk.hissatsu.find(t => t.id === 'bruno_gk1');
+    if (canUseHissatsu(gk, basic).ok) gkHissatsu = basic;
+  }
+
+  return { blockerUsed, gkHissatsu };
+}
+
+function evaluateModeBDuelTrigger(defender) {
+  if (defender.id === 'vito' && state.triggers.vito_duel) {
+    const h = defender.hissatsu.find(t => t.id === 'vito_bl');
+    if (canUseHissatsu(defender, h).ok) return h;
+  }
+  if (defender.id === 'gael' && state.triggers.gael_block) {
+    const h = defender.hissatsu.find(t => t.id === 'gael_bl');
+    if (canUseHissatsu(defender, h).ok) return h;
+  }
+  return null;
+}
+
+// =========================================================================
+// RESOLUCAO DAS ACOES (CHUTE, PASSE, LOB, DUELO, SEGURAR)
+// =========================================================================
+function spendHissatsu(actor, h) {
+  if (!h) return;
+  state.spirit[actor.team] = Math.max(0, state.spirit[actor.team] - h.sp);
+  actor.stamina = Math.max(0, actor.stamina - h.st);
+  actor.cooldowns[h.id] = h.cdMax;
+}
+
+function gainSpirit(team, amount) {
+  state.spirit[team] = Math.min(30, state.spirit[team] + amount);
+}
+
+async function resolveShot(shooter, atkHissatsu) {
+  const defTeam = shooter.team === 'A' ? 'B' : 'A';
+  const gk = getGK(defTeam);
+  const goalX = shooter.team === 'A' ? 11 : 0;
+  const goalY = 3;
+
+  if (atkHissatsu) {
+    spendHissatsu(shooter, atkHissatsu);
+    await showCutIn(shooter, atkHissatsu);
+  }
+  gainSpirit(shooter.team, 3);
+
+  const lineBlockers = (atkHissatsu && atkHissatsu.ignoreBlock)
+    ? []
+    : findLineInterceptors(shooter.x, shooter.y, goalX, goalY, defTeam, [shooter.id]);
+
+  let gkHissatsu = null;
+  let blockReduction = 0;
+
+  if (defTeam === 'A') {
+    if (state.mode === 'A') {
+      const prevPadrao = calcShotPreview(shooter, atkHissatsu, gk, null);
+      const opts = [
+        {
+          label: 'Defesa Padrão (' + gk.name + ')',
+          desc: 'Sem gasto de recursos. Confia no atributo GOL ' + gk.stats.GOL + '.',
+          preview: 'Gol Rival: ' + prevPadrao.chance + '%',
+          costText: '0 Esp / 0 Fôl',
+          dangerColor: prevPadrao.chance >= 70 ? 'text-rose-400' : 'text-amber-300',
+          value: null
+        }
+      ];
+      gk.hissatsu.forEach(h => {
+        const chk = canUseHissatsu(gk, h);
+        const pv = calcShotPreview(shooter, atkHissatsu, gk, h);
+        opts.push({
+          label: h.name + ' [' + h.elem + ']',
+          desc: h.desc,
+          preview: 'Gol Rival: ' + pv.chance + '%',
+          costText: h.sp + ' Esp / ' + h.st + ' Fôl' + (chk.ok ? '' : ' (' + chk.reason + ')'),
+          dangerColor: pv.chance <= 45 ? 'text-emerald-400' : 'text-amber-300',
+          disabled: !chk.ok,
+          value: h
+        });
+      });
+
+      gkHissatsu = await openReactionWindow(
+        shooter.name + ' disparou ' + (atkHissatsu ? atkHissatsu.name : 'Chute Comum') + '!',
+        'Escolha a reação de GK ' + gk.name + ' antes dos 8s expirarem:',
+        opts
+      );
+      if (gkHissatsu) {
+        spendHissatsu(gk, gkHissatsu);
+        await showCutIn(gk, gkHissatsu);
+      }
+    } else if (state.mode === 'B') {
+      const trig = evaluateModeBShotTrigger(shooter, atkHissatsu, gk, lineBlockers);
+      if (trig.blockerUsed) {
+        recordReactionStat();
+        spendHissatsu(trig.blockerUsed.player, trig.blockerUsed.hissatsu);
+        blockReduction = trig.blockerUsed.hissatsu.shotReduce || 0.35;
+        addLog('trigger', 'GATILHO AUTO! ' + trig.blockerUsed.player.name + ' acionou ' + trig.blockerUsed.hissatsu.name + ' (-' + Math.round(blockReduction * 100) + '% PE)!');
+        await showCutIn(trig.blockerUsed.player, trig.blockerUsed.hissatsu);
+      }
+      if (trig.gkHissatsu) {
+        recordReactionStat();
+        gkHissatsu = trig.gkHissatsu;
+        spendHissatsu(gk, gkHissatsu);
+        addLog('trigger', 'GATILHO AUTO! GK ' + gk.name + ' acionou ' + gkHissatsu.name + ' sem pausar o turno!');
+        await showCutIn(gk, gkHissatsu);
+      }
+    } else if (state.mode === 'C') {
+      const gael = getPlayer('gael');
+      if (gael && lineBlockers.some(b => b.id === 'gael')) {
+        const bl = gael.hissatsu[0];
+        if (canUseHissatsu(gael, bl).ok) {
+          recordReactionStat();
+          spendHissatsu(gael, bl);
+          blockReduction = bl.shotReduce;
+          addLog('trigger', 'BLOQUEIO NA LINHA! Gael cortou o trajeto com ' + bl.name + '!');
+          await showCutIn(gael, bl);
+        }
+      }
+      const basePrev = calcShotPreview(shooter, atkHissatsu, gk, null, blockReduction);
+      if (atkHissatsu || basePrev.chance >= 65) {
+        const bestGk = gk.hissatsu.find(h => canUseHissatsu(gk, h).ok);
+        if (bestGk) {
+          recordReactionStat();
+          gkHissatsu = bestGk;
+          spendHissatsu(gk, gkHissatsu);
+          await showCutIn(gk, gkHissatsu);
+        }
+      }
+    }
+  } else {
+    if (lineBlockers.length > 0 && (!atkHissatsu || !atkHissatsu.ignoreBlock)) {
+      const rafa = lineBlockers.find(b => b.id === 'rafa');
+      if (rafa && atkHissatsu) {
+        const bl = rafa.hissatsu.find(h => canUseHissatsu(rafa, h).ok);
+        if (bl) {
+          spendHissatsu(rafa, bl);
+          blockReduction = bl.shotReduce || 0.35;
+          addLog('info', 'Rafa bloqueia a linha com ' + bl.name + ' (-' + Math.round(blockReduction * 100) + '% PE)!');
+          await showCutIn(rafa, bl);
+        }
+      }
+    }
+    const basePrev = calcShotPreview(shooter, atkHissatsu, gk, null, blockReduction);
+    if (atkHissatsu || basePrev.chance >= 62) {
+      const prefOrder = shooter.elem === 'Fogo'
+        ? ['leo_gk2', 'leo_gk3', 'leo_gk1']
+        : ['leo_gk1', 'leo_gk2', 'leo_gk3'];
+      for (const hid of prefOrder) {
+        const cand = gk.hissatsu.find(h => h.id === hid);
+        if (cand && canUseHissatsu(gk, cand).ok) {
+          gkHissatsu = cand;
+          break;
+        }
+      }
+      if (gkHissatsu) {
+        if (state.mode === 'A') recordReactionStat();
+        spendHissatsu(gk, gkHissatsu);
+        await showCutIn(gk, gkHissatsu);
+      }
+    }
+  }
+
+  const prev = calcShotPreview(shooter, atkHissatsu, gk, gkHissatsu, blockReduction);
+  let peAtk = prev.peAtk;
+  let peDef = prev.peDef;
+  let finalChance = prev.chance;
+
+  const ballColor = atkHissatsu ? ELEMENTS[atkHissatsu.elem].color : '#facc15';
+  await animateBallMove(shooter.x, shooter.y, goalX, goalY, ballColor, false, 460);
+
+  if (atkHissatsu || gkHissatsu) {
+    const elemLabel = prev.elemMult > 1 ? 'Vantagem (+20%)' : (prev.elemMult < 1 ? 'Desvantagem (-20%)' : 'Neutro');
+    await showSplitClash(
+      { role: shooter.team === 'A' ? 'ESCOLA ESTRELA' : 'COLÉGIO CASCATA', name: shooter.name, move: atkHissatsu ? atkHissatsu.name : 'Chute Comum', pe: peAtk },
+      { role: gk.team === 'A' ? 'GOLEIRO (VOCÊ)' : 'GOLEIRO (IA)', name: 'GK ' + gk.name, move: gkHissatsu ? gkHissatsu.name : 'Defesa Padrão', pe: peDef },
+      prev.atkElem + ' vs ' + prev.defElem + ' (' + elemLabel + ')',
+      'Chance de Gol: ' + finalChance + '% (Crit ' + prev.critChance + '%)'
+    );
+  }
+
+  const critRoll = Math.random() * 100;
+  if (critRoll < prev.critChance) {
+    recordCritStat();
+    peAtk = Number((peAtk * 1.30).toFixed(1));
+    finalChance = Math.round(clamp(50 + (peAtk - peDef) * 0.9, 5, 95));
+    addLog('crit', 'CRÍTICO! ESTALO RELÂMPAGO de ' + shooter.name + '! PE salta para ' + peAtk + ' (Chance: ' + finalChance + '%).');
+    await showCallout('CRÍTICO (+30% PE)!', 'ESTALO RELÂMPAGO!', shooter.name + ' elevou a chance para ' + finalChance + '%!', '#facc15');
+  }
+
+  let gkMiracleCrit = false;
+  if (finalChance >= 75 && gk.stamina >= 2 && Math.random() * 100 < 10) {
+    gkMiracleCrit = true;
+    peDef = Number((peDef * 1.30).toFixed(1));
+    finalChance = Math.round(clamp(50 + (peAtk - peDef) * 0.9, 5, 95));
+  }
+
+  const roll = Math.floor(Math.random() * 100) + 1;
+  const isGoal = !gkMiracleCrit && roll <= finalChance;
+  shooter.volleyReady = false;
+
+  if (isGoal) {
+    state.score[shooter.team]++;
+    state.session.totalGoals++;
+    gainSpirit(defTeam, 6);
+    spawnParticles(goalX, goalY, '#facc15', 40);
+    addLog('goal', 'GOOOOL! ' + shooter.name + ' marca! (Rolagem ' + roll + ' <= ' + finalChance + '%). ' + (defTeam === 'A' ? 'Escola Estrela' : 'Colégio Cascata') + ' ganha +6 Espírito (Vontade de Virar).');
+    await showCallout('PLACAR ' + state.score.A + ' x ' + state.score.B, 'GOOOOL!', shooter.name + ' estufou as redes! (' + finalChance + '% de chance)', shooter.team === 'A' ? '#f43f5e' : '#06b6d4');
+    resetKickoff(defTeam);
+  } else {
+    const isMiracle = prev.chance >= 75 || gkMiracleCrit;
+    if (isMiracle) {
+      recordMiracleStat();
+      gk.stamina = Math.min(gk.maxStamina, gk.stamina + 2);
+      gainSpirit(gk.team, 5);
+      spawnParticles(gk.x, gk.y, '#22d3ee', 35);
+      addLog('miracle', 'DEFESA MILAGROSA! GK ' + gk.name + ' salva chute impossível (' + prev.chance + '%)! +2 Fôlego e +5 Espírito!');
+      await showCallout('GLÓRIA DO GOLEIRO!', 'DEFESA MILAGROSA!', 'GK ' + gk.name + ' salvou na ponta dos dedos! +2 Fôlego e +5 Espírito.', '#22d3ee');
+    } else {
+      gainSpirit(gk.team, 4);
+      if (gkHissatsu && gkHissatsu.bonusSp) gainSpirit(gk.team, gkHissatsu.bonusSp);
+      if (!gkHissatsu && prev.chance >= 45) {
+        gk.stamina = Math.max(0, gk.stamina - 1);
+      }
+      if (atkHissatsu && atkHissatsu.drainGk && !gkHissatsu) {
+        gk.stamina = Math.max(0, gk.stamina - atkHissatsu.drainGk);
+      }
+      addLog('save', 'DEFESA! GK ' + gk.name + ' segura o chute de ' + shooter.name + ' (Rolagem ' + roll + ' > ' + finalChance + '%). +4 Espírito.');
+      await showCallout('DEFESA!', 'GK ' + gk.name.toUpperCase() + ' SEGUROU!', 'Rolagem ' + roll + ' contra ' + finalChance + '% de chance.', '#38bdf8');
+    }
+
+    state.ball.holderId = gk.id;
+    state.ball.x = gk.x;
+    state.ball.y = gk.y;
+    state.ball.vx = gk.x;
+    state.ball.vy = gk.y;
+
+    if (gkHissatsu && gkHissatsu.autoLob) {
+      const forward = state.players.find(p => p.team === gk.team && !p.isGK && p.stunned === 0);
+      if (forward) {
+        addLog('info', 'Vórtice das Marés lança contra-ataque automático para ' + forward.name + '!');
+        await animateBallMove(gk.x, gk.y, forward.x, forward.y, '#06b6d4', true, 420);
+        state.ball.holderId = forward.id;
+      }
+    }
+  }
+}
+
+async function resolveDuel(actor, target, atkHissatsu, isTackle) {
+  if (atkHissatsu) {
+    spendHissatsu(actor, atkHissatsu);
+    await showCutIn(actor, atkHissatsu);
+  } else {
+    actor.stamina = Math.max(0, actor.stamina - 1);
+  }
+
+  let defHissatsu = null;
+  if (target.team === 'A') {
+    const defOptions = target.hissatsu.filter(h => (isTackle ? h.cat === 'DR' : h.cat === 'BL'));
+    if (state.mode === 'A' && defOptions.length > 0) {
+      const baseP = calcDuelPreview(actor, target, atkHissatsu, null, isTackle);
+      const opts = [
+        {
+          label: 'Resposta Padrão (' + target.name + ')',
+          desc: 'Sem custo extra de Espírito ou Fôlego.',
+          preview: 'Rival vence: ' + baseP.chance + '%',
+          costText: '0 Esp / 0 Fôl',
+          value: null
+        }
+      ];
+      defOptions.forEach(h => {
+        const chk = canUseHissatsu(target, h);
+        const pv = calcDuelPreview(actor, target, atkHissatsu, h, isTackle);
+        opts.push({
+          label: h.name + ' [' + h.elem + ']',
+          desc: h.desc,
+          preview: 'Rival vence: ' + pv.chance + '%',
+          costText: h.sp + ' Esp / ' + h.st + ' Fôl' + (chk.ok ? '' : ' (' + chk.reason + ')'),
+          disabled: !chk.ok,
+          value: h
+        });
+      });
+      defHissatsu = await openReactionWindow(
+        actor.name + ' desafiou ' + target.name + ' em duelo!',
+        'Escolha se ' + target.name + ' contra-ataca com Hissatsu (8s):',
+        opts
+      );
+      if (defHissatsu) {
+        spendHissatsu(target, defHissatsu);
+        await showCutIn(target, defHissatsu);
+      }
+    } else if (state.mode === 'B') {
+      const autoDef = evaluateModeBDuelTrigger(target);
+      if (autoDef) {
+        recordReactionStat();
+        defHissatsu = autoDef;
+        spendHissatsu(target, defHissatsu);
+        addLog('trigger', 'GATILHO AUTO! ' + target.name + ' respondeu com ' + defHissatsu.name + '!');
+        await showCutIn(target, defHissatsu);
+      }
+    }
+  } else {
+    const defCat = isTackle ? 'DR' : 'BL';
+    const cand = target.hissatsu.find(h => h.cat === defCat && canUseHissatsu(target, h).ok);
+    if (cand && atkHissatsu) {
+      defHissatsu = cand;
+      spendHissatsu(target, defHissatsu);
+      await showCutIn(target, defHissatsu);
+    }
+  }
+
+  const prev = calcDuelPreview(actor, target, atkHissatsu, defHissatsu, isTackle);
+  let finalChance = prev.chance;
+  let peAtk = prev.peAtk;
+
+  if (atkHissatsu || defHissatsu) {
+    await showSplitClash(
+      { role: isTackle ? 'DESARME' : 'DRIBLE', name: actor.name, move: atkHissatsu ? atkHissatsu.name : (isTackle ? 'Desarme' : 'Enfrentar'), pe: peAtk },
+      { role: 'RIVAL', name: target.name, move: defHissatsu ? defHissatsu.name : 'Marcação', pe: prev.peDef },
+      prev.atkElem + ' vs ' + prev.defElem,
+      'Chance de Sucesso: ' + finalChance + '%'
+    );
+  }
+
+  if (Math.random() * 100 < prev.critChance) {
+    recordCritStat();
+    peAtk = Number((peAtk * 1.30).toFixed(1));
+    finalChance = Math.round(clamp(50 + (peAtk - prev.peDef) * 0.9, 5, 95));
+    addLog('crit', 'ESTALO RELÂMPAGO! ' + actor.name + ' dispara crítico no duelo (' + finalChance + '%)!');
+    await showCallout('CRÍTICO (+30% PE)!', 'ESTALO RELÂMPAGO!', actor.name + ' desequilibrou o duelo!', '#facc15');
+  }
+
+  const roll = Math.floor(Math.random() * 100) + 1;
+  const won = roll <= finalChance;
+
+  if (won) {
+    target.stunned = 1;
+    gainSpirit(actor.team, 4);
+    spawnParticles(target.x, target.y, '#f59e0b', 20);
+    if (isTackle) {
+      state.ball.holderId = actor.id;
+      state.ball.x = actor.x;
+      state.ball.y = actor.y;
+      state.ball.vx = actor.x;
+      state.ball.vy = actor.y;
+      addLog('info', actor.name + ' desarmou ' + target.name + ' (' + roll + ' <= ' + finalChance + '%)! ' + target.name + ' ficou Atordoado. +4 Espírito.');
+    } else {
+      const dir = actor.team === 'A' ? 1 : -1;
+      const nx = clamp(actor.x + dir, 0, GRID_COLS - 1);
+      if (!getPlayerAt(nx, actor.y)) {
+        await animatePlayerMove(actor, nx, actor.y, 240);
+      }
+      addLog('info', actor.name + ' venceu o drible sobre ' + target.name + ' (' + roll + ' <= ' + finalChance + '%)! ' + target.name + ' Atordoado. +4 Espírito.');
+    }
+  } else {
+    gainSpirit(target.team, 4);
+    actor.stunned = 1;
+    if (!isTackle) {
+      state.ball.holderId = target.id;
+      state.ball.x = target.x;
+      state.ball.y = target.y;
+      state.ball.vx = target.x;
+      state.ball.vy = target.y;
+    }
+    addLog('warn', target.name + ' venceu o duelo contra ' + actor.name + ' (' + roll + ' > ' + finalChance + '%)! ' + actor.name + ' ficou Atordoado.');
+  }
+}
+
+async function resolvePass(passer, receiver, isLob, utilHissatsu = null) {
+  if (utilHissatsu) {
+    spendHissatsu(passer, utilHissatsu);
+    gainSpirit(passer.team, 2);
+    await showCutIn(passer, utilHissatsu);
+  } else if (isLob) {
+    passer.stamina = Math.max(0, passer.stamina - 1);
+  }
+
+  const prev = calcPassPreview(passer, receiver, isLob, utilHissatsu);
+  const roll = Math.floor(Math.random() * 100) + 1;
+  const color = utilHissatsu ? ELEMENTS[utilHissatsu.elem].color : (isLob ? '#38bdf8' : '#f8fafc');
+
+  if (roll <= prev.chance) {
+    await animateBallMove(passer.x, passer.y, receiver.x, receiver.y, color, isLob, 380);
+    state.ball.holderId = receiver.id;
+    if (isLob) receiver.volleyReady = true;
+    gainSpirit(passer.team, 2);
+    addLog('info', (isLob ? 'LOB ' : 'Passe ') + 'completo de ' + passer.name + ' para ' + receiver.name + ' (' + prev.chance + '%). +2 Espírito' + (isLob ? ' (Voleio pronto!).' : '.'));
+  } else {
+    const interceptor = prev.interceptors[0] || state.players.find(p => p.team !== passer.team && !p.isGK && manhattan(p.x, p.y, receiver.x, receiver.y) <= 2);
+    const destX = interceptor ? interceptor.x : receiver.x;
+    const destY = interceptor ? interceptor.y : receiver.y;
+    await animateBallMove(passer.x, passer.y, destX, destY, '#fb7185', isLob, 360);
+    if (interceptor) {
+      state.ball.holderId = interceptor.id;
+      gainSpirit(interceptor.team, 3);
+      addLog('warn', 'INTERCEPTADO! ' + interceptor.name + ' cortou o passe de ' + passer.name + ' (Rolagem ' + roll + ' > ' + prev.chance + '%).');
+    } else {
+      state.ball.holderId = receiver.id;
+      addLog('warn', 'Passe impreciso, mas ' + receiver.name + ' conseguiu dominar no limite.');
+    }
+  }
+}
+
+function resetKickoff(kickoffTeam) {
+  const kickoffPos = {
+    bruno: [0, 3], gael: [2, 3], vito: [4, 4], lia: [4, 2], tina: [5, 1], kael: [5, 3],
+    leo: [11, 3], rafa: [9, 3], beto: [7, 4], marina: [6, 3], sora: [6, 5], caio: [6, 1]
+  };
+  state.players.forEach(p => {
+    const [x, y] = kickoffPos[p.id];
+    p.x = x; p.y = y; p.vx = x; p.vy = y;
+    p.stunned = 0; p.holding = false; p.volleyReady = false;
+  });
+  const starter = kickoffTeam === 'A' ? getPlayer('kael') : getPlayer('marina');
+  state.ball.holderId = starter.id;
+  state.ball.x = starter.x; state.ball.y = starter.y;
+  state.ball.vx = starter.x; state.ball.vy = starter.y;
+}
+
+// =========================================================================
+// FLUXO DE TURNOS: MODELO A & B (ALTERNADO) + IA
+// =========================================================================
+function tickCooldownsAndStamina(team) {
+  state.players.filter(p => p.team === team).forEach(p => {
+    if (p.stunned > 0) p.stunned--;
+    p.holding = false;
+    if (!p.actedThisTurn && p.stamina < p.maxStamina) {
+      p.stamina = Math.min(p.maxStamina, p.stamina + 1);
+    }
+    p.movedThisTurn = false;
+    p.actedThisTurn = false;
+    Object.keys(p.cooldowns).forEach(k => {
+      if (p.cooldowns[k] > 0) p.cooldowns[k]--;
+    });
+  });
+}
+
+function consumePA() {
+  recordPlayAction();
+  state.pa = Math.max(0, state.pa - 1);
+  state.pendingAction = null;
+  updateUI();
+  if (state.pa <= 0 && state.mode !== 'C' && state.activeTeam === 'A') {
+    setTimeout(() => endPlayerTurn(), 450);
+  }
+}
+
+async function endPlayerTurn() {
+  if (state.animating || state.mode === 'C' || state.activeTeam !== 'A') return;
+  state.pendingAction = null;
+  tickCooldownsAndStamina('A');
+  state.activeTeam = 'B';
+  state.pa = state.maxPa;
+  updateUI();
+  await runAiTurn(false);
+}
+
+async function runAiTurn(isDefenseDemo = false) {
+  state.animating = true;
+  updateUI();
+  addLog('info', '--- Turno do Colégio Cascata (IA) ---');
+  await sleep(420);
+
+  for (let actIdx = 0; actIdx < 2; actIdx++) {
+    const holder = getPlayer(state.ball.holderId);
+    if (holder && holder.team === 'B') {
+      if (holder.isGK) {
+        const target = getPlayer('caio') || getPlayer('marina');
+        await resolvePass(holder, target, true, null);
+        await sleep(320);
+        continue;
+      }
+
+      const distGoal = manhattan(holder.x, holder.y, 0, 3);
+      if (distGoal > 3) {
+        const tiles = getReachableTiles(holder).filter(t => !t.sprint);
+        if (tiles.length > 0) {
+          tiles.sort((a, b) => manhattan(a.x, a.y, 0, 3) - manhattan(b.x, b.y, 0, 3));
+          const best = tiles[0];
+          await animatePlayerMove(holder, best.x, best.y, 320);
+          addLog('info', holder.name + ' avançou para (' + best.x + ',' + best.y + ').');
+          await sleep(240);
+        }
+      }
+
+      const newDist = manhattan(holder.x, holder.y, 0, 3);
+      if (newDist <= 5 || isDefenseDemo) {
+        const chHissatsu = holder.hissatsu
+          .filter(h => h.cat === 'CH' && canUseHissatsu(holder, h).ok)
+          .sort((a, b) => b.bonus - a.bonus)[0] || null;
+        await resolveShot(holder, chHissatsu);
+        await sleep(360);
+        if (isDefenseDemo) break;
+      } else {
+        const ally = state.players
+          .filter(p => p.team === 'B' && !p.isGK && p.id !== holder.id)
+          .sort((a, b) => a.x - b.x)[0];
+        if (ally) {
+          const pv = calcPassPreview(holder, ally, true, null);
+          if (pv.valid) {
+            await resolvePass(holder, ally, true, null);
+            await sleep(280);
+          }
+        }
+      }
+    } else if (holder && holder.team === 'A') {
+      const chaser = state.players
+        .filter(p => p.team === 'B' && !p.isGK && p.stunned === 0)
+        .sort((a, b) => manhattan(a.x, a.y, holder.x, holder.y) - manhattan(b.x, b.y, holder.x, holder.y))[0];
+
+      if (chaser) {
+        const dist = manhattan(chaser.x, chaser.y, holder.x, holder.y);
+        if (dist > 1) {
+          const tiles = getReachableTiles(chaser).filter(t => !t.sprint);
+          if (tiles.length > 0) {
+            tiles.sort((a, b) => manhattan(a.x, a.y, holder.x, holder.y) - manhattan(b.x, b.y, holder.x, holder.y));
+            const best = tiles[0];
+            await animatePlayerMove(chaser, best.x, best.y, 280);
+            addLog('info', chaser.name + ' fechou marcação em (' + best.x + ',' + best.y + ').');
+            await sleep(220);
+          }
+        }
+        if (manhattan(chaser.x, chaser.y, holder.x, holder.y) === 1 && chaser.stamina >= 1) {
+          const blH = chaser.hissatsu.find(h => h.cat === 'BL' && canUseHissatsu(chaser, h).ok) || null;
+          await resolveDuel(chaser, holder, blH, true);
+          await sleep(320);
+        }
+      }
+    }
+  }
+
+  tickCooldownsAndStamina('B');
+  state.turn = Math.min(state.maxTurns, state.turn + 1);
+  state.activeTeam = 'A';
+  state.pa = state.maxPa;
+  state.animating = false;
+
+  const myHolder = getPlayer(state.ball.holderId);
+  if (myHolder && myHolder.team === 'A') state.selectedId = myHolder.id;
+  addLog('info', 'Seu turno! Turno ' + state.turn + '/' + state.maxTurns + ' (2 PA disponíveis).');
+  updateUI();
+}
+
+// =========================================================================
+// FLUXO DO MODELO C: TURNOS SIMULTANEOS (PLANEJAR + REVELAR + RESOLVER)
+// =========================================================================
+function upsertSimOrder(playerId, patch) {
+  let ord = state.simOrders.find(o => o.playerId === playerId);
+  if (!ord) {
+    if (state.simOrders.length >= 2) {
+      addLog('warn', 'Limite de 2 ordens simultâneas atingido! Remova uma ordem ou clique em Executar.');
+      return null;
+    }
+    ord = { playerId, moveTo: null, action: null };
+    state.simOrders.push(ord);
+  }
+  Object.assign(ord, patch);
+  state.pendingAction = null;
+  updateUI();
+  return ord;
+}
+
+function removeSimOrder(playerId) {
+  state.simOrders = state.simOrders.filter(o => o.playerId !== playerId);
+  updateUI();
+}
+
+function clearSimOrders() {
+  state.simOrders = [];
+  state.pendingAction = null;
+  updateUI();
+}
+
+function generateAiSimPlan() {
+  const orders = [];
+  const holder = getPlayer(state.ball.holderId);
+
+  if (holder && holder.team === 'B' && !holder.isGK) {
+    const tiles = getReachableTiles(holder).filter(t => !t.sprint);
+    tiles.sort((a, b) => manhattan(a.x, a.y, 0, 3) - manhattan(b.x, b.y, 0, 3));
+    const moveTo = tiles[0] ? { x: tiles[0].x, y: tiles[0].y } : null;
+    const chH = holder.hissatsu.find(h => h.cat === 'CH' && canUseHissatsu(holder, h).ok) || null;
+    orders.push({
+      playerId: holder.id,
+      moveTo,
+      action: { type: 'SHOOT', hissatsu: chH }
+    });
+    const partner = state.players.find(p => p.team === 'B' && !p.isGK && p.id !== holder.id);
+    if (partner) {
+      const pt = getReachableTiles(partner).filter(t => !t.sprint);
+      pt.sort((a, b) => manhattan(a.x, a.y, 2, 2) - manhattan(b.x, b.y, 2, 2));
+      orders.push({ playerId: partner.id, moveTo: pt[0] ? { x: pt[0].x, y: pt[0].y } : null, action: { type: 'HOLD' } });
+    }
+  } else {
+    const rafa = getPlayer('rafa');
+    const beto = getPlayer('beto');
+    if (rafa && rafa.stunned === 0) {
+      const targetPos = { x: 9, y: 3 };
+      const canStep = !getPlayerAt(targetPos.x, targetPos.y) && manhattan(rafa.x, rafa.y, targetPos.x, targetPos.y) <= rafa.stats.MOV;
+      orders.push({
+        playerId: rafa.id,
+        moveTo: canStep ? targetPos : null,
+        action: { type: 'HOLD' }
+      });
+    }
+    if (beto && holder && beto.stunned === 0) {
+      const tiles = getReachableTiles(beto).filter(t => !t.sprint);
+      tiles.sort((a, b) => manhattan(a.x, a.y, holder.x, holder.y) - manhattan(b.x, b.y, holder.x, holder.y));
+      const mt = tiles[0] ? { x: tiles[0].x, y: tiles[0].y } : null;
+      const blH = beto.hissatsu.find(h => h.cat === 'BL' && canUseHissatsu(beto, h).ok) || null;
+      orders.push({
+        playerId: beto.id,
+        moveTo: mt,
+        action: { type: 'TACKLE', targetId: holder.id, hissatsu: blH }
+      });
+    }
+  }
+  return orders;
+}
+
+async function executeSimultaneousTurn() {
+  if (state.animating || state.mode !== 'C') return;
+  if (state.simOrders.length === 0) {
+    addLog('warn', 'Agende pelo menos 1 ordem antes de executar o turno simultâneo!');
+    return;
+  }
+
+  recordPlayAction();
+  state.animating = true;
+  state.pendingAction = null;
+  state.aiSimOrders = generateAiSimPlan();
+  state.showingSimReveal = true;
+  updateUI();
+
+  addLog('mode', 'PLANO REVELADO! Escola Estrela e Colégio Cascata revelam suas setas ao mesmo tempo!');
+  await showCallout('MODELO C: SIMULTÂNEO', 'PLANOS REVELADOS!', 'As duas equipes executam na ordem: Movimentos -> Duelos -> Passes -> Chutes!', '#f59e0b');
+  await sleep(750);
+
+  const allOrders = [
+    ...state.simOrders.map(o => ({ ...o, team: 'A' })),
+    ...state.aiSimOrders.map(o => ({ ...o, team: 'B' }))
+  ];
+
+  // FASE 1: MOVIMENTOS SIMULTANEOS
+  const movePromises = [];
+  const usedDest = new Set();
+  for (const ord of allOrders) {
+    const p = getPlayer(ord.playerId);
+    if (!p || !ord.moveTo || p.stunned > 0) continue;
+    const key = ord.moveTo.x + ',' + ord.moveTo.y;
+    const occ = getPlayerAt(ord.moveTo.x, ord.moveTo.y);
+    if (usedDest.has(key) || (occ && occ.id !== p.id)) {
+      addLog('warn', 'CHOQUE DE TRAJETO! ' + p.name + ' trombou ao tentar ir para (' + ord.moveTo.x + ',' + ord.moveTo.y + ').');
+      spawnParticles(ord.moveTo.x, ord.moveTo.y, '#f59e0b', 16);
+      continue;
+    }
+    usedDest.add(key);
+    const dist = manhattan(p.x, p.y, ord.moveTo.x, ord.moveTo.y);
+    if (dist > p.stats.MOV) p.stamina = Math.max(0, p.stamina - 1);
+    p.actedThisTurn = true;
+    movePromises.push(animatePlayerMove(p, ord.moveTo.x, ord.moveTo.y, 380));
+  }
+  if (movePromises.length > 0) {
+    await Promise.all(movePromises);
+    await sleep(220);
+  }
+  state.showingSimReveal = false;
+
+  // FASE 2: DRIBLES E DESARMES
+  for (const ord of allOrders) {
+    if (!ord.action || (ord.action.type !== 'DUEL' && ord.action.type !== 'TACKLE')) continue;
+    const actor = getPlayer(ord.playerId);
+    const target = getPlayer(ord.action.targetId);
+    if (!actor || !target || actor.stunned > 0) continue;
+    if (manhattan(actor.x, actor.y, target.x, target.y) <= 1) {
+      const isTackle = state.ball.holderId === target.id;
+      await resolveDuel(actor, target, ord.action.hissatsu || null, isTackle);
+      await sleep(250);
+    } else {
+      addLog('warn', actor.name + ' tentou duelo, mas ' + target.name + ' já havia se deslocado!');
+    }
+  }
+
+  // FASE 3: PASSES E LOBS
+  for (const ord of allOrders) {
+    if (!ord.action || (ord.action.type !== 'PASS' && ord.action.type !== 'LOB')) continue;
+    const passer = getPlayer(ord.playerId);
+    const receiver = getPlayer(ord.action.targetId);
+    if (!passer || !receiver || passer.stunned > 0) continue;
+    if (state.ball.holderId !== passer.id) {
+      addLog('warn', passer.name + ' perdeu a bola antes de completar o passe!');
+      continue;
+    }
+    await resolvePass(passer, receiver, ord.action.type === 'LOB', ord.action.hissatsu || null);
+    await sleep(250);
+  }
+
+  // FASE 4: CHUTES E SEGURAR
+  for (const ord of allOrders) {
+    if (!ord.action) continue;
+    const actor = getPlayer(ord.playerId);
+    if (!actor || actor.stunned > 0) continue;
+    if (ord.action.type === 'HOLD') {
+      actor.stamina = Math.min(actor.maxStamina, actor.stamina + 2);
+      actor.holding = true;
+      gainSpirit(actor.team, 3);
+      addLog('info', actor.name + ' segurou posição (+2 Fôlego, +3 Espírito).');
+    } else if (ord.action.type === 'SHOOT') {
+      if (state.ball.holderId !== actor.id) {
+        addLog('warn', actor.name + ' não tinha mais a bola na hora do chute!');
+        continue;
+      }
+      await resolveShot(actor, ord.action.hissatsu || null);
+      await sleep(280);
+    }
+  }
+
+  tickCooldownsAndStamina('A');
+  tickCooldownsAndStamina('B');
+  state.simOrders = [];
+  state.aiSimOrders = [];
+  state.turn = Math.min(state.maxTurns, state.turn + 1);
+  state.animating = false;
+  addLog('info', 'Rodada simultânea concluída! Agora planeje o Turno ' + state.turn + '/' + state.maxTurns + '.');
+  updateUI();
+}
+
+// =========================================================================
+// INTERACOES DO JOGADOR (CLIQUE NO CAMPO E BOTOES)
+// =========================================================================
+function selectPlayer(id) {
+  if (state.animating) return;
+  state.selectedId = id;
+  state.pendingAction = null;
+  updateUI();
+}
+
+function getEffectivePos(p) {
+  if (state.mode === 'C') {
+    const ord = state.simOrders.find(o => o.playerId === p.id);
+    if (ord && ord.moveTo) return ord.moveTo;
+  }
+  return { x: p.x, y: p.y };
+}
+
+function armAction(type, hissatsu = null) {
+  if (state.animating) return;
+  const p = getPlayer(state.selectedId);
+  if (!p || p.team !== 'A') return;
+  if (state.mode !== 'C' && (state.activeTeam !== 'A' || state.pa <= 0)) return;
+  if (p.stunned > 0) {
+    addLog('warn', p.name + ' está Atordoado neste turno!');
+    return;
+  }
+
+  if (hissatsu) {
+    const chk = canUseHissatsu(p, hissatsu);
+    if (!chk.ok) {
+      addLog('warn', hissatsu.name + ': ' + chk.reason + '.');
+      return;
+    }
+    if (hissatsu.cat === 'CH') {
+      type = 'SHOOT';
+    } else if (hissatsu.cat === 'DR') {
+      type = 'DUEL';
+    } else if (hissatsu.cat === 'BL') {
+      type = 'TACKLE';
+    } else if (hissatsu.cat === 'UTIL') {
+      type = 'PASS';
+    } else if (hissatsu.cat === 'GK') {
+      addLog('info', hissatsu.name + ' é uma Hissatsu de Goleiro! Ela entra na defesa contra chutes rivais.');
+      return;
+    }
+  }
+
+  if (type === 'HOLD') {
+    if (state.mode === 'C') {
+      upsertSimOrder(p.id, { action: { type: 'HOLD' } });
+      addLog('info', 'Ordem agendada: ' + p.name + ' vai Segurar (+2 Fôlego, +3 Espírito).');
+    } else {
+      p.stamina = Math.min(p.maxStamina, p.stamina + 2);
+      p.holding = true;
+      p.actedThisTurn = true;
+      gainSpirit('A', 3);
+      addLog('info', p.name + ' segurou a bola/posição (+2 Fôlego, +3 Espírito, +15% resistência).');
+      consumePA();
+    }
+    return;
+  }
+
+  if (state.pendingAction && state.pendingAction.type === type &&
+      ((!state.pendingAction.hissatsu && !hissatsu) || (state.pendingAction.hissatsu && hissatsu && state.pendingAction.hissatsu.id === hissatsu.id))) {
+    state.pendingAction = null;
+  } else {
+    state.pendingAction = { type, hissatsu };
+  }
+  updateUI();
+}
+
+async function confirmDirectShot() {
+  if (state.animating || !state.pendingAction || state.pendingAction.type !== 'SHOOT') return;
+  const p = getPlayer(state.selectedId);
+  if (!p || state.ball.holderId !== p.id) return;
+
+  if (state.mode === 'C') {
+    upsertSimOrder(p.id, { action: { type: 'SHOOT', hissatsu: state.pendingAction.hissatsu } });
+    addLog('info', 'Ordem agendada: ' + p.name + ' vai chutar ' + (state.pendingAction.hissatsu ? state.pendingAction.hissatsu.name : 'Chute Comum') + '!');
+    return;
+  }
+
+  state.animating = true;
+  p.actedThisTurn = true;
+  const h = state.pendingAction.hissatsu;
+  state.pendingAction = null;
+  updateUI();
+  await resolveShot(p, h);
+  state.animating = false;
+  consumePA();
+}
+
+async function handleCanvasClick(gx, gy, clickedGoalRight) {
+  if (state.animating) return;
+  if (state.mode !== 'C' && state.activeTeam !== 'A') return;
+
+  const sel = getPlayer(state.selectedId);
+  const clickedPlayer = (gx >= 0 && gx < GRID_COLS && gy >= 0 && gy < GRID_ROWS) ? getPlayerAt(gx, gy) : null;
+
+  if (sel && sel.team === 'A' && state.pendingAction) {
+    const act = state.pendingAction;
+
+    if (act.type === 'SHOOT' && (clickedGoalRight || (clickedPlayer && clickedPlayer.id === 'leo'))) {
+      await confirmDirectShot();
+      return;
+    }
+
+    if ((act.type === 'PASS' || act.type === 'LOB') && clickedPlayer && clickedPlayer.team === 'A' && clickedPlayer.id !== sel.id) {
+      const effPos = getEffectivePos(sel);
+      const pv = calcPassPreview(sel, clickedPlayer, act.type === 'LOB', act.hissatsu, effPos);
+      if (!pv.valid) {
+        addLog('warn', clickedPlayer.name + ' está fora do alcance (' + pv.dist + '/' + pv.maxRange + ' tiles).');
+        return;
+      }
+      if (state.mode === 'C') {
+        upsertSimOrder(sel.id, { action: { type: act.type, targetId: clickedPlayer.id, hissatsu: act.hissatsu } });
+        addLog('info', 'Ordem agendada: ' + sel.name + ' faz ' + (act.type === 'LOB' ? 'LOB' : 'Passe') + ' para ' + clickedPlayer.name + ' (' + pv.chance + '%).');
+        return;
+      }
+      state.animating = true;
+      sel.actedThisTurn = true;
+      state.pendingAction = null;
+      updateUI();
+      await resolvePass(sel, clickedPlayer, act.type === 'LOB', act.hissatsu);
+      state.animating = false;
+      consumePA();
+      return;
+    }
+
+    if ((act.type === 'DUEL' || act.type === 'TACKLE') && clickedPlayer && clickedPlayer.team === 'B' && !clickedPlayer.isGK) {
+      const effPos = getEffectivePos(sel);
+      if (manhattan(effPos.x, effPos.y, clickedPlayer.x, clickedPlayer.y) !== 1) {
+        addLog('warn', 'Mova ' + sel.name + ' para ficar adjacente a ' + clickedPlayer.name + ' antes de desafiar!');
+        return;
+      }
+      if (state.mode === 'C') {
+        upsertSimOrder(sel.id, { action: { type: act.type, targetId: clickedPlayer.id, hissatsu: act.hissatsu } });
+        addLog('info', 'Ordem agendada: ' + sel.name + ' desafia ' + clickedPlayer.name + '.');
+        return;
+      }
+      const isTackle = state.ball.holderId === clickedPlayer.id;
+      state.animating = true;
+      sel.actedThisTurn = true;
+      state.pendingAction = null;
+      updateUI();
+      await resolveDuel(sel, clickedPlayer, act.hissatsu, isTackle);
+      state.animating = false;
+      consumePA();
+      return;
+    }
+  }
+
+  if (clickedPlayer) {
+    selectPlayer(clickedPlayer.id);
+    return;
+  }
+
+  if (sel && sel.team === 'A' && sel.stunned === 0 && gx >= 0 && gx < GRID_COLS && gy >= 0 && gy < GRID_ROWS) {
+    const reach = getReachableTiles(sel);
+    const tile = reach.find(t => t.x === gx && t.y === gy);
+    if (tile) {
+      if (state.mode === 'C') {
+        upsertSimOrder(sel.id, { moveTo: { x: tile.x, y: tile.y } });
+        addLog('info', 'Ordem agendada: ' + sel.name + ' move para (' + tile.x + ',' + tile.y + ')' + (tile.sprint ? ' (Arrancada)' : '') + '. Agora você pode escolher uma ação para ele ou outro atleta!');
+        return;
+      }
+
+      state.animating = true;
+      if (tile.sprint) sel.stamina = Math.max(0, sel.stamina - 1);
+      await animatePlayerMove(sel, tile.x, tile.y, 260);
+      addLog('info', sel.name + ' moveu para (' + tile.x + ',' + tile.y + ')' + (tile.sprint ? ' com Arrancada (-1 Fôlego).' : '.'));
+      state.animating = false;
+
+      if (sel.movedThisTurn) {
+        consumePA();
+      } else {
+        sel.movedThisTurn = true;
+        updateUI();
+      }
+    }
+  }
+}
+
+// =========================================================================
+// RENDERIZACAO DO CANVAS PIXEL-ART DIORAMA 12x7
+// =========================================================================
+const canvas = document.getElementById('pitchCanvas');
+const ctx = canvas.getContext('2d');
+
+function getCanvasCoords(evt) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const px = (evt.clientX - rect.left) * scaleX;
+  const py = (evt.clientY - rect.top) * scaleY;
+  const gx = Math.floor((px - PITCH_X) / TILE_W);
+  const gy = Math.floor((py - PITCH_Y) / TILE_H);
+  const clickedGoalRight = (px >= PITCH_X + GRID_COLS * TILE_W - 8 && px <= PITCH_X + GRID_COLS * TILE_W + 44 && gy >= 2 && gy <= 4);
+  return { px, py, gx, gy, clickedGoalRight };
+}
+
+canvas.addEventListener('mousemove', evt => {
+  const c = getCanvasCoords(evt);
+  state.hoverTile = c;
+  updateHoverReadout();
+});
+
+canvas.addEventListener('mouseleave', () => {
+  state.hoverTile = null;
+  document.getElementById('hoverReadout').textContent = 'Passe o mouse no campo para ver %';
+});
+
+canvas.addEventListener('click', evt => {
+  const c = getCanvasCoords(evt);
+  handleCanvasClick(c.gx, c.gy, c.clickedGoalRight);
+});
+
+function updateHoverReadout() {
+  const el = document.getElementById('hoverReadout');
+  const h = state.hoverTile;
+  const sel = getPlayer(state.selectedId);
+  if (!h || !sel) {
+    el.textContent = 'Passe o mouse no campo para ver %';
+    return;
+  }
+  const hoveredP = (h.gx >= 0 && h.gx < GRID_COLS && h.gy >= 0 && h.gy < GRID_ROWS) ? getPlayerAt(h.gx, h.gy) : null;
+  if (sel.team === 'A' && state.pendingAction) {
+    const act = state.pendingAction;
+    if (act.type === 'SHOOT' && (h.clickedGoalRight || (hoveredP && hoveredP.id === 'leo'))) {
+      const pv = calcShotPreview(sel, act.hissatsu, getGK('B'), null, 0, getEffectivePos(sel));
+      el.textContent = 'CHUTAR: ' + pv.chance + '% (PE ' + pv.peAtk + ' vs ' + pv.peDef + ' | Crit ' + pv.critChance + '%)';
+      return;
+    }
+    if ((act.type === 'PASS' || act.type === 'LOB') && hoveredP && hoveredP.team === 'A' && hoveredP.id !== sel.id) {
+      const pv = calcPassPreview(sel, hoveredP, act.type === 'LOB', act.hissatsu, getEffectivePos(sel));
+      el.textContent = pv.valid
+        ? (act.type === 'LOB' ? 'LOB' : 'PASSAR') + ' -> ' + hoveredP.name + ': ' + pv.chance + '%'
+        : 'Fora do alcance (' + pv.dist + '/' + pv.maxRange + ' tiles)';
+      return;
+    }
+    if ((act.type === 'DUEL' || act.type === 'TACKLE') && hoveredP && hoveredP.team === 'B' && !hoveredP.isGK) {
+      const pv = calcDuelPreview(sel, hoveredP, act.hissatsu, null, state.ball.holderId === hoveredP.id);
+      el.textContent = 'DUELO vs ' + hoveredP.name + ': ' + pv.chance + '% (Crit ' + pv.critChance + '%)';
+      return;
+    }
+  }
+  if (hoveredP) {
+    el.textContent = hoveredP.name + ' [' + hoveredP.elem + '] Fôlego ' + hoveredP.stamina + '/8 | CHU ' + hoveredP.stats.CHU + ' DRI ' + hoveredP.stats.DRI + ' DEF ' + hoveredP.stats.DEF;
+  } else if (h.gx >= 0 && h.gx < GRID_COLS && h.gy >= 0 && h.gy < GRID_ROWS) {
+    el.textContent = 'Tile (' + h.gx + ', ' + h.gy + ')';
+  }
+}
+
+function drawDioramaBackground(t) {
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  bgGrad.addColorStop(0, '#0f172a');
+  bgGrad.addColorStop(0.55, '#172554');
+  bgGrad.addColorStop(1, '#0c4a6e');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const treePositions = [32, 96, 172, 260, 610, 695, 765, 825];
+  treePositions.forEach((tx, i) => {
+    ctx.fillStyle = '#065f46';
+    ctx.fillRect(tx - 12, 16, 24, 18);
+    ctx.fillStyle = i % 2 === 0 ? '#10b981' : '#059669';
+    ctx.fillRect(tx - 9, 10, 18, 14);
+    ctx.fillStyle = '#34d399';
+    ctx.fillRect(tx - 5, 12, 6, 5);
+  });
+
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(310, 10, 244, 24);
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(310, 10, 244, 24);
+  ctx.fillStyle = '#facc15';
+  ctx.font = 'bold 11px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('ARENA ESCOLAR  12x7  DIORAMA', 432, 26);
+
+  const cliffY = PITCH_Y + GRID_ROWS * TILE_H;
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(PITCH_X - 24, cliffY, GRID_COLS * TILE_W + 48, 52);
+  ctx.fillStyle = '#92400e';
+  ctx.fillRect(PITCH_X - 24, cliffY, GRID_COLS * TILE_W + 48, 14);
+  ctx.fillStyle = '#451a03';
+  ctx.fillRect(PITCH_X - 24, cliffY + 42, GRID_COLS * TILE_W + 48, 12);
+
+  for (let i = 0; i < 16; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#b45309' : '#57260b';
+    ctx.fillRect(PITCH_X - 10 + i * 50, cliffY + 18 + (i % 3) * 6, 18, 10);
+  }
+
+  const wfX = PITCH_X + GRID_COLS * TILE_W - 140;
+  ctx.fillStyle = '#0ea5e9';
+  ctx.fillRect(wfX, cliffY, 54, 72);
+  ctx.fillStyle = '#38bdf8';
+  for (let i = 0; i < 4; i++) {
+    const wy = cliffY + ((t * 2 + i * 18) % 64);
+    ctx.fillRect(wfX + 6 + (i * 11), wy, 8, 14);
+  }
+  ctx.fillStyle = '#e0f2fe';
+  const foamPulse = Math.sin(t * 0.14) * 3;
+  ctx.fillRect(wfX - 6, cliffY + 50 + foamPulse, 66, 8);
+  ctx.fillRect(wfX + 4, cliffY + 58 - foamPulse, 46, 6);
+}
+
+function drawPitch() {
+  for (let x = 0; x < GRID_COLS; x++) {
+    for (let y = 0; y < GRID_ROWS; y++) {
+      const px = PITCH_X + x * TILE_W;
+      const py = PITCH_Y + y * TILE_H;
+      const stripe = (x % 2 === 0);
+      const checker = ((x + y) % 2 === 0);
+      ctx.fillStyle = stripe
+        ? (checker ? '#16a34a' : '#15803d')
+        : (checker ? '#22c55e' : '#16a34a');
+      ctx.fillRect(px, py, TILE_W, TILE_H);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(px + 0.5, py + 0.5, TILE_W - 1, TILE_H - 1);
+    }
+  }
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.88)';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(PITCH_X, PITCH_Y, GRID_COLS * TILE_W, GRID_ROWS * TILE_H);
+
+  const midX = PITCH_X + 6 * TILE_W;
+  const midY = PITCH_Y + 3.5 * TILE_H;
+  ctx.beginPath();
+  ctx.moveTo(midX, PITCH_Y);
+  ctx.lineTo(midX, PITCH_Y + GRID_ROWS * TILE_H);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(midX, midY, 54, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(midX, midY, 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeRect(PITCH_X, PITCH_Y + TILE_H, 2 * TILE_W, 5 * TILE_H);
+  ctx.strokeRect(PITCH_X + 10 * TILE_W, PITCH_Y + TILE_H, 2 * TILE_W, 5 * TILE_H);
+
+  drawGoalNet(PITCH_X - 30, PITCH_Y + 2 * TILE_H, 30, 3 * TILE_H, '#fb7185');
+  drawGoalNet(PITCH_X + GRID_COLS * TILE_W, PITCH_Y + 2 * TILE_H, 30, 3 * TILE_H, '#38bdf8');
+}
+
+function drawGoalNet(x, y, w, h, accent) {
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  ctx.lineWidth = 1;
+  for (let gx = x + 6; gx < x + w; gx += 8) {
+    ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, y + h); ctx.stroke();
+  }
+  for (let gy = y + 8; gy < y + h; gy += 10) {
+    ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); ctx.stroke();
+  }
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 3.5;
+  ctx.strokeRect(x, y, w, h);
+}
+
+function drawArrowWithBadge(x1, y1, x2, y2, color, badgeText, dashed = false) {
+  const px1 = PITCH_X + x1 * TILE_W + TILE_W / 2;
+  const py1 = PITCH_Y + y1 * TILE_H + TILE_H / 2;
+  const px2 = PITCH_X + x2 * TILE_W + TILE_W / 2;
+  const py2 = PITCH_Y + y2 * TILE_H + TILE_H / 2;
+
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 4;
+  if (dashed) ctx.setLineDash([8, 6]);
+  ctx.beginPath();
+  ctx.moveTo(px1, py1);
+  ctx.lineTo(px2, py2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  const ang = Math.atan2(py2 - py1, px2 - px1);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(px2, py2);
+  ctx.lineTo(px2 - 13 * Math.cos(ang - 0.45), py2 - 13 * Math.sin(ang - 0.45));
+  ctx.lineTo(px2 - 13 * Math.cos(ang + 0.45), py2 - 13 * Math.sin(ang + 0.45));
+  ctx.closePath();
+  ctx.fill();
+
+  if (badgeText) {
+    const mx = (px1 + px2) / 2;
+    const my = (py1 + py2) / 2 - 12;
+    ctx.font = 'bold 12px monospace';
+    const tw = ctx.measureText(badgeText).width + 14;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (ctx.roundRect) {
+      ctx.roundRect(mx - tw / 2, my - 11, tw, 22, 6);
+    } else {
+      ctx.rect(mx - tw / 2, my - 11, tw, 22);
+    }
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.fillText(badgeText, mx, my + 4);
+  }
+  ctx.restore();
+}
+
+function drawTacticalOverlays() {
+  const sel = getPlayer(state.selectedId);
+
+  if (sel && sel.team === 'A' && !state.animating && (state.mode === 'C' || state.activeTeam === 'A') && sel.stunned === 0 && !state.pendingAction) {
+    const tiles = getReachableTiles(sel);
+    tiles.forEach(t => {
+      const px = PITCH_X + t.x * TILE_W;
+      const py = PITCH_Y + t.y * TILE_H;
+      ctx.fillStyle = t.sprint ? 'rgba(250, 204, 21, 0.22)' : 'rgba(34, 211, 238, 0.28)';
+      ctx.fillRect(px + 2, py + 2, TILE_W - 4, TILE_H - 4);
+      ctx.strokeStyle = t.sprint ? '#facc15' : '#22d3ee';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(px + 3, py + 3, TILE_W - 6, TILE_H - 6);
+    });
+  }
+
+  if (state.mode === 'C') {
+    state.simOrders.forEach((ord, idx) => {
+      const p = getPlayer(ord.playerId);
+      if (!p) return;
+      const col = idx === 0 ? '#facc15' : '#22d3ee';
+      const eff = ord.moveTo || { x: p.x, y: p.y };
+      if (ord.moveTo) {
+        drawArrowWithBadge(p.x, p.y, ord.moveTo.x, ord.moveTo.y, col, 'ORDEM ' + (idx + 1), false);
+      }
+      if (ord.action) {
+        if (ord.action.type === 'SHOOT') {
+          drawArrowWithBadge(eff.x, eff.y, 11.4, 3, '#f43f5e', 'O' + (idx + 1) + ' CHUTE', true);
+        } else if ((ord.action.type === 'PASS' || ord.action.type === 'LOB') && ord.action.targetId) {
+          const trg = getPlayer(ord.action.targetId);
+          if (trg) drawArrowWithBadge(eff.x, eff.y, trg.x, trg.y, '#38bdf8', 'O' + (idx + 1) + ' ' + ord.action.type, true);
+        } else if ((ord.action.type === 'DUEL' || ord.action.type === 'TACKLE') && ord.action.targetId) {
+          const trg = getPlayer(ord.action.targetId);
+          if (trg) drawArrowWithBadge(eff.x, eff.y, trg.x, trg.y, '#fb923c', 'O' + (idx + 1) + ' DUELO', true);
+        }
+      }
+    });
+
+    if (state.showingSimReveal) {
+      state.aiSimOrders.forEach((ord, idx) => {
+        const p = getPlayer(ord.playerId);
+        if (!p) return;
+        const eff = ord.moveTo || { x: p.x, y: p.y };
+        if (ord.moveTo) {
+          drawArrowWithBadge(p.x, p.y, ord.moveTo.x, ord.moveTo.y, '#e879f9', 'IA ' + (idx + 1), false);
+        }
+        if (ord.action && ord.action.type === 'SHOOT') {
+          drawArrowWithBadge(eff.x, eff.y, -0.4, 3, '#fb7185', 'IA CHUTE', true);
+        }
+      });
+    }
+  }
+
+  if (sel && sel.team === 'A' && state.pendingAction && !state.animating) {
+    const act = state.pendingAction;
+    const eff = getEffectivePos(sel);
+    if (act.type === 'SHOOT') {
+      const pv = calcShotPreview(sel, act.hissatsu, getGK('B'), null, 0, eff);
+      const col = act.hissatsu ? ELEMENTS[act.hissatsu.elem].color : '#facc15';
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.32)';
+      ctx.fillRect(PITCH_X + GRID_COLS * TILE_W, PITCH_Y + 2 * TILE_H, 30, 3 * TILE_H);
+      drawArrowWithBadge(eff.x, eff.y, 11.4, 3, col, 'CHUTAR ' + pv.chance + '% | CRIT ' + pv.critChance + '%', true);
+    } else if (act.type === 'PASS' || act.type === 'LOB') {
+      state.players.filter(a => a.team === 'A' && a.id !== sel.id).forEach(ally => {
+        const pv = calcPassPreview(sel, ally, act.type === 'LOB', act.hissatsu, eff);
+        if (pv.valid) {
+          drawArrowWithBadge(eff.x, eff.y, ally.x, ally.y, act.type === 'LOB' ? '#38bdf8' : '#4ade80', pv.chance + '%', true);
+        }
+      });
+    } else if (act.type === 'DUEL' || act.type === 'TACKLE') {
+      state.players.filter(e => e.team === 'B' && !e.isGK && manhattan(eff.x, eff.y, e.x, e.y) === 1).forEach(en => {
+        const pv = calcDuelPreview(sel, en, act.hissatsu, null, state.ball.holderId === en.id);
+        drawArrowWithBadge(eff.x, eff.y, en.x, en.y, '#fb923c', 'DUELO ' + pv.chance + '%', true);
+      });
+    }
+  }
+
+  if (state.hoverTile && state.hoverTile.gx >= 0 && state.hoverTile.gx < GRID_COLS && state.hoverTile.gy >= 0 && state.hoverTile.gy < GRID_ROWS) {
+    const px = PITCH_X + state.hoverTile.gx * TILE_W;
+    const py = PITCH_Y + state.hoverTile.gy * TILE_H;
+    ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(px + 2, py + 2, TILE_W - 4, TILE_H - 4);
+  }
+}
+
+function drawPixelAthlete(p, t) {
+  const cx = PITCH_X + p.vx * TILE_W + TILE_W / 2;
+  const cy = PITCH_Y + p.vy * TILE_H + TILE_H / 2;
+  const bob = p.stunned > 0 ? 0 : Math.sin(t * 0.1 + p.x) * 1.8;
+  const isSelected = state.selectedId === p.id;
+  const hasBall = state.ball.holderId === p.id && !state.ball.flying;
+
+  if (isSelected) {
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 16, 22, 10, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = 'rgba(0,0,0,0.38)';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 16, 14, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const y = cy - 6 + bob;
+
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(cx - 7, y + 14, 5, 7);
+  ctx.fillRect(cx + 2, y + 14, 5, 7);
+
+  ctx.fillStyle = p.team === 'A' ? '#f8fafc' : '#0f172a';
+  ctx.fillRect(cx - 8, y + 8, 16, 7);
+
+  let jersey = p.team === 'A' ? '#e11d48' : '#0284c7';
+  let trim = p.team === 'A' ? '#facc15' : '#67e8f9';
+  if (p.isGK) {
+    jersey = p.team === 'A' ? '#d97706' : '#059669';
+    trim = '#ffffff';
+  }
+  ctx.fillStyle = jersey;
+  ctx.fillRect(cx - 10, y - 3, 20, 12);
+  ctx.fillStyle = trim;
+  ctx.fillRect(cx - 10, y - 3, 20, 3);
+  ctx.fillRect(cx - 2, y + 1, 4, 7);
+
+  ctx.fillStyle = p.skin;
+  ctx.fillRect(cx - 8, y - 16, 16, 13);
+
+  ctx.fillStyle = p.hair;
+  ctx.fillRect(cx - 9, y - 20, 18, 7);
+  ctx.fillRect(cx - 10, y - 16, 3, 6);
+  ctx.fillRect(cx + 7, y - 16, 3, 6);
+  ctx.fillRect(cx - 5, y - 23, 6, 4);
+
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(cx - 5, y - 11, 2, 3);
+  ctx.fillRect(cx + 3, y - 11, 2, 3);
+
+  const el = ELEMENTS[p.elem];
+  ctx.fillStyle = el.color;
+  ctx.beginPath();
+  ctx.arc(cx - 17, cy - 16, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 9px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(el.short, cx - 17, cy - 13);
+
+  if (state.mode === 'B' && p.team === 'A') {
+    const hasTrig = (p.id === 'bruno' && (state.triggers.bruno_hissatsu || state.triggers.bruno_suprema)) ||
+      (p.id === 'gael' && state.triggers.gael_block) ||
+      (p.id === 'vito' && state.triggers.vito_duel);
+    if (hasTrig) {
+      ctx.fillStyle = '#06b6d4';
+      ctx.beginPath();
+      ctx.arc(cx + 17, cy - 16, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 10px monospace';
+      ctx.fillText('G', cx + 17, cy - 13);
+    }
+  }
+
+  let statusBadge = null;
+  if (p.stunned > 0) statusBadge = { txt: 'A', bg: '#f59e0b' };
+  else if (p.stamina <= 1) statusBadge = { txt: 'E', bg: '#64748b' };
+  else if (isPressured(p) && !p.isGK) statusBadge = { txt: 'P', bg: '#f43f5e' };
+
+  if (statusBadge) {
+    ctx.fillStyle = statusBadge.bg;
+    ctx.fillRect(cx + 11, cy - 2, 12, 12);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 9px monospace';
+    ctx.fillText(statusBadge.txt, cx + 17, cy + 7);
+  }
+
+  const barW = 34;
+  ctx.fillStyle = 'rgba(15,23,42,0.85)';
+  ctx.fillRect(cx - barW / 2, cy + 19, barW, 5);
+  ctx.fillStyle = p.stamina <= 1 ? '#f43f5e' : (p.stamina <= 3 ? '#facc15' : '#4ade80');
+  ctx.fillRect(cx - barW / 2 + 1, cy + 20, Math.round((barW - 2) * (p.stamina / p.maxStamina)), 3);
+
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText(p.name, cx + 1, cy + 32);
+  ctx.fillStyle = hasBall ? '#fde047' : '#ffffff';
+  ctx.fillText(p.name, cx, cy + 31);
+}
+
+function drawBall(t) {
+  let bx, by;
+  if (state.ball.flying) {
+    bx = PITCH_X + state.ball.vx * TILE_W + TILE_W / 2;
+    by = PITCH_Y + state.ball.vy * TILE_H + TILE_H / 2 - state.ball.arc;
+  } else {
+    const holder = getPlayer(state.ball.holderId);
+    if (!holder) return;
+    bx = PITCH_X + holder.vx * TILE_W + TILE_W / 2 + 15;
+    by = PITCH_Y + holder.vy * TILE_H + TILE_H / 2 + 11 + Math.abs(Math.sin(t * 0.16)) * -3;
+  }
+
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath();
+  ctx.ellipse(bx, by + state.ball.arc + 5, 6, 3, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(bx, by, 6.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath();
+  ctx.arc(bx + Math.cos(t * 0.2) * 2, by + Math.sin(t * 0.2) * 2, 2.2, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function updateAndDrawParticles() {
+  for (let i = state.particles.length - 1; i >= 0; i--) {
+    const pt = state.particles[i];
+    pt.x += pt.vx;
+    pt.y += pt.vy;
+    pt.life -= 0.035;
+    if (pt.life <= 0) {
+      state.particles.splice(i, 1);
+      continue;
+    }
+    ctx.globalAlpha = pt.life;
+    ctx.fillStyle = pt.color;
+    ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function renderCanvasLoop() {
+  state.tick++;
+  drawDioramaBackground(state.tick);
+  drawPitch();
+  drawTacticalOverlays();
+
+  const sorted = [...state.players].sort((a, b) => a.vy - b.vy);
+  sorted.forEach(p => drawPixelAthlete(p, state.tick));
+  drawBall(state.tick);
+  updateAndDrawParticles();
+
+  requestAnimationFrame(renderCanvasLoop);
+}
+
+// =========================================================================
+// ATUALIZACAO DA INTERFACE (DOM)
+// =========================================================================
+function updateUI() {
+  document.getElementById('scoreA').textContent = state.score.A;
+  document.getElementById('scoreB').textContent = state.score.B;
+  document.getElementById('hudTurn').textContent = state.turn + '/' + state.maxTurns;
+  document.getElementById('climaxBadge').classList.toggle('hidden', state.turn < 12);
+  document.getElementById('hudSpiritA').textContent = state.spirit.A + '/30';
+  document.getElementById('hudSpiritB').textContent = state.spirit.B + '/30';
+
+  if (state.mode === 'C') {
+    document.getElementById('hudPaLabel').textContent = 'Ordens:';
+    document.getElementById('hudPaVal').textContent = state.simOrders.length + '/2';
+  } else {
+    document.getElementById('hudPaLabel').textContent = 'PA:';
+    document.getElementById('hudPaVal').textContent = state.activeTeam === 'A' ? (state.pa + '/' + state.maxPa) : 'IA';
+  }
+
+  ['A', 'B', 'C'].forEach(m => {
+    const btn = document.getElementById('btnMode' + m);
+    btn.className = 'px-3 py-1.5 rounded-lg border text-xs font-bold transition cursor-pointer ' +
+      (state.mode === m ? 'mode-tab-active' : 'mode-tab-idle');
+  });
+
+  document.getElementById('modeBPanel').classList.toggle('hidden', state.mode !== 'B');
+  document.getElementById('modeCPanel').classList.toggle('hidden', state.mode !== 'C');
+
+  if (state.mode === 'B') renderTriggersPanel();
+  if (state.mode === 'C') renderSimOrdersPanel();
+
+  renderStepGuide();
+  renderAthleteBar();
+  renderModeCompare();
+  renderRosterQuickList();
+  renderLog();
+  updateVoteButtons();
+}
+
+function renderStepGuide() {
+  const el = document.getElementById('stepGuideText');
+  const sel = getPlayer(state.selectedId);
+  if (state.animating) {
+    el.textContent = 'Resolvendo jogada no campo... acompanhe o confronto e o log tático!';
+    return;
+  }
+  if (state.mode === 'C') {
+    if (state.pendingAction) {
+      el.textContent = 'Modo C: Clique no alvo destacado no campo (gol, aliado ou rival) para gravar a ação de ' + sel.name + '.';
+    } else if (state.simOrders.length === 0) {
+      el.textContent = 'Modo C: Clique em Kael (ou outro atleta seu), clique num tile ciano ou escolha uma ação abaixo (até 2 ordens) e clique em EXECUTAR.';
+    } else {
+      el.textContent = 'Modo C: ' + state.simOrders.length + '/2 ordens prontas! Você pode adicionar outra ordem ou clicar em EXECUTAR TURNO SIMULTÂNEO.';
+    }
+    return;
+  }
+
+  if (state.activeTeam === 'B') {
+    el.textContent = 'Turno do Colégio Cascata (IA)...';
+    return;
+  }
+
+  if (sel && sel.team === 'B') {
+    el.textContent = 'Inspecionando rival ' + sel.name + ' e suas Hissatsu. Clique em um atleta da Escola Estrela (vermelho) para agir.';
+    return;
+  }
+
+  if (state.pendingAction) {
+    const t = state.pendingAction.type;
+    if (t === 'SHOOT') {
+      el.textContent = 'Chute armado! Confira a % no campo e clique no GOL DIREITO ou no botão Confirmar Chute.';
+    } else if (t === 'PASS' || t === 'LOB') {
+      el.textContent = 'Clique em um aliado conectado pela linha verde/azul no campo para completar o ' + (t === 'LOB' ? 'LOB.' : 'Passe.');
+    } else {
+      el.textContent = 'Clique em um rival adjacente destacado no campo para iniciar o duelo!';
+    }
+    return;
+  }
+
+  if (sel && state.ball.holderId === sel.id) {
+    el.textContent = sel.name + ' está com a bola! Clique num tile ciano para mover, ou escolha Chutar / Passar / Lançar / Hissatsu abaixo.';
+  } else if (sel) {
+    el.textContent = sel.name + ' selecionado. Clique num tile ciano para aproximar da bola, ou clique em Kael (com a bola).';
+  }
+}
+
+function renderTriggersPanel() {
+  const grid = document.getElementById('triggersGrid');
+  const items = [
+    { key: 'bruno_hissatsu', title: 'GK Bruno: Punho do Guardião (12 Esp / 2 Fôl)', desc: 'Auto-dispara contra Hissatsu rival ou chute >= 60%.' },
+    { key: 'bruno_suprema',  title: 'GK Bruno: Mão Sísmica (22 Esp / 3 Fôl)',       desc: 'Auto-dispara em chutes críticos (>= 75% de chance).' },
+    { key: 'gael_block',     title: 'Gael: Muralha de Basalto (10 Esp / 2 Fôl)',    desc: 'Auto-bloqueia chutes próximos (-40% PE) ou duelos.' },
+    { key: 'vito_duel',      title: 'Vito: Pressão Ardente (10 Esp / 2 Fôl)',       desc: 'Auto-responde se for desafiado em drible rival.' }
+  ];
+  grid.innerHTML = '';
+  items.forEach(item => {
+    const active = !!state.triggers[item.key];
+    const btn = document.createElement('button');
+    btn.onclick = () => {
+      state.triggers[item.key] = !state.triggers[item.key];
+      updateUI();
+    };
+    btn.className = 'text-left p-2 rounded-lg border transition flex items-start justify-between gap-2 cursor-pointer ' +
+      (active ? 'border-cyan-400 bg-cyan-500/15' : 'border-slate-700 opacity-75 hover:opacity-100');
+    btn.innerHTML =
+      '<div>' +
+        '<div class="text-xs font-bold">' + item.title + '</div>' +
+        '<div class="text-[11px] muted-text">' + item.desc + '</div>' +
+      '</div>' +
+      '<span class="px-2 py-0.5 rounded text-[11px] font-black shrink-0 ' +
+      (active ? 'bg-cyan-400 text-slate-950' : 'bg-slate-700 text-slate-300') + '">' +
+      (active ? 'ON' : 'OFF') + '</span>';
+    grid.appendChild(btn);
+  });
+}
+
+function renderSimOrdersPanel() {
+  const list = document.getElementById('simOrdersList');
+  list.innerHTML = '';
+  for (let i = 0; i < 2; i++) {
+    const ord = state.simOrders[i];
+    const card = document.createElement('div');
+    card.className = 'panel-sub rounded-lg p-2.5 flex items-center justify-between gap-2 text-xs';
+    if (!ord) {
+      card.innerHTML = '<span class="muted-text">Ordem ' + (i + 1) + ': Vazia (clique num atleta seu e trace movimento/ação)</span>';
+    } else {
+      const p = getPlayer(ord.playerId);
+      const parts = [];
+      if (ord.moveTo) parts.push('Mover (' + ord.moveTo.x + ',' + ord.moveTo.y + ')');
+      if (ord.action) {
+        if (ord.action.type === 'SHOOT') parts.push('Chutar ' + (ord.action.hissatsu ? ord.action.hissatsu.name : 'Comum'));
+        else if (ord.action.type === 'PASS' || ord.action.type === 'LOB') {
+          const trg = getPlayer(ord.action.targetId);
+          parts.push(ord.action.type + ' -> ' + (trg ? trg.name : '?'));
+        } else if (ord.action.type === 'HOLD') parts.push('Segurar');
+        else parts.push('Duelo');
+      }
+      card.innerHTML =
+        '<div>' +
+          '<span class="font-extrabold ' + (i === 0 ? 'text-amber-400' : 'text-cyan-400') + '">ORDEM ' + (i + 1) + ': ' + p.name + '</span>' +
+          '<div class="text-[11px] muted-text">' + (parts.join(' + ') || 'Aguardando ação') + '</div>' +
+        '</div>' +
+        '<button onclick="removeSimOrder(\'' + p.id + '\')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 font-bold text-[11px] cursor-pointer">Remover</button>';
+    }
+    list.appendChild(card);
+  }
+}
+
+function renderAthleteBar() {
+  const p = getPlayer(state.selectedId) || state.players[0];
+  const el = ELEMENTS[p.elem];
+  const isMine = p.team === 'A';
+  const hasBall = state.ball.holderId === p.id;
+  const effPos = getEffectivePos(p);
+
+  let stamBlocks = '';
+  for (let i = 0; i < p.maxStamina; i++) {
+    const filled = i < p.stamina;
+    stamBlocks += '<span class="inline-block w-2.5 h-3 rounded-sm ' +
+      (filled ? (p.stamina <= 1 ? 'bg-rose-500' : 'bg-emerald-400') : 'bg-slate-700') + '"></span>';
+  }
+
+  document.getElementById('athleteCard').innerHTML =
+    '<div class="w-11 h-11 rounded-xl flex items-center justify-center font-black text-base text-white shrink-0 shadow" style="background:' + el.color + ';">' +
+      el.short +
+    '</div>' +
+    '<div class="min-w-0 space-y-1">' +
+      '<div class="flex flex-wrap items-center gap-1.5">' +
+        '<span class="font-extrabold text-sm">' + p.name + '</span>' +
+        '<span class="text-[11px] px-1.5 py-0.5 rounded font-bold" style="background:' + el.bg + '; color:' + el.color + ';">' + el.label + '</span>' +
+        '<span class="text-[11px] muted-text">' + p.role + '</span>' +
+        (hasBall ? '<span class="text-[11px] px-1.5 py-0.5 rounded font-black bg-amber-400 text-slate-950">COM BOLA</span>' : '') +
+        (!isMine ? '<span class="text-[11px] px-1.5 py-0.5 rounded font-bold bg-cyan-500/20 text-cyan-300">RIVAL</span>' : '') +
+      '</div>' +
+      '<div class="flex flex-wrap items-center gap-2 text-[11px] font-mono tabular-nums">' +
+        '<span>CHU <strong>' + p.stats.CHU + '</strong></span>' +
+        '<span>DRI <strong>' + p.stats.DRI + '</strong></span>' +
+        '<span>PAS <strong>' + p.stats.PAS + '</strong></span>' +
+        '<span>DEF <strong>' + p.stats.DEF + '</strong></span>' +
+        '<span>GOL <strong>' + p.stats.GOL + '</strong></span>' +
+        '<span>MOV <strong>' + p.stats.MOV + '</strong></span>' +
+      '</div>' +
+      '<div class="flex items-center gap-1.5 text-[11px]">' +
+        '<span class="muted-text">Fôlego ' + p.stamina + '/8:</span>' +
+        '<div class="flex items-center gap-0.5">' + stamBlocks + '</div>' +
+      '</div>' +
+    '</div>';
+
+  const actBar = document.getElementById('basicActionsBar');
+  const turnBar = document.getElementById('turnControlBar');
+  actBar.innerHTML = '';
+  turnBar.innerHTML = '';
+
+  const canAct = isMine && !state.animating && p.stunned === 0 && (state.mode === 'C' || (state.activeTeam === 'A' && state.pa > 0));
+  const adjEnemies = state.players.filter(e => e.team === 'B' && !e.isGK && manhattan(effPos.x, effPos.y, e.x, e.y) === 1);
+
+  if (canAct) {
+    if (hasBall) {
+      const shotPrev = calcShotPreview(p, null, getGK('B'), null, 0, effPos);
+      addActionBtn(actBar, 'Chutar (' + shotPrev.chance + '%)', state.pendingAction?.type === 'SHOOT' && !state.pendingAction?.hissatsu, () => armAction('SHOOT'));
+      addActionBtn(actBar, 'Passar', state.pendingAction?.type === 'PASS' && !state.pendingAction?.hissatsu, () => armAction('PASS'));
+      addActionBtn(actBar, 'Lançar LOB (1 Fôl)', state.pendingAction?.type === 'LOB', () => armAction('LOB'), p.stamina < 1);
+      if (adjEnemies.length > 0) {
+        addActionBtn(actBar, 'Enfrentar (1 Fôl)', state.pendingAction?.type === 'DUEL' && !state.pendingAction?.hissatsu, () => armAction('DUEL'), p.stamina < 1);
+      }
+    } else if (!p.isGK) {
+      const ballHolder = getPlayer(state.ball.holderId);
+      if (ballHolder && ballHolder.team === 'B' && manhattan(effPos.x, effPos.y, ballHolder.x, ballHolder.y) === 1) {
+        addActionBtn(actBar, 'Desarmar (1 Fôl)', state.pendingAction?.type === 'TACKLE' && !state.pendingAction?.hissatsu, () => armAction('TACKLE'), p.stamina < 1);
+      }
+    }
+    addActionBtn(actBar, 'Segurar (+2 Fôl, +3 Esp)', false, () => armAction('HOLD'));
+
+    if (state.pendingAction && state.pendingAction.type === 'SHOOT' && hasBall) {
+      const pv = calcShotPreview(p, state.pendingAction.hissatsu, getGK('B'), null, 0, effPos);
+      const conf = document.createElement('button');
+      conf.onclick = confirmDirectShot;
+      conf.className = 'px-3 py-1.5 rounded-lg text-xs font-black text-white bg-rose-600 hover:bg-rose-500 cursor-pointer shadow pulse-cta';
+      conf.textContent = (state.mode === 'C' ? 'Agendar Chute ' : 'Confirmar Chute ') + '(' + pv.chance + '%)';
+      turnBar.appendChild(conf);
+    }
+  }
+
+  if (state.mode !== 'C' && state.activeTeam === 'A' && !state.animating) {
+    const endBtn = document.createElement('button');
+    endBtn.onclick = endPlayerTurn;
+    endBtn.className = 'px-3 py-1.5 rounded-lg border border-slate-700 hover:border-cyan-400 text-xs font-bold cursor-pointer';
+    endBtn.textContent = 'Passar Turno para IA';
+    turnBar.appendChild(endBtn);
+  }
+
+  document.getElementById('hissatsuHeader').textContent =
+    'Hissatsu Próprias de ' + p.name + (isMine ? ' (Clique para usar)' : ' (Inspeção do Rival)');
+  const cardsEl = document.getElementById('hissatsuCards');
+  cardsEl.innerHTML = '';
+
+  p.hissatsu.forEach(h => {
+    const hEl = ELEMENTS[h.elem];
+    const chk = canUseHissatsu(p, h);
+    const isArmed = state.pendingAction && state.pendingAction.hissatsu && state.pendingAction.hissatsu.id === h.id;
+    let usableNow = isMine && canAct && chk.ok;
+    if (h.cat === 'CH' && !hasBall) usableNow = false;
+    if (h.cat === 'UTIL' && !hasBall) usableNow = false;
+    if (h.cat === 'DR' && (!hasBall || adjEnemies.length === 0)) usableNow = false;
+    if (h.cat === 'BL' && (hasBall || adjEnemies.length === 0)) usableNow = false;
+    if (h.cat === 'GK') usableNow = false;
+
+    const btn = document.createElement('button');
+    btn.disabled = !usableNow;
+    btn.onclick = () => armAction(null, h);
+    btn.className = 'hissatsu-card text-left p-2.5 rounded-xl border space-y-1 ' +
+      (isArmed
+        ? 'border-amber-400 bg-amber-500/15 ring-2 ring-amber-400/50 cursor-pointer'
+        : usableNow
+          ? 'border-slate-700 hover:border-amber-400 panel-sub cursor-pointer'
+          : 'border-slate-800 panel-sub opacity-65 cursor-default');
+
+    let statusNote = '';
+    if (!isMine) statusNote = 'Rival';
+    else if (h.cat === 'GK') statusNote = state.mode === 'B' ? 'Use via Gatilho' : 'Uso na Defesa';
+    else if (!chk.ok) statusNote = chk.reason;
+    else if (!usableNow) statusNote = (h.cat === 'CH' || h.cat === 'UTIL') ? 'Precisa da bola' : 'Precisa rival adjacente';
+    else if (h.cat === 'CH') {
+      const pv = calcShotPreview(p, h, getGK('B'), null, 0, effPos);
+      statusNote = 'Preview: ' + pv.chance + '%';
+    } else statusNote = 'Pronta!';
+
+    btn.innerHTML =
+      '<div class="flex items-center justify-between gap-1">' +
+        '<span class="text-xs font-extrabold truncate">' + h.name + '</span>' +
+        '<span class="text-[10px] font-black px-1.5 py-0.5 rounded shrink-0" style="background:' + hEl.bg + '; color:' + hEl.color + ';">' + h.cat + ' ' + hEl.label + '</span>' +
+      '</div>' +
+      '<div class="text-[11px] muted-text leading-snug">' + h.desc + '</div>' +
+      '<div class="flex items-center justify-between pt-1 text-[11px] font-mono">' +
+        '<span class="text-amber-300 font-bold">' + h.sp + ' Esp | ' + h.st + ' Fôl</span>' +
+        '<span class="' + (usableNow ? 'text-emerald-400 font-bold' : 'muted-text') + '">' + statusNote + '</span>' +
+      '</div>';
+    cardsEl.appendChild(btn);
+  });
+}
+
+function addActionBtn(container, label, active, onClick, disabled = false) {
+  const b = document.createElement('button');
+  b.disabled = disabled;
+  b.onclick = onClick;
+  b.className = 'px-2.5 py-1.5 rounded-lg border text-xs font-bold transition ' +
+    (disabled
+      ? 'opacity-45 cursor-not-allowed border-slate-700'
+      : active
+        ? 'bg-amber-400 text-slate-950 border-amber-300 cursor-pointer'
+        : 'panel-sub hover:border-amber-400 cursor-pointer');
+  b.textContent = label;
+  container.appendChild(b);
+}
+
+function renderModeCompare() {
+  const info = MODE_INFO[state.mode];
+  document.getElementById('modeBadgeRight').textContent = info.badge;
+  document.getElementById('modeCompareBody').innerHTML =
+    '<div class="font-extrabold text-sm">' + info.title + '</div>' +
+    '<div class="space-y-1 muted-text">' +
+      '<div><strong class="text-slate-100">Ritmo:</strong> ' + info.rhythm + '</div>' +
+      '<div><strong class="text-slate-100">Interrupções:</strong> ' + info.interrupts + '</div>' +
+      '<div><strong class="text-slate-100">Leitura Tática:</strong> ' + info.tactics + '</div>' +
+    '</div>' +
+    '<div class="p-2 rounded-lg text-[11px] font-semibold" style="background: rgba(245,158,11,0.12); color: #fbbf24;">' + info.tip + '</div>';
+
+  document.getElementById('statReactions').textContent = state.stats.reactions;
+  document.getElementById('statDramas').textContent = state.stats.crits + ' / ' + state.stats.miracles;
+}
+
+function renderRosterQuickList() {
+  ['A', 'B'].forEach(team => {
+    const box = document.getElementById('roster' + team);
+    box.innerHTML = '';
+    state.players.filter(p => p.team === team).forEach(p => {
+      const el = ELEMENTS[p.elem];
+      const active = state.selectedId === p.id;
+      const hasBall = state.ball.holderId === p.id;
+      const btn = document.createElement('button');
+      btn.onclick = () => selectPlayer(p.id);
+      btn.className = 'text-left px-2 py-1.5 rounded-lg border text-[11px] transition cursor-pointer ' +
+        (active
+          ? 'border-amber-400 bg-amber-500/15'
+          : 'border-slate-800 panel-sub hover:border-slate-500');
+      btn.innerHTML =
+        '<div class="flex items-center justify-between gap-1">' +
+          '<span class="font-bold truncate">' + p.name + (hasBall ? ' *' : '') + '</span>' +
+          '<span class="w-2 h-2 rounded-full shrink-0" style="background:' + el.color + ';"></span>' +
+        '</div>' +
+        '<div class="muted-text text-[10px] font-mono">Fôl ' + p.stamina + '/8' + (p.isGK ? ' GK' : '') + '</div>';
+      box.appendChild(btn);
+    });
+  });
+}
+
+function renderLog() {
+  const box = document.getElementById('battleLog');
+  box.innerHTML = '';
+  state.log.forEach(entry => {
+    const div = document.createElement('div');
+    let cls = 'panel-sub text-slate-200';
+    if (entry.kind === 'goal') cls = 'bg-rose-500/20 border border-rose-400/50 text-rose-200 font-bold';
+    else if (entry.kind === 'crit') cls = 'bg-amber-500/20 border border-amber-400/50 text-amber-200 font-bold';
+    else if (entry.kind === 'miracle') cls = 'bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-bold';
+    else if (entry.kind === 'trigger') cls = 'bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 font-semibold';
+    else if (entry.kind === 'warn') cls = 'bg-orange-500/15 border border-orange-400/40 text-orange-200';
+    else if (entry.kind === 'mode') cls = 'bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 font-semibold';
+
+    div.className = 'rounded-lg px-2.5 py-1.5 leading-snug ' + cls;
+    div.innerHTML = '<span class="opacity-60 font-mono mr-1.5">[T' + entry.turn + ']</span>' + entry.text;
+    box.appendChild(div);
+  });
+}
+
+// Inicializa no cenario de ataque (Turno 11/14)
+resetScenario('attack');
+requestAnimationFrame(renderCanvasLoop);
+</script>
+</body>
+</html>

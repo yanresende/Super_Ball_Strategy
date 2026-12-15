@@ -1,0 +1,15 @@
+name = "raio-tatico-pvp"
+main = "src/worker.ts"
+compatibility_date = "2026-01-01"
+
+[durable_objects]
+bindings = [
+  { name = "MATCH_ROOMS", class_name = "MatchRoomDO" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MatchRoomDO"]
+
+[observability]
+enabled = true

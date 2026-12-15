@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Opção C — Diorama pixel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+button{font-family:inherit;color:inherit;cursor:pointer;margin:0;padding:0}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.app{--gold:#ffd24a;--ink:#0b1536;--mute:#b4c2e4;--line:#3a56a5}
+.app svg{display:block}
+.px{font-family:'Pixelify Sans',monospace}
+
+/* ---------- cenário ---------- */
+.sea{position:absolute;inset:0;background:linear-gradient(#46b4ea,#2379c4)}
+.waves{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 44px,rgba(255,255,255,.13) 44px 48px),repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 40px,transparent 40px 120px);animation:drift 14s linear infinite}
+.sand{position:absolute;left:132px;top:116px;width:1656px;height:714px;border-radius:22px;background:#f0d9a0;border:4px solid #c9ac6a;box-shadow:0 14px 0 #8a6a3a,0 24px 0 rgba(0,0,0,.18)}
+.isl{position:absolute;left:148px;top:128px;width:1624px;height:690px;border-radius:12px;background:repeating-linear-gradient(90deg,#5ec062 0 100px,#68cb6c 100px 200px);background-position:12px 0}
+.isl::after{content:"";position:absolute;inset:0;border-radius:12px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 74px,transparent 74px 148px);background-position:0 12px}
+.tree{position:absolute;width:96px;height:80px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffc7d9,#f59bbb 60%,#dd7ea3);box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.tree::after{content:"";position:absolute;left:39px;top:70px;width:16px;height:22px;background:#7a5238}
+.school{position:absolute;left:330px;top:92px;width:290px;height:58px;background:#f0e4cf;border-bottom:5px solid #c9b898}
+.school .roof{position:absolute;left:-12px;right:-12px;top:-20px;height:26px;background:linear-gradient(#41659b,#2e4a7c);border-radius:5px 5px 0 0}
+.school .win{position:absolute;left:16px;right:16px;top:14px;height:26px;background:repeating-linear-gradient(90deg,#7fb3e0 0 30px,transparent 30px 46px)}
+.school .door{position:absolute;left:136px;top:26px;width:30px;height:34px;background:#6b4a33;border:3px solid #3d2a1c;border-bottom:0}
+.stand{position:absolute;left:1260px;top:112px;width:260px;height:38px;background:linear-gradient(#8d8a96,#6d6a78);border-bottom:5px solid #4f4d5a}
+.stand i{position:absolute;inset:4px 6px;background:radial-gradient(circle at 6px 6px,#ff7a8c 3.5px,transparent 4px) 0 0/18px 14px,radial-gradient(circle at 14px 11px,#ffd05a 3.5px,transparent 4px) 0 0/18px 14px}
+.pl{position:absolute;background:rgba(255,255,255,.88);pointer-events:none}
+.plb{position:absolute;border:3px solid rgba(255,255,255,.88);pointer-events:none}
+.net{position:absolute;width:38px;height:220px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.6) 0 2px,transparent 2px 10px),repeating-linear-gradient(90deg,rgba(255,255,255,.6) 0 2px,transparent 2px 10px),rgba(10,20,40,.45);border:3px solid #fff;pointer-events:none}
+.bgclick{position:absolute;left:0;top:90px;width:1920px;height:735px;background:transparent;border:0;z-index:1}
+
+/* ---------- campo ---------- */
+.tile{position:absolute;width:81.5px;height:74px;background:rgba(120,220,255,.34);border:3px dashed rgba(255,255,255,.9);border-radius:8px;z-index:4}
+.tile:hover{background:rgba(255,210,74,.65);border-style:solid}
+.tile.pv{pointer-events:none;opacity:.7}
+.lnx{position:absolute;height:0;transform-origin:0 50%;pointer-events:none;z-index:5}
+.l-move{border-top:5px dashed rgba(255,226,120,.98)}
+.l-pass{border-top:5px solid #aee0ff}
+.l-duel{border-top:5px dotted #ffc2bc}
+.l-prev{border-top:6px dashed #ff5fc8}
+.gh{position:absolute;width:46px;height:67px;border:3px dashed var(--gold);border-radius:10px;background:rgba(255,210,74,.22);display:grid;place-items:center;font-weight:700;color:#fff;z-index:6;pointer-events:none}
+.gh b{position:absolute;left:-10px;top:-10px;min-width:22px;height:22px;border-radius:6px;background:var(--gold);color:#1a1200;border:2px solid var(--ink);font-size:13px;display:grid;place-items:center}
+.tkn{position:absolute;width:46px;height:67px;background:transparent;border:0}
+.tkn .gm{position:absolute;left:-7px;top:55px;width:60px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.75);background:rgba(0,0,0,.18)}
+.tkn.away .gm{border-style:dashed;border-color:rgba(190,215,255,.9)}
+.tkn .spr{position:relative;z-index:1;image-rendering:pixelated;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+.tkn:hover .spr{filter:brightness(1.15) drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+.tkn.sel .gm{border-color:var(--gold);background:rgba(255,210,74,.3);box-shadow:0 0 16px rgba(255,210,74,.9);animation:pulse 1.4s ease-in-out infinite}
+.tkn.tgt .gm{border-color:#fff;border-style:dashed;background:rgba(255,255,255,.3);animation:pulse 1.2s ease-in-out infinite}
+.arr{position:absolute;left:11px;top:-28px;width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:16px solid var(--gold);animation:bob 1s ease-in-out infinite}
+.bl{position:absolute;right:-14px;top:56px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle,#1b1b2b 0 26%,transparent 28%),#fff;border:2px solid var(--ink);z-index:2}
+.ord{position:absolute;left:-12px;top:-10px;min-width:24px;height:24px;border-radius:7px;background:var(--gold);color:#1a1200;border:2px solid var(--ink);font-size:14px;display:grid;place-items:center;z-index:3}
+.nmt{position:absolute;left:50%;top:72px;transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:600;padding:0 8px;border-radius:6px;background:rgba(7,13,28,.85);color:#fff}
+.bub{position:absolute;z-index:150;transform:translate(-50%,-100%);padding:6px 14px;border-radius:10px;background:#17233f;border:3px solid #fff;color:#fff;font-size:14px;font-weight:600;white-space:nowrap;text-align:center;pointer-events:none}
+.bub b{display:block;font-family:'Pixelify Sans',monospace;font-size:26px;color:#aee0ff;line-height:1}
+.bub::after{content:"";position:absolute;left:50%;bottom:-10px;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+
+/* ---------- janelas estilo JRPG ---------- */
+.win{position:absolute;z-index:300;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 14px,transparent 14px 28px),linear-gradient(#1a3a8a,#0a1640);border:4px solid #f4f6ff;border-radius:6px;box-shadow:inset 0 0 0 3px #2c4a9c,0 0 0 4px #0b1536,0 12px 0 rgba(0,0,0,.28);color:#fff}
+.win::before{content:'';position:absolute;left:-10px;top:-10px;width:26px;height:26px;background:var(--gold);clip-path:polygon(0 0,100% 0,0 100%)}.win::after{content:'';position:absolute;right:-10px;bottom:-10px;width:26px;height:26px;background:var(--gold);clip-path:polygon(100% 0,100% 100%,0 100%)}
+.win.locked{opacity:.6;pointer-events:none}
+.wt{position:absolute;left:24px;top:-16px;padding:0 16px;height:26px;transform:skewX(-14deg);border-radius:3px;box-shadow:3px 3px 0 #9a5a00;z-index:2;background:var(--gold);color:#1a1200;border:3px solid var(--ink);font-family:'Pixelify Sans',monospace;font-size:17px;font-weight:700;letter-spacing:.06em;display:flex;align-items:center}
+.cmdw{left:20px;top:834px;width:404px;height:218px;padding:20px 16px 10px}
+.ci{position:relative;display:grid;grid-template-columns:22px 28px 1fr auto;align-items:center;gap:4px;width:100%;height:30px;padding:0 8px 0 4px;background:transparent;border:0;border-radius:4px;text-align:left;font-family:'Pixelify Sans',monospace;font-size:21px;font-weight:500;color:#fff}
+.ci .cur{visibility:hidden;color:var(--gold);font-style:normal;font-size:16px}
+.ci b{color:var(--gold);font-weight:700}
+.ci em{font-style:normal;font-family:'Chakra Petch',sans-serif;font-size:14px;font-weight:600;color:#cfdbf7}
+.ci:hover,.ci.cu{background:linear-gradient(90deg,#ffd24a,#ff9d1a 70%,rgba(255,157,26,0));color:#1a1200}.ci:hover b,.ci:hover em,.ci:hover .cur{color:#1a1200}
+.ci:hover .cur,.ci.cu .cur{visibility:visible}
+.ci.dis{color:#7f8fb8}
+.ci.dis b{color:#8a8fa8}
+.ci .pc{background:var(--gold);color:#1a1200;border-radius:6px;padding:0 7px;font-family:'Chakra Petch',sans-serif;font-size:14px;font-weight:700}
+.modebox{display:flex;flex-direction:column;gap:6px;height:100%;font-family:'Chakra Petch',sans-serif}
+.mk{font-family:'Pixelify Sans',monospace;font-size:26px;color:var(--gold);line-height:1}
+.mt{font-size:15px;line-height:1.3;color:#d6e0fa}
+.tg{height:34px;padding:0 14px;border-radius:6px;background:#1d2d63;border:3px solid var(--line);font-size:14px;font-weight:600;align-self:flex-start}
+.tg.on{background:var(--gold);color:#1a1200;border-color:#fff3c0}
+.hintbox{display:grid;place-items:center;height:100%;text-align:center;font-family:'Chakra Petch',sans-serif;font-size:17px;color:#d6e0fa;line-height:1.35;padding:0 20px}
+.hintbox b{display:block;font-family:'Pixelify Sans',monospace;font-size:24px;color:var(--gold);margin-bottom:6px}
+
+.athw{left:440px;top:834px;width:404px;height:218px;padding:22px 16px 10px;display:grid;grid-template-columns:132px 1fr;grid-template-rows:88px auto auto;gap:10px 14px}
+.port{border-radius:6px;overflow:hidden;background:repeating-conic-gradient(from 0deg at 50% 70%,rgba(255,255,255,.16) 0 7deg,transparent 7deg 14deg),radial-gradient(circle at 50% 70%,var(--ring),#162a55 75%);display:grid;place-items:center;border:3px solid var(--ring);height:88px}
+.port svg{image-rendering:pixelated}
+.aname{font-family:'Pixelify Sans',monospace;font-size:28px;font-weight:700;line-height:1;display:flex;align-items:center;gap:6px}
+.cap{color:var(--gold)}
+.tags{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:5px;background:#26418c;color:#e5ecff}
+.stats{grid-column:1 / span 2;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 14px;align-self:end}
+.st{display:grid;grid-template-columns:34px 1fr 26px;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.06em}
+.st em{font-style:normal;color:#fff;font-size:14px;text-align:right}
+.bar{display:block;height:8px;background:#26396f;border-radius:2px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#3d8bff,#8be0ff);border-radius:2px}
+.fol{grid-column:1 / span 2;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--mute)}
+.seg{display:block;position:relative;width:110px;height:10px;background:#26396f;-webkit-mask-image:repeating-linear-gradient(90deg,#000 0,#000 8px,transparent 8px,transparent 10px);mask-image:repeating-linear-gradient(90deg,#000 0,#000 8px,transparent 8px,transparent 10px)}
+.seg i{display:block;height:100%;background:#4ade80}
+.seg.low i{background:#ff6b64}
+
+.planw{left:860px;top:834px;width:1040px;height:218px;padding:20px 18px 14px;display:grid;grid-template-columns:1fr 290px;gap:18px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-content:start}
+.slot{height:84px;border-radius:6px;border:3px dashed #3a4f8f;display:flex;align-items:center;padding:0 12px;font-size:15px;color:var(--mute)}
+.slot.f{border-style:solid;border-color:var(--gold);background:rgba(255,210,74,.08);color:#fff;gap:10px;padding:0 6px 0 10px}
+.sn{width:32px;height:32px;border-radius:6px;background:var(--gold);color:#1a1200;display:grid;place-items:center;font-family:'Pixelify Sans',monospace;font-size:20px;flex:none;font-weight:700}
+.sx{min-width:0;flex:1}
+.sx strong{display:block;font-size:17px;line-height:1.15}
+.sx span{display:block;font-size:14px;color:#cfdbf7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm2{width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,.08);border:0;display:grid;place-items:center;flex:none}
+.rm2 svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round}
+.rm2:hover{background:#7a2323}
+.plnote{grid-column:1;font-size:14px;color:var(--mute);align-self:end}
+.pr{display:flex;flex-direction:column;justify-content:space-between}
+.spl{display:flex;align-items:baseline;gap:8px;font-size:12px;letter-spacing:.14em;color:var(--mute);font-weight:700}
+.spl b{font-family:'Pixelify Sans',monospace;font-size:24px;color:var(--gold);letter-spacing:0}
+.spl em{font-style:normal;letter-spacing:0;font-size:12px;color:#ffd9a0}
+.spbar{position:relative;width:100%;height:16px;margin-top:6px;background:#26396f;-webkit-mask-image:repeating-linear-gradient(90deg,#000 0,#000 6px,transparent 6px,transparent 8px);mask-image:repeating-linear-gradient(90deg,#000 0,#000 6px,transparent 6px,transparent 8px)}
+.spbar i{position:absolute;top:0;bottom:0;display:block}
+.lock{height:92px;border-radius:8px;border:4px solid #fff3c0;background:linear-gradient(180deg,#ffd250,#f08a0c);color:#1a1200;font-family:'Pixelify Sans',monospace;font-size:28px;font-weight:700;letter-spacing:.04em;box-shadow:0 6px 0 #9a5a00,0 12px 22px rgba(242,154,18,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.lock small{font-family:'Chakra Petch',sans-serif;font-size:13px;font-weight:700;letter-spacing:.1em}
+.lock:hover{filter:brightness(1.06)}
+.lock:active{transform:translateY(4px);box-shadow:0 2px 0 #9a5a00}
+.lock:disabled{background:#2b3a6b;border-color:#4a68b5;color:#d6e0fa;box-shadow:none;cursor:wait}
+
+/* ---------- placar, trilhos, topo ---------- */
+.hud{position:absolute;z-index:300}
+.brandc{left:20px;top:18px;display:flex;align-items:center;gap:10px;padding:6px 14px 6px 8px;background:rgba(9,16,42,.88);border:3px solid #fff;border-radius:8px}
+.logo{width:34px;height:34px;border-radius:7px;background:linear-gradient(145deg,#ffd75a,#f08a0c);display:grid;place-items:center}
+.wordmark{font-family:'Pixelify Sans',monospace;font-size:24px;font-weight:700;color:#ffd75a;line-height:1}
+.sb{left:560px;top:10px;width:800px;height:72px;display:grid;grid-template-columns:1fr 220px 1fr;border:4px solid #fff;border-radius:8px;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.28)}
+.sb .tm{display:flex;align-items:center;gap:14px;padding:0 22px;font-family:'Pixelify Sans',monospace;font-size:28px;font-weight:700}
+.sb .h{background:linear-gradient(180deg,#f0604a,#a82415);justify-content:flex-start;clip-path:polygon(0 0,100% 0,calc(100% - 26px) 100%,0 100%)}
+.sb .a{background:linear-gradient(180deg,#3a78dc,#143c86);justify-content:flex-end;clip-path:polygon(26px 0,100% 0,100% 100%,0 100%)}
+.sb .tm b{font-size:44px}
+.sb .tm small{font-family:'Chakra Petch',sans-serif;font-size:13px;font-weight:600;letter-spacing:.08em;opacity:.9}
+.sb .mid{background:radial-gradient(circle at 50% 120%,#3b2a8c,#0a1230 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.sb .mid .ph{font-family:'Pixelify Sans',monospace;font-size:20px;color:var(--gold);letter-spacing:.08em;line-height:1}
+.sb .mid .rd{font-size:14px;font-weight:600;letter-spacing:.12em;color:#d6e0fa}
+.topr{right:20px;top:14px;display:flex;align-items:center;gap:10px;padding:6px 8px 6px 12px;background:rgba(9,16,42,.88);border:3px solid #fff;border-radius:8px}
+.timer{position:relative;width:46px;height:46px;color:#6fd3ff}
+.timer.low{color:#ff8b85}
+.timer b{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;color:#fff;font-family:'Pixelify Sans',monospace}
+.ib{height:46px;padding:0 14px;border-radius:6px;background:#17284f;border:3px solid var(--line);display:flex;align-items:center;gap:8px;color:#fff;font-size:15px;font-weight:600}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ib:hover{border-color:var(--gold)}
+.ib.on{background:#2b4a9a;border-color:var(--gold)}
+.rail{position:absolute;top:140px;width:100px;z-index:20;display:flex;flex-direction:column;gap:4px}
+.ri{display:grid;grid-template-columns:36px 1fr;gap:6px;align-items:center;height:56px;padding:0 6px 0 4px;border-radius:5px;background:rgba(9,16,42,.86);border:3px solid #2c4a9c;text-align:left;color:#fff;position:relative;width:100%}
+.ri:hover{border-color:#8fb0ff}
+.ri.sel{border-color:var(--gold);background:#1f3270}
+.ri.mute{opacity:.78;cursor:default}
+.ri.mute:hover{border-color:#2c4a9c}
+.ri svg{image-rendering:pixelated}
+.ri .nm{font-size:13px;font-weight:700;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.ri .ps{font-size:11px;color:var(--mute);font-weight:600;display:block;margin:2px 0 4px}
+.ri .seg{width:100%;height:7px;-webkit-mask-image:repeating-linear-gradient(90deg,#000 0,#000 5px,transparent 5px,transparent 6px);mask-image:repeating-linear-gradient(90deg,#000 0,#000 5px,transparent 5px,transparent 6px)}
+.ri .on{position:absolute;right:-9px;top:-8px;min-width:20px;height:20px;border-radius:6px;background:var(--gold);color:#1a1200;border:2px solid var(--ink);font-size:12px;display:grid;place-items:center;font-weight:700}
+.railt{position:absolute;top:114px;font-size:11px;letter-spacing:.14em;color:#fff;font-weight:700;text-shadow:0 2px 0 rgba(0,0,0,.5);z-index:20}
+.toast{left:50%;top:92px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:6px 18px;border-radius:999px;background:rgba(7,13,28,.94);border:3px solid var(--gold);font-size:16px;font-weight:600;white-space:nowrap;z-index:310}
+.toast .k{font-size:12px;letter-spacing:.16em;color:#08101f;background:var(--gold);padding:2px 8px;border-radius:6px;font-weight:700}
+.rstrip{left:50%;top:92px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:999px;background:rgba(7,13,28,.94);border:3px solid var(--line);z-index:310}
+.rs{display:flex;align-items:center;gap:7px;padding:5px 16px;border-radius:999px;font-size:14px;font-weight:600;color:#9fb0dc}
+.rs b{font-size:12px}
+.rs.done{color:#d6e0fa}
+.rs.now{background:var(--gold);color:#1a1200}
+.pop{right:20px;top:84px;width:400px;padding:22px 16px 16px;display:flex;flex-direction:column;gap:8px;z-index:320;font-family:'Chakra Petch',sans-serif}
+.lab{font-size:12px;letter-spacing:.14em;color:var(--mute);font-weight:700;margin-top:4px}
+.opt{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:36px;padding:0 12px;border-radius:6px;background:#17284f;border:3px solid var(--line);font-size:14px;font-weight:600}
+.chip:hover{border-color:var(--gold)}
+.chip.on{background:linear-gradient(180deg,#ffcf45,#e98f0c);color:#1a1200;border-color:#fff3c0}
+.chip:disabled{opacity:.5;cursor:not-allowed;border-style:dashed}
+.art{left:440px;top:560px;width:404px;height:262px;border-radius:6px;overflow:hidden;border:4px solid #fff;background-size:cover;background-position:center;z-index:290;box-shadow:0 12px 0 rgba(0,0,0,.28);pointer-events:none}
+.art .sh{position:absolute;inset:0;background:linear-gradient(0deg,rgba(7,13,28,.95) 30%,rgba(7,13,28,.1) 100%)}
+.art .in{position:absolute;left:16px;right:16px;bottom:12px}
+.art .cat{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:5px;background:rgba(7,13,28,.85);border:2px solid currentColor}
+.art .hn{font-family:'Pixelify Sans',monospace;font-size:30px;font-weight:700;line-height:1.05;margin-top:6px;text-shadow:0 2px 6px #000}
+.art .pw{position:absolute;right:14px;top:10px;font-family:'Pixelify Sans',monospace;font-size:44px;color:var(--gold);text-shadow:0 3px 0 #7a3b00}
+.art .costs{display:flex;gap:8px;margin-top:6px;font-size:14px;font-weight:600}
+.cost{padding:2px 9px;border-radius:5px;background:rgba(7,13,28,.85)}
+.cost.sp{color:#ffe08a}
+.cost.sta{color:#8de7b8}
+.cost.ok{background:#14532d;color:#bbf7d0}
+.cost.no{background:#5b1a1a;color:#ffd3d0}
+.cutin{position:absolute;left:0;top:318px;width:1920px;height:236px;z-index:280;pointer-events:none;overflow:hidden;animation:cutin .28s ease-out}
+.cutin .bg{position:absolute;left:-60px;right:-60px;top:10px;bottom:10px;transform:skewY(-4deg);background-size:cover;background-position:center;border-top:7px solid #fff;border-bottom:7px solid #fff;box-shadow:0 0 40px rgba(0,0,0,.6)}
+.cutin .sh{position:absolute;left:-60px;right:-60px;top:10px;bottom:10px;transform:skewY(-4deg);background:linear-gradient(90deg,rgba(7,13,40,.92) 0,rgba(7,13,40,.6) 55%,rgba(7,13,40,.1) 100%),repeating-linear-gradient(0deg,transparent 0 12px,rgba(255,255,255,.14) 12px 14px)}
+.cutin .who{position:absolute;left:70px;top:22px;width:230px;height:192px;transform:skewY(-4deg);border:5px solid #fff;border-radius:6px;overflow:hidden;background:repeating-conic-gradient(from 0deg at 50% 80%,rgba(255,255,255,.22) 0 7deg,transparent 7deg 14deg),radial-gradient(circle at 50% 80%,var(--ring),#162a55 80%);display:grid;place-items:center}
+.cutin .who svg{image-rendering:pixelated}
+.cutin .tx{position:absolute;left:340px;top:34px;transform:skewY(-4deg)}
+.cutin .tag{display:inline-block;padding:2px 14px;background:var(--gold);color:#1a1200;font-family:'Pixelify Sans',monospace;font-size:22px;font-weight:700;letter-spacing:.2em;transform:skewX(-14deg)}
+.cutin .nm{font-family:'Pixelify Sans',monospace;font-size:92px;font-weight:700;font-style:italic;line-height:1;color:#fff;margin-top:6px;text-shadow:5px 5px 0 #c2410c,-2px -2px 0 #7a1d00,0 0 30px rgba(255,160,40,.8)}
+.cutin .meta{display:flex;gap:10px;margin-top:6px;font-size:16px;font-weight:700}
+.cutin .pw{position:absolute;right:80px;top:30px;transform:skewY(-4deg);font-family:'Pixelify Sans',monospace;font-size:84px;font-style:italic;font-weight:700;color:var(--gold);text-shadow:4px 4px 0 #7a3b00}
+.cutin .pw small{display:block;font-family:'Chakra Petch',sans-serif;font-size:16px;letter-spacing:.2em;color:#fff;text-shadow:none;text-align:right;font-style:normal}
+@keyframes cutin{from{transform:translateX(-120px);opacity:0}to{transform:none;opacity:1}}
+.isle{position:absolute;left:0;top:0;pointer-events:none}
+.plane{position:absolute;transform:perspective(2000px) rotateX(40deg);transform-origin:50% 50%;background:repeating-linear-gradient(90deg,#5ec062 0 87.5px,#6ccf70 87.5px 175px);pointer-events:none;z-index:2}
+.plane::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 80px,transparent 80px 160px);pointer-events:none}
+.plane .tile,.plane .lnx{pointer-events:auto}
+.fl{position:absolute;left:-14px;top:-4px;width:72px;height:82px;border-radius:50% 50% 45% 45%;background:radial-gradient(ellipse at 50% 78%,#fff2a0 0 16%,#ffb02a 34%,#ff5a1a 58%,transparent 72%);filter:blur(1px);animation:flick .45s ease-in-out infinite alternate;z-index:0;pointer-events:none}
+@keyframes flick{from{transform:scale(.92,.96)}to{transform:scale(1.06,1.08)}}
+.backdrop{position:absolute;left:0;top:0;width:1920px;height:201px;background-size:1920px 201px;background-repeat:no-repeat;image-rendering:pixelated;pointer-events:none;z-index:1}
+.goalsvg{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes drift{from{background-position:0 0,0 0}to{background-position:0 48px,120px 0}}
+</style>
+</helmet>
+<div class="app" style="width:1920px;height:1080px;position:relative;overflow:hidden;background:#2379c4;font-family:'Chakra Petch',system-ui,sans-serif;color:#f2f6ff">
+
+  <!-- mar e ilha em perspectiva -->
+  <div class="sea"></div>
+  <div class="waves"></div>
+  <svg class="isle" width="1920" height="1080" viewBox="0 0 1920 1080" aria-hidden="true">
+    <defs>
+      <linearGradient id="rk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b57a44"/><stop offset="1" stop-color="#5e3a22"/></linearGradient>
+      <linearGradient id="wf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8fbff"/><stop offset="1" stop-color="#7fd3f5"/></linearGradient>
+      <pattern id="netp" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0L7 7M7 0L0 7" stroke="rgba(255,255,255,.55)" stroke-width="1"/></pattern>
+      <pattern id="st" width="46" height="16" patternUnits="userSpaceOnUse"><path d="M0 14h46" stroke="rgba(0,0,0,.2)" stroke-width="3"/><path d="M6 4h12M28 9h10" stroke="rgba(255,255,255,.12)" stroke-width="3"/></pattern>
+    </defs>
+    <path d="{{isl.sand}}" fill="#f0d9a0"/>
+    <path d="{{isl.cliff}}" fill="url(#rk)" stroke="#3d2614" stroke-width="3"/>
+    <path d="{{isl.cliff}}" fill="url(#st)"/>
+    <ellipse cx="{{isl.fx}}" cy="{{isl.fy}}" rx="90" ry="20" fill="rgba(255,255,255,.55)"/>
+    <path d="{{isl.fall}}" fill="url(#wf)"/>
+    <path d="{{isl.grass}}" fill="#5ec062" stroke="#3f9a47" stroke-width="4"/>
+  </svg>
+
+  <div class="backdrop" style="background-image:url(/_blob/a6c1b65e01995f4138af94aa6eb1d210)"></div>
+  <div class="plane" style="left:260px;top:70px;width:1400px;height:720px">
+    <div class="pl" style="left:696px;top:0;width:4px;height:720px"></div>
+    <div class="plb" style="left:0;top:0;width:1400px;height:720px"></div>
+    <div class="plb" style="left:625px;top:285px;width:150px;height:150px;border-radius:50%"></div>
+    <div class="plb" style="left:0;top:160px;width:262px;height:400px;border-left:none"></div>
+    <div class="plb" style="left:1138px;top:160px;width:262px;height:400px;border-right:none"></div>
+    <div class="plb" style="left:0;top:240px;width:88px;height:240px;border-left:none"></div>
+    <div class="plb" style="left:1312px;top:240px;width:88px;height:240px;border-right:none"></div>
+    <sc-for list="{{lines}}" as="l" hint-placeholder-count="0">
+      <div class="lnx {{l.cls}}" style="position:absolute;{{l.style}}"></div>
+    </sc-for>
+    <sc-for list="{{tiles}}" as="t" hint-placeholder-count="0">
+      <button class="tile {{t.cls}}" style="left:{{t.x}}px;top:{{t.y}}px" aria-label="Escolher casa {{t.label}}" onClick="{{t.onPick}}"></button>
+    </sc-for>
+  </div>
+  <button class="bgclick" onClick="{{closeMenu}}" aria-label="Fechar menu"></button>
+
+  <svg class="goalsvg" width="1920" height="1080" viewBox="0 0 1920 1080" aria-hidden="true">
+    <path d="{{goals.l.floor}}" fill="rgba(0,0,0,.16)"/>
+    <path d="{{goals.l.back}}" fill="rgba(10,20,40,.45)"/><path d="{{goals.l.back}}" fill="url(#netp)"/>
+    <path d="{{goals.l.north}}" fill="rgba(10,20,40,.25)"/><path d="{{goals.l.north}}" fill="url(#netp)"/>
+    <path d="{{goals.l.top}}" fill="rgba(255,255,255,.16)"/><path d="{{goals.l.top}}" fill="url(#netp)"/>
+    <path d="{{goals.l.south}}" fill="rgba(10,20,40,.22)"/><path d="{{goals.l.south}}" fill="url(#netp)"/>
+    <path d="{{goals.l.thin}}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="{{goals.l.thick}}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="{{goals.l.thick}}" fill="none" stroke="#c9d2ea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="{{goals.r.floor}}" fill="rgba(0,0,0,.16)"/>
+    <path d="{{goals.r.back}}" fill="rgba(10,20,40,.45)"/><path d="{{goals.r.back}}" fill="url(#netp)"/>
+    <path d="{{goals.r.north}}" fill="rgba(10,20,40,.25)"/><path d="{{goals.r.north}}" fill="url(#netp)"/>
+    <path d="{{goals.r.top}}" fill="rgba(255,255,255,.16)"/><path d="{{goals.r.top}}" fill="url(#netp)"/>
+    <path d="{{goals.r.south}}" fill="rgba(10,20,40,.22)"/><path d="{{goals.r.south}}" fill="url(#netp)"/>
+    <path d="{{goals.r.thin}}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="{{goals.r.thick}}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="{{goals.r.thick}}" fill="none" stroke="#c9d2ea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <sc-for list="{{ghosts}}" as="g" hint-placeholder-count="0">
+    <div class="gh" style="left:{{g.x}}px;top:{{g.y}}px;transform:scale({{g.s}});transform-origin:50% 100%">G<b>{{g.no}}</b></div>
+  </sc-for>
+
+  <sc-for list="{{tokens}}" as="p" hint-placeholder-count="22">
+    <button class="tkn {{p.cls}}" style="left:{{p.x}}px;top:{{p.y}}px;z-index:{{p.z}};transform:scale({{p.s}});transform-origin:50% 100%" aria-label="{{p.label}}" onClick="{{p.onPick}}" onMouseEnter="{{p.onEnter}}" onMouseLeave="{{p.onLeave}}">
+      <span class="gm"></span>
+      <sc-if value="{{p.ball}}"><i class="fl"></i></sc-if>
+      <img class="spr" src="{{p.img}}" width="46" height="67" alt="">
+      <sc-if value="{{p.sel}}"><i class="arr"></i></sc-if>
+      <sc-if value="{{p.ball}}"><i class="bl"></i></sc-if>
+      <sc-if value="{{p.orderNo}}"><b class="ord">{{p.orderNo}}</b></sc-if>
+      <span class="nmt">{{p.name}}</span>
+    </button>
+  </sc-for>
+
+  <sc-if value="{{bub.on}}" hint-placeholder-val="{{ false }}">
+    <div class="bub" style="left:{{bub.x}}px;top:{{bub.y}}px">{{bub.k}}<b>{{bub.v}}</b></div>
+  </sc-if>
+
+  <!-- topo -->
+  <div class="hud brandc">
+    <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#3a1d00"/></svg></div>
+    <div class="wordmark">RAIO TÁTICO</div>
+  </div>
+  <div class="hud sb">
+    <div class="tm h"><small>EST</small>Estrela<b>0</b></div>
+    <div class="mid"><span class="ph">FASE TÁTICA</span><span class="rd">{{roundLabel}}</span></div>
+    <div class="tm a"><b>0</b>Cascata<small>CAS</small></div>
+  </div>
+  <div class="hud topr">
+    <div class="timer {{timer.cls}}" title="Tempo para planejar">
+      <svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="20" fill="none" stroke="#27396c" stroke-width="5"/>
+        <circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="{{timer.off}}" transform="rotate(-90 24 24)"/>
+      </svg>
+      <b>{{timer.n}}</b>
+    </div>
+    <button class="ib {{btTac}}" onClick="{{openTac}}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>Tática</button>
+  </div>
+
+  <sc-if value="{{showToast}}" hint-placeholder-val="{{ false }}">
+    <div class="hud toast"><span class="k">ATENÇÃO</span><span>{{toastText}}</span></div>
+  </sc-if>
+  <sc-if value="{{resolving}}" hint-placeholder-val="{{ false }}">
+    <div class="hud rstrip">
+      <sc-for list="{{steps}}" as="q" hint-placeholder-count="6"><span class="rs {{q.cls}}"><b>{{q.n}}</b>{{q.label}}</span></sc-for>
+    </div>
+  </sc-if>
+
+  <!-- trilhos de retratos -->
+  <div class="railt" style="left:20px">SEU TIME</div>
+  <div class="rail" style="left:20px">
+    <sc-for list="{{railHome}}" as="r" hint-placeholder-count="11">
+      <button class="ri {{r.cls}}" onClick="{{r.onPick}}" aria-label="{{r.label}}">
+        <img src="{{r.pimg}}" width="36" height="33" alt="">
+        <span><b class="nm">{{r.name}}</b><i class="ps" style="font-style:normal">{{r.pos}}</i><span class="seg {{r.low}}"><i style="width:{{r.sw}}"></i></span></span>
+        <sc-if value="{{r.orderNo}}"><b class="on">{{r.orderNo}}</b></sc-if>
+      </button>
+    </sc-for>
+  </div>
+  <div class="railt" style="left:1800px">RIVAIS</div>
+  <div class="rail" style="left:1800px">
+    <sc-for list="{{railAway}}" as="r" hint-placeholder-count="11">
+      <div class="ri mute">
+        <img src="{{r.pimg}}" width="36" height="31" alt="">
+        <span><b class="nm">{{r.name}}</b><i class="ps" style="font-style:normal">{{r.pos}}</i><span class="seg {{r.low}}"><i style="width:{{r.sw}}"></i></span></span>
+      </div>
+    </sc-for>
+  </div>
+
+  <!-- janela: comandos -->
+  <div class="win cmdw {{lockCls}}">
+    <div class="wt">COMANDOS</div>
+    <sc-if value="{{cmd.showList}}" hint-placeholder-val="{{ true }}">
+      <sc-for list="{{cmd.items}}" as="c" hint-placeholder-count="6">
+        <button class="ci {{c.cls}}" onClick="{{c.onPick}}" onMouseEnter="{{c.onEnter}}" onMouseLeave="{{c.onLeave}}">
+          <i class="cur">▶</i><b>{{c.no}}</b><span>{{c.label}}</span>
+          <sc-if value="{{c.badge}}"><span class="pc">{{c.badge}}</span></sc-if>
+          <sc-if value="{{c.right}}"><em>{{c.right}}</em></sc-if>
+        </button>
+      </sc-for>
+    </sc-if>
+    <sc-if value="{{cmd.showMode}}" hint-placeholder-val="{{ false }}">
+      <div class="modebox">
+        <div class="mk">{{cmd.modeK}}</div>
+        <div class="mt">{{cmd.modeText}}</div>
+        <sc-if value="{{cmd.sprint}}"><button class="tg {{cmd.sprintCls}}" onClick="{{toggleSprint}}">Arrancada +1 casa</button></sc-if>
+        <button class="ci" onClick="{{cancelMode}}"><i class="cur">▶</i><b>✕</b><span>CANCELAR</span></button>
+      </div>
+    </sc-if>
+    <sc-if value="{{cmd.showHint}}" hint-placeholder-val="{{ false }}">
+      <div class="hintbox"><div><b>Sua vez!</b>Toque em um atleta do seu time para dar uma ordem.</div></div>
+    </sc-if>
+  </div>
+
+  <!-- janela: atleta -->
+  <div class="win athw {{lockCls}}">
+    <div class="wt">ATLETA</div>
+    <div class="port" style="--ring:{{sel.elC}}">
+      <img src="{{sel.pimg}}" width="94" height="85" alt="">
+    </div>
+    <div>
+      <div class="aname">{{sel.name}}<sc-if value="{{sel.cap}}"><b class="cap">©</b></sc-if></div>
+      <div class="tags"><span class="tag">{{sel.pos}}</span><span class="tag" style="background:{{sel.elC}};color:#08101f">{{sel.elL}}</span></div>
+    </div>
+    <div class="stats">
+      <sc-for list="{{sel.stats}}" as="k" hint-placeholder-count="6">
+        <div class="st"><span>{{k.l}}</span><span class="bar"><i style="width:{{k.w}}"></i></span><em>{{k.v}}</em></div>
+      </sc-for>
+    </div>
+    <div class="fol"><span>FÔLEGO</span><span class="seg {{sel.low}}"><i style="width:{{sel.sw}}"></i></span><span style="color:#fff;font-size:14px">{{sel.sta}}/8</span></div>
+  </div>
+
+  <!-- janela: plano -->
+  <div class="win planw">
+    <div class="wt">PLANO SECRETO · 3 PA</div>
+    <div class="slots">
+      <sc-for list="{{slots}}" as="o" hint-placeholder-count="3">
+        <div class="slot {{o.cls}}">
+          <sc-if value="{{o.filled}}" hint-placeholder-val="{{ true }}">
+            <b class="sn">{{o.no}}</b>
+            <div class="sx"><strong>{{o.who}}</strong><span>{{o.what}}</span></div>
+            <button class="rm2" onClick="{{o.onRemove}}" aria-label="Remover ordem {{o.no}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          </sc-if>
+          <sc-if value="{{o.empty}}" hint-placeholder-val="{{ false }}"><span>Ação {{o.idx}} livre</span></sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <div class="pr">
+      <div>
+        <div class="spl"><span>ESPÍRITO</span><b>{{spirit.now}}/30</b><em>{{spirit.note}}</em></div>
+        <div class="spbar">
+          <i style="left:0;width:{{spirit.freeW}};background:#ffc93c"></i>
+          <i style="left:{{spirit.freeW}};width:{{spirit.resW}};background:#ff7a3c"></i>
+          <i style="left:{{spirit.nowW}};width:{{spirit.gainW}};background:#4ade80"></i>
+        </div>
+      </div>
+      <button class="lock" disabled="{{resolving}}" onClick="{{commit}}">{{lockTxt}}<small>{{lockSub}}</small></button>
+    </div>
+  </div>
+
+  <!-- cut-in da técnica (estilo anime) -->
+  <sc-if value="{{art.on}}" hint-placeholder-val="{{ false }}">
+    <div class="cutin">
+      <div class="bg" style="background-image:url({{art.img}})"></div><div class="sh"></div>
+      <div class="who" style="--ring:{{art.ring}}">
+        <img src="{{art.pimg}}" width="200" height="181" alt="">
+      </div>
+      <div class="tx">
+        <span class="tag">HISSATSU · {{art.cat}}</span>
+        <div class="nm">{{art.name}}</div>
+        <div class="meta"><span class="cost" style="color:{{art.catC}}">{{art.elL}}</span><span class="cost sp">Esp {{art.sp}}</span><span class="cost sta">Fôl {{art.sta}}</span><span class="cost {{art.stCls}}">{{art.stTxt}}</span></div>
+      </div>
+      <div class="pw"><small>PODER</small>+{{art.pw}}</div>
+    </div>
+  </sc-if>
+
+  <!-- tática (sob demanda) -->
+  <sc-if value="{{panelTac}}" hint-placeholder-val="{{ false }}">
+    <aside class="win pop">
+      <div class="wt">TÁTICA DO TIME</div>
+      <div class="lab">POSTURA</div>
+      <div class="opt"><sc-for list="{{stances}}" as="c" hint-placeholder-count="4"><button class="chip {{c.cls}}" onClick="{{c.onPick}}">{{c.label}}</button></sc-for></div>
+      <div class="lab">FORMAÇÃO</div>
+      <div class="opt"><sc-for list="{{forms}}" as="c" hint-placeholder-count="4"><button class="chip {{c.cls}}" onClick="{{c.onPick}}">{{c.label}}</button></sc-for></div>
+      <div class="lab">GOLEIRO · PUNHO DO GUARDIÃO</div>
+      <div class="opt"><sc-for list="{{gks}}" as="c" hint-placeholder-count="4"><button class="chip {{c.cls}}" onClick="{{c.onPick}}">{{c.label}}</button></sc-for></div>
+      <div class="lab">TÁTICA ESPECIAL</div>
+      <button class="chip" style="height:44px;text-align:left" disabled="{{tactic.off}}" onClick="{{tactic.onPick}}">Formação Relâmpago · {{tactic.sub}}</button>
+    </aside>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+const EL = {
+  F: { label: 'Fogo', c: '#ff5a4f' }, V: { label: 'Vento', c: '#35c8f0' },
+  T: { label: 'Terra', c: '#e8a23a' }, M: { label: 'Madeira', c: '#3fc48a' }
+};
+const ART = {
+  fire: '/_blob/fe4e324a3570580340c820c7fe42fbd8', meteor: '/_blob/85d85fa79ee0978dfd8c2a7262f32da8',
+  gk: '/_blob/b36ec8d1b124a05ed9e52a1c379f9845', wind: '/_blob/669d5e91d26fa61860c1af46402ada35',
+  wood: '/_blob/11d22df718d37cd16079984f82ffab25'
+};
+const CAT = { DR: '#5db3ff', CH: '#ff7a70', PS: '#5be0a0', DF: '#c2a2ff', GK: '#ffd75a' };
+const SK = ['#f1c9a5', '#d9a273', '#b57a52', '#8a5a3c', '#5c3a28'];
+const HR = ['#2a1a12', '#6b3b1d', '#e0b04a', '#1b1f3a', '#b23a2a', '#7a8aa8'];
+const BALL = 'kael';
+
+// sprites pixel 12x16
+const HEADS = {
+  A: ['..h..hh..h..', '.hhhhhhhhhh.', '.hhhhhhhhhh.'],
+  B: ['...hhhhhh...', '..hhhhhhhh..', '.hhhhhhhhhh.'],
+  C: ['...hhhhhh...', '..hhhhhhhh..', '.hhhhhhhhhh.'],
+  D: ['..h..hh..h..', '.hhhhhhhhhh.', '.bbbbbbbbbb.']
+};
+const BODY = ['.hssssssssh.', '.hskssssksh.', '..ssssssss..', '...ssssss...', '.jjjjjjjjjj.', 'sjjjjjjjjjjs', 'sjjjjjjjjjjs', '.jjjjjjjjjj.', '..pppppppp..', '..pppppppp..', '..ss....ss..', '..ww....ww..', '.oooo..oooo.'];
+function spriteD(rows) {
+  const out = { h: '', s: '', j: '', p: '', b: '', w: '', o: '', k: '' };
+  rows.forEach((row, y) => {
+    let x = 0;
+    while (x < row.length) {
+      const c = row[x];
+      if (c === '.') { x++; continue; }
+      let e = x;
+      while (e < row.length && row[e] === c) e++;
+      out[c] += 'M' + x + ' ' + y + 'h' + (e - x) + 'v1h-' + (e - x) + 'z';
+      x = e;
+    }
+  });
+  return out;
+}
+const SPR = {};
+['A', 'B', 'C', 'D'].forEach(k => {
+  const body = BODY.slice();
+  if (k === 'C') { body[2] = '.hssssssssh.'; body[3] = '.h.ssssss.h.'; }
+  SPR[k] = spriteD(HEADS[k].concat(body));
+});
+
+const HOME = [
+  { id: 'bruno', name: 'Bruno', pos: 'GK', x: 0, y: 4, el: 'T', sta: 8, st: [12, 20, 38, 55, 82, 2], status: 'Livre', hs: [
+    { id: 'punho', cat: 'GK', name: 'Punho do Guardião', el: 'T', pw: 40, sp: 12, sta: 2, art: 'gk' },
+    { id: 'maos', cat: 'GK', name: 'Mãos de Ouro', el: 'T', pw: 55, sp: 20, sta: 3, art: 'gk' }] },
+  { id: 'mel', name: 'Mel', pos: 'LE', x: 3, y: 1, el: 'V', sta: 8, st: [30, 54, 62, 68, 10, 4], hs: [
+    { id: 'corte', cat: 'DR', name: 'Corte Ventania', el: 'V', pw: 26, sp: 8, sta: 2, art: 'wind' }] },
+  { id: 'gael', name: 'Gael', pos: 'ZAG', x: 3, y: 3, el: 'T', sta: 8, st: [22, 40, 48, 80, 12, 3], hs: [
+    { id: 'escudo', cat: 'DF', name: 'Escudo de Pedra', el: 'T', pw: 36, sp: 10, sta: 2, art: 'wood' }] },
+  { id: 'saulo', name: 'Saulo', pos: 'ZAG', x: 3, y: 5, el: 'M', sta: 8, st: [20, 38, 50, 78, 10, 3], hs: [
+    { id: 'barreira', cat: 'DF', name: 'Barreira Verde', el: 'M', pw: 32, sp: 9, sta: 2, art: 'wood' }] },
+  { id: 'cadu', name: 'Cadu', pos: 'LD', x: 3, y: 7, el: 'V', sta: 8, st: [35, 60, 58, 66, 10, 4], hs: [
+    { id: 'galope', cat: 'DR', name: 'Galope do Vento', el: 'V', pw: 28, sp: 8, sta: 2, art: 'wind' },
+    { id: 'cruz', cat: 'PS', name: 'Cruzamento Aéreo', el: 'V', pw: 32, sp: 9, sta: 2, art: 'wind' }] },
+  { id: 'vito', name: 'Vito', pos: 'VOL', x: 5, y: 4, el: 'F', sta: 8, st: [44, 58, 66, 70, 12, 3], hs: [
+    { id: 'chama', cat: 'DF', name: 'Chama Guardiã', el: 'F', pw: 34, sp: 10, sta: 2, art: 'fire' }] },
+  { id: 'lia', name: 'Lia', pos: 'MEI', x: 6, y: 2, el: 'M', sta: 8, st: [55, 74, 78, 46, 10, 3], hs: [
+    { id: 'cipo', cat: 'PS', name: 'Passe Cipó', el: 'M', pw: 28, sp: 7, sta: 1, art: 'wood' },
+    { id: 'raiz', cat: 'DR', name: 'Raiz Veloz', el: 'M', pw: 24, sp: 8, sta: 2, art: 'wood' }] },
+  { id: 'tom', name: 'Tom', pos: 'MC', x: 6, y: 6, el: 'V', sta: 2, st: [50, 66, 72, 52, 10, 3], hs: [
+    { id: 'muralha', cat: 'DF', name: 'Muralha de Vento', el: 'V', pw: 30, sp: 8, sta: 2, art: 'wind' }] },
+  { id: 'tina', name: 'Tina', pos: 'PE', x: 8, y: 1, el: 'F', sta: 8, st: [66, 78, 60, 30, 8, 4], hs: [
+    { id: 'brasa', cat: 'DR', name: 'Drible Brasa', el: 'F', pw: 22, sp: 8, sta: 2, art: 'fire' },
+    { id: 'rastilho', cat: 'CH', name: 'Chute Rastilho', el: 'F', pw: 38, sp: 10, sta: 2, art: 'fire' }] },
+  { id: 'kael', name: 'Kael', pos: 'ATA', x: 8, y: 4, el: 'F', sta: 8, cap: true, st: [82, 68, 58, 40, 25, 3], hs: [
+    { id: 'arrancada', cat: 'DR', name: 'Arrancada Flamejante', el: 'F', pw: 30, sp: 9, sta: 2, art: 'fire' },
+    { id: 'furacao', cat: 'CH', name: 'Furacão Carmesim', el: 'F', pw: 45, sp: 12, sta: 2, art: 'fire' },
+    { id: 'meteoro', cat: 'CH', name: 'Chute Meteoro', el: 'F', pw: 70, sp: 24, sta: 3, art: 'meteor' }] },
+  { id: 'rico', name: 'Rico', pos: 'PD', x: 8, y: 7, el: 'T', sta: 8, st: [70, 72, 54, 34, 8, 4], hs: [
+    { id: 'passada', cat: 'DR', name: 'Passada Rochosa', el: 'T', pw: 26, sp: 8, sta: 2, art: 'wood' },
+    { id: 'sismico', cat: 'CH', name: 'Disparo Sísmico', el: 'T', pw: 50, sp: 14, sta: 2, art: 'wood' }] }
+].map((u, i) => ({ ...u, side: 'home', sk: SK[(i * 3) % 5], hr: HR[(i * 5 + 1) % 6], style: ['A', 'B', 'C', 'D'][(i * 3 + 1) % 4] }));
+HOME.forEach(u => {
+  if (u.id === 'kael') { u.style = 'A'; u.hr = '#e8642a'; u.sk = '#f1c9a5'; }
+  if (u.id === 'rico') { u.style = 'D'; u.hr = '#6b3b1d'; }
+});
+const AWAY = [
+  { id: 'leo', name: 'Léo', pos: 'GK', x: 15, y: 4, el: 'M', sta: 8, st: [10, 18, 40, 52, 80, 2] },
+  { id: 'lina', name: 'Lina', pos: 'LE', x: 12, y: 1, el: 'V', sta: 8, st: [28, 56, 60, 66, 10, 4] },
+  { id: 'rafa', name: 'Rafa', pos: 'ZAG', x: 12, y: 3, el: 'T', sta: 8, st: [20, 38, 46, 79, 10, 3] },
+  { id: 'yago', name: 'Yago', pos: 'ZAG', x: 12, y: 5, el: 'M', sta: 8, st: [22, 40, 48, 77, 10, 3] },
+  { id: 'pietro', name: 'Pietro', pos: 'LD', x: 12, y: 7, el: 'F', sta: 8, st: [34, 58, 56, 68, 10, 4] },
+  { id: 'beto', name: 'Beto', pos: 'VOL', x: 11, y: 3, el: 'T', sta: 8, st: [42, 56, 64, 72, 12, 3] },
+  { id: 'nando', name: 'Nando', pos: 'VOL', x: 11, y: 5, el: 'V', sta: 6, st: [44, 58, 66, 70, 12, 3] },
+  { id: 'sora', name: 'Sora', pos: 'PE', x: 10, y: 1, el: 'V', sta: 8, st: [64, 80, 58, 30, 8, 4] },
+  { id: 'marina', name: 'Marina', pos: 'MEI', x: 10, y: 4, el: 'M', sta: 8, cap: true, st: [58, 74, 76, 46, 10, 3] },
+  { id: 'kauan', name: 'Kauan', pos: 'PD', x: 10, y: 7, el: 'F', sta: 3, st: [68, 74, 54, 34, 8, 4] },
+  { id: 'caio', name: 'Caio', pos: 'ATA', x: 9, y: 4, el: 'T', sta: 8, st: [80, 66, 56, 42, 22, 3] }
+].map((u, i) => ({ ...u, side: 'away', sk: SK[(i * 2 + 1) % 5], hr: HR[(i * 3 + 2) % 6], style: ['A', 'B', 'C', 'D'][(i * 2) % 4] }));
+const ALL = HOME.concat(AWAY);
+const SUBS = [{ pos: 'PE', name: 'Davi' }, { pos: 'VOL', name: 'Nina' }, { pos: 'ATA', name: 'Lucca' }];
+const STANCES = ['Posse e controle', 'Pressão alta', 'Retranca', 'Contra-ataque'];
+const FORMS = ['4-3-3', '4-2-3-1', '3-5-2', '4-4-2'];
+const GKS = ['Só contra Hissatsu', 'Qualquer chute', 'Ameaça perigosa', 'Desligada'];
+const STEPS = [
+  { n: '0', label: 'Revelação' }, { n: '0,5', label: 'Tática' }, { n: '1', label: 'Movimento' },
+  { n: '2', label: 'Duelos' }, { n: '3', label: 'Passes' }, { n: '4', label: 'Chutes' }
+];
+const ICON = {
+  MOVE: 'M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3',
+  PASS: 'M3 12h14M12 6l6 6-6 6',
+  SHOOT: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8l3 2-1 4h-4l-1-4z',
+  TACKLE: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',
+  GOAT: 'M5 5l14 14M19 5L5 19M15 4h5v5',
+  HOLD: 'M8 5v14M16 5v14',
+  TECH: 'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z',
+  LOB: 'M3 19C6 7 18 7 21 19M17.5 16.5L21 19l-4 1'
+};
+
+const X0 = 160, Y0 = 140, TW = 100, TH = 74;
+
+// ---------- sprites chibi (estilo Super Onze) gerados por código, 22x30 ----------
+const HAIRS = ['#2a1a12', '#7a4a22', '#e0b04a', '#1b1f3a', '#d9482a', '#9aa4c8', '#3fbfa8', '#e58ab0', '#4a8a3a', '#e87a2a', '#5a3a7a', '#c9a27a'];
+const STYLES = ['spiky', 'flat', 'long', 'pomp', 'pony', 'wavy'];
+const EYES = ['#2a3a8a', '#5a2a1a', '#1f6a4a', '#7a2a6a', '#b0701a'];
+ALL.forEach((u, i) => {
+  u.style = STYLES[(i * 5 + 1) % 6]; u.hr = HAIRS[(i * 7 + 2) % 12]; u.eye = EYES[i % 5]; u.band = null;
+});
+const SETX = (id, o) => { const u = ALL.find(k => k.id === id); if (u) Object.assign(u, o); };
+SETX('kael', { style: 'spiky', hr: '#e8642a', band: '#f4f6ff', sk: '#f1c9a5', eye: '#5a2a1a' });
+SETX('rico', { style: 'flat', hr: '#5a3a22', band: '#ff8a3c' });
+SETX('tina', { style: 'pony', hr: '#e58ab0' });
+SETX('mel', { style: 'long', hr: '#3fbfa8' });
+SETX('lia', { style: 'wavy', hr: '#4a8a3a' });
+SETX('marina', { style: 'wavy', hr: '#aab4e6', sk: '#f1c9a5' });
+SETX('sora', { style: 'pomp', hr: '#e0b04a' });
+SETX('caio', { style: 'spiky', hr: '#2a1a12', band: '#ffd24a' });
+SETX('bruno', { style: 'flat', hr: '#2a1a12', band: '#ffd24a' });
+SETX('leo', { style: 'flat', hr: '#1b1f3a', band: '#ffd24a' });
+function shadeC(h, f) {
+  const n = parseInt(h.slice(1), 16);
+  const c = v => Math.max(0, Math.min(255, Math.round(v * f)));
+  return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => c(v).toString(16).padStart(2, '0')).join('');
+}
+function makeSprite(o) {
+  const W = 32, H = 47;
+  const g = []; for (let y = 0; y < H; y++) g.push(new Array(W).fill(null));
+  const kind = new Array(H).fill(0).map(() => new Array(W).fill(''));
+  const put = (x, y, c, k) => { if (x >= 0 && x < W && y >= 0 && y < H) { g[y][x] = c; kind[y][x] = k || ''; } };
+  const rect = (x, y, w, h, c, k) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) put(x + i, y + j, c, k); };
+  const seg = (x0, y0, x1, y1, w, c, k) => {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2 || 1;
+    for (let i = 0; i <= n; i++) rect(Math.round(x0 + (x1 - x0) * i / n - (w - 1) / 2), Math.round(y0 + (y1 - y0) * i / n - (w - 1) / 2), w, w, c, k);
+  };
+  const ell = (cx, cy, rx, ry, c, k, ymax) => {
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (ymax != null && y > ymax) continue;
+      if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) put(x, y, c, k);
+    }
+  };
+  const spike = (cx, top, h, w, c) => { for (let i = 0; i < h; i++) { const half = Math.floor((i + 1) * w / h / 2); rect(cx - half, top + i, half * 2 + 1, 1, c, 'h'); } };
+  const gk = o.gk;
+  const shirt = gk ? '#35b36f' : o.shirt, shorts = gk ? '#1d6b43' : o.shorts, trim = o.trim;
+  const sock = gk ? '#35b36f' : '#f4f6ff', shoe = '#2a2236';
+  const hair = o.hair, skin = o.skin, st = o.style;
+  const hs = shadeC(hair, .62);
+
+  // cabelo de trás
+  if (st === 'long' || st === 'wavy') rect(5, 12, 22, 14, hair, 'h');
+  if (st === 'pony') { seg(25, 12, 29, 21, 4, hair, 'h'); seg(29, 22, 28, 25, 3, hair, 'h'); }
+
+  // pernas em posição de espera
+  seg(13, 37, 11, 39, 4, skin, 's'); seg(19, 37, 21, 39, 4, skin, 's');
+  seg(11, 40, 10, 42, 4, sock, ''); seg(21, 40, 22, 42, 4, sock, '');
+  rect(9, 40, 4, 1, gk ? '#1d6b43' : trim, ''); rect(20, 40, 4, 1, gk ? '#1d6b43' : trim, '');
+  rect(6, 43, 7, 3, shoe, ''); rect(19, 43, 7, 3, shoe, '');
+  rect(6, 45, 7, 1, '#d8dcec', ''); rect(19, 45, 7, 1, '#d8dcec', '');
+  // shorts
+  rect(11, 33, 10, 3, shorts, 'p'); rect(10, 35, 5, 1, shorts, 'p'); rect(17, 35, 5, 1, shorts, 'p');
+  // camisa
+  rect(11, 24, 10, 9, shirt, 'j'); rect(11, 32, 10, 1, trim, '');
+  rect(17, 27, 2, 2, '#ffffff', '');
+  // braços
+  seg(10, 26, 8, 28, 4, shirt, 'j'); rect(7, 29, 4, 1, trim, '');
+  seg(21, 26, 23, 28, 4, shirt, 'j'); rect(22, 29, 4, 1, trim, '');
+  seg(7, 31, 6, 33, 3, skin, 's'); seg(24, 31, 25, 33, 3, skin, 's');
+  if (gk) { rect(4, 33, 5, 4, '#ffd23c', ''); rect(23, 33, 5, 4, '#ffd23c', ''); }
+  else { rect(5, 34, 3, 3, skin, 's'); rect(24, 34, 3, 3, skin, 's'); }
+  // pescoço e cabeça
+  rect(14, 23, 4, 2, skin, 's');
+  ell(16, 14, 9.6, 9.6, skin, 's');
+  rect(5, 14, 2, 3, skin, 's'); rect(26, 14, 2, 3, skin, 's');
+  // gola
+  rect(13, 24, 2, 2, '#ffffff', ''); rect(18, 24, 2, 2, '#ffffff', ''); rect(15, 24, 3, 2, skin, 's');
+  // rosto
+  rect(12, 16, 2, 3, o.eye, ''); rect(19, 16, 2, 3, o.eye, ''); put(12, 16, '#ffffff', ''); put(19, 16, '#ffffff', '');
+  rect(11, 14, 3, 1, hs, ''); rect(19, 14, 3, 1, hs, '');
+  put(16, 19, shadeC(skin, .82), '');
+  rect(15, 21, 3, 1, '#a8483a', '');
+  put(10, 19, '#f2a08c', ''); put(22, 19, '#f2a08c', '');
+  // cabelo da frente
+  for (let y = 2; y <= 12; y++) for (let x = 0; x < W; x++) if (((x - 16) / 10.4) ** 2 + ((y - 13) / 10.2) ** 2 <= 1) put(x, y, hair, 'h');
+  const fr = (ds, x0) => ds.forEach((d, i) => rect(x0 + i, 13, 1, d, hair, 'h'));
+  if (st === 'spiky') {
+    [[9, 3, 4], [13, 1, 6], [17, 0, 7], [21, 1, 6], [24, 3, 4]].forEach(a => spike(a[0], Math.max(1, a[1]), a[2], 5, hair));
+    fr([2, 3, 1, 2, 3, 1, 2, 1, 3, 2, 1, 3, 2, 1, 2, 3, 1], 8);
+    rect(6, 12, 3, 4, hair, 'h'); rect(24, 12, 3, 4, hair, 'h');
+  } else if (st === 'pomp') {
+    spike(12, 1, 4, 4, hair); spike(17, 0, 5, 5, hair); spike(21, 2, 3, 3, hair);
+    fr([2, 2, 3, 2, 2, 1, 2, 2, 2, 3, 2, 2, 2, 3, 2, 2, 2], 8);
+    rect(6, 12, 3, 4, hair, 'h'); rect(24, 12, 3, 4, hair, 'h');
+  } else if (st === 'long' || st === 'wavy') {
+    fr([2, 2, 3, 2, 1, 1, 2, 3, 2, 2, 2, 3, 2, 1, 2, 2, 3], 8);
+    rect(5, 12, 4, 15, hair, 'h'); rect(24, 12, 4, 15, hair, 'h');
+    if (st === 'wavy') { put(4, 16, hair, 'h'); put(4, 21, hair, 'h'); put(28, 18, hair, 'h'); put(28, 23, hair, 'h'); spike(12, 1, 3, 3, hair); spike(20, 1, 3, 3, hair); }
+  } else {
+    fr([2, 2, 3, 2, 2, 2, 1, 2, 2, 3, 2, 2, 2, 3, 2, 2, 2], 8);
+    rect(6, 12, 3, 5, hair, 'h'); rect(24, 12, 3, 5, hair, 'h');
+    spike(13, 2, 2, 3, hair); spike(19, 1, 3, 4, hair);
+  }
+  if (o.band) { rect(7, 11, 19, 2, o.band, 'b'); rect(5, 12, 2, 4, o.band, 'b'); }
+
+  // sombreado e brilho
+  const base = g.map(r => r.slice());
+  const tone = { s: .82, h: .7, j: .78, p: .82 };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const c = base[y][x], k = kind[y][x];
+    if (!c || !tone[k]) continue;
+    const r = x + 1 < W ? base[y][x + 1] : null, d = y + 1 < H ? base[y + 1][x] : null, u = y > 0 ? base[y - 1][x] : null;
+    const r2 = x + 2 < W ? base[y][x + 2] : null;
+    if (!r || !d || (k === 'j' && !r2)) g[y][x] = shadeC(c, tone[k]);
+    else if (k === 'h' && !u) g[y][x] = shadeC(c, 1.25);
+  }
+  // contorno suave (versão escura da cor vizinha)
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (base[y][x]) continue;
+    const nb = (y > 0 && base[y - 1][x]) || (x > 0 && base[y][x - 1]) || (x + 1 < W && base[y][x + 1]) || (y + 1 < H && base[y + 1][x]);
+    if (nb) g[y][x] = shadeC(nb, .38);
+  }
+  const paths = {};
+  for (let y = 0; y < H; y++) {
+    let x = 0;
+    while (x < W) {
+      const c = g[y][x];
+      if (!c) { x++; continue; }
+      let e = x; while (e < W && g[y][e] === c) e++;
+      (paths[c] = paths[c] || []).push('M' + x + ' ' + y + 'h' + (e - x) + 'v1h-' + (e - x) + 'z');
+      x = e;
+    }
+  }
+  const body = Object.keys(paths).map(c => '<path fill="' + c + '" d="' + paths[c].join('') + '"/>').join('');
+  const mk = vb => 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb + '" shape-rendering="crispEdges">' + body + '</svg>');
+  return { img: mk('0 0 32 47'), pimg: mk('0 0 32 29') };
+}
+const SPC = {};
+function spr(u) {
+  const gk = u.pos === 'GK';
+  const o = {
+    hair: u.hr, skin: u.sk, style: u.style, band: u.band, eye: u.eye, gk,
+    shirt: u.side === 'home' ? '#e8503a' : '#2d62c8', shorts: u.side === 'home' ? '#f4f6ff' : '#101d44', trim: u.side === 'home' ? '#ffd24a' : '#ffffff'
+  };
+  const key = JSON.stringify(o);
+  return SPC[key] || (SPC[key] = makeSprite(o));
+}
+const PW = 1400, PH = 720, TWp = 87.5, THp = 80, PP = 2000, AN = 40 * Math.PI / 180, OX = 960, OY = 430;
+const proj = (px, py) => { const x = px - PW / 2, y = py - PH / 2; const s = PP / (PP - y * Math.sin(AN)); return { x: OX + x * s, y: OY + y * Math.cos(AN) * s, s }; };
+const G = (gx, gy) => proj((gx + .5) * TWp, (gy + .5) * THp);
+const CATL = { DR: 'Drible', CH: 'Chute', PS: 'Passe', DF: 'Defesa', GK: 'Goleiro' };
+
+class Component extends DCLogic {
+  state = {
+    selectedId: 'kael', mode: null, menu: null, sprint: false, hiss: null, hoverId: null, hm: null, hh: null,
+    orders: [
+      { actor: 'cadu', type: 'MOVE', txt: 'Mover', to: { x: 6, y: 7 }, spirit: 0, gain: 0 },
+      { actor: 'tom', type: 'HOLD', txt: 'Segurar', spirit: 0, gain: 3 }
+    ],
+    msg: null, panel: null, stance: 0, form: 0, gk: 0, resolving: false, step: 0, round: 3, secs: 27, subsUsed: 0
+  };
+
+  componentWillUnmount() {
+    if (this._iv) clearInterval(this._iv);
+    if (this._t) clearTimeout(this._t);
+    if (this._m) clearTimeout(this._m);
+  }
+  _go() {
+    if (this._iv) return;
+    this._iv = setInterval(() => {
+      if (!this.state.resolving && this.state.secs > 0) this.setState({ secs: this.state.secs - 1 });
+    }, 1000);
+  }
+  warn(text) {
+    this.setState({ msg: text });
+    if (this._m) clearTimeout(this._m);
+    this._m = setTimeout(() => this.setState({ msg: null }), 2800);
+  }
+  closeMenu() { this.setState({ menu: null, mode: null, hiss: null, hm: null, hh: null, msg: null, panel: null }); }
+
+  addOrder(actorId, o) {
+    this._go();
+    const cur = this.state.orders;
+    const replacing = cur.some(x => x.actor === actorId);
+    if (!replacing && cur.length >= 3) { this.warn('Sem PA restantes. Remova uma ordem do plano.'); return; }
+    const others = cur.filter(x => x.actor !== actorId);
+    const free = 16 - others.reduce((a, x) => a + (x.spirit || 0), 0);
+    if ((o.spirit || 0) > free) { this.warn('Espírito insuficiente para essa técnica.'); return; }
+    const entry = { ...o, actor: actorId };
+    const list = replacing ? cur.map(x => (x.actor === actorId ? entry : x)) : cur.concat([entry]);
+    this.setState({ orders: list, mode: null, menu: null, hiss: null, hm: null, hh: null, sprint: false, msg: null });
+  }
+
+  selectAthlete(u) {
+    this._go();
+    this.setState({ selectedId: u.id, menu: 'cmd', mode: null, hiss: null, hm: null, hh: null, sprint: false, msg: null, panel: null });
+  }
+
+  pickToken(u) {
+    const s = this.state;
+    if (s.resolving) return;
+    const sel = HOME.find(k => k.id === s.selectedId);
+    if ((s.mode === 'PASS' || s.mode === 'LOB') && u.side === 'home' && u.id !== sel.id) {
+      this.addOrder(sel.id, { type: s.mode, txt: (s.mode === 'LOB' ? 'Lançar → ' : 'Passe → ') + u.name, target: u.id, spirit: 0, gain: 0 });
+      return;
+    }
+    if ((s.mode === 'TACKLE' || s.mode === 'GO_AT') && u.side === 'away') {
+      const d = Math.abs(u.x - sel.x) + Math.abs(u.y - sel.y);
+      if (d > 3) { this.warn(u.name + ' está a ' + d + ' casas. Alcance máximo: 3.'); return; }
+      this.addOrder(sel.id, { type: s.mode, txt: (s.mode === 'TACKLE' ? 'Desarmar → ' : 'Enfrentar → ') + u.name, target: u.id, spirit: 0, gain: 0 });
+      return;
+    }
+    if (u.side === 'home') this.selectAthlete(u);
+  }
+
+  pickTile(x, y) {
+    const sel = HOME.find(u => u.id === this.state.selectedId);
+    const h = this.state.hiss ? sel.hs.find(k => k.id === this.state.hiss) : null;
+    if (h) this.addOrder(sel.id, { type: 'HISS', txt: h.name, to: { x, y }, spirit: h.sp, gain: 0 });
+    else this.addOrder(sel.id, { type: 'MOVE', txt: 'Mover' + (this.state.sprint ? ' (arrancada)' : ''), to: { x, y }, spirit: 0, gain: 0 });
+  }
+
+  menuPick(k) {
+    const s = this.state;
+    const sel = HOME.find(u => u.id === s.selectedId);
+    const carrier = sel.id === BALL;
+    if (k === 'MOVE' || k === 'PASS' || k === 'TACKLE' || k === 'GO_AT') {
+      if (k === 'PASS' && !carrier) { this.warn('Só quem tem a bola pode passar (Kael).'); return; }
+      this.setState({ mode: k, menu: null, hm: null, hh: null, msg: null });
+    } else if (k === 'SHOOT') {
+      if (!carrier) { this.warn('Só quem tem a bola pode chutar (Kael).'); return; }
+      this.addOrder(sel.id, { type: 'SHOOT', txt: 'Chutar ao gol', spirit: 0, gain: 0 });
+    } else if (k === 'HOLD') {
+      this.addOrder(sel.id, { type: 'HOLD', txt: 'Segurar', spirit: 0, gain: 3 });
+    } else if (k === 'DEF') {
+      this.setState({ menu: 'def', hm: null, hh: null });
+    } else if (k === 'TECH') {
+      this.setState({ menu: 'tech', hm: null, hh: null });
+    } else if (k === 'BACK') {
+      this.setState({ menu: 'cmd', hm: null, hh: null });
+    }
+  }
+
+  pickHiss(h) {
+    const s = this.state;
+    const sel = HOME.find(u => u.id === s.selectedId);
+    const others = s.orders.filter(o => o.actor !== sel.id);
+    const free = 16 - others.reduce((a, o) => a + (o.spirit || 0), 0);
+    if (h.sp > free) { this.warn('Faltam ' + (h.sp - free) + ' de Espírito para ' + h.name + '.'); return; }
+    if (sel.sta < h.sta) { this.warn('Fôlego insuficiente para ' + h.name + '.'); return; }
+    if (h.cat === 'GK') { this.warn('Técnicas de goleiro entram na ordem condicional (botão Tática).'); return; }
+    if (h.cat === 'CH') {
+      if (sel.id !== BALL) { this.warn('Só quem tem a bola pode usar ' + h.name + '.'); return; }
+      this.addOrder(sel.id, { type: 'HISS', txt: h.name, spirit: h.sp, gain: 0 });
+      return;
+    }
+    this.setState({ mode: 'HISS', hiss: h.id, menu: null, hh: null, sprint: false, msg: null });
+  }
+
+  removeOrder(i) { this._go(); this.setState({ orders: this.state.orders.filter((o, k) => k !== i), msg: null }); }
+  commit() {
+    if (this.state.resolving) return;
+    this.setState({ resolving: true, step: 0, menu: null, mode: null, panel: null, msg: null, hm: null, hh: null });
+    this._adv(0);
+  }
+  _adv(i) {
+    this._t = setTimeout(() => {
+      if (i >= 5) {
+        this.setState({ resolving: false, step: 0, orders: [], round: Math.min(12, this.state.round + 1), secs: 40, mode: null, menu: null, msg: null });
+      } else {
+        this.setState({ step: i + 1 });
+        this._adv(i + 1);
+      }
+    }, 900);
+  }
+
+  renderVals() {
+    const s = this.state;
+    const me = this;
+    const sel = HOME.find(u => u.id === s.selectedId) || HOME[9];
+    const orders = s.orders;
+    const reserved = orders.reduce((a, o) => a + (o.spirit || 0), 0);
+    const gain = orders.reduce((a, o) => a + (o.gain || 0), 0);
+    const SP = 16, free = SP - reserved;
+    const carrier = sel.id === BALL;
+    const ordNo = id => { const i = orders.findIndex(o => o.actor === id); return i < 0 ? 0 : i + 1; };
+    const col = u => ({ h: u.hr, s: u.sk, j: u.pos === 'GK' ? '#35b36f' : (u.side === 'home' ? '#e8503a' : '#1b4fa8'), p: u.side === 'home' ? '#f4f6ff' : '#101d44', b: '#ff8a3c' });
+    const dist = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+    const lx = x => (x + .5) * TWp;
+    const ly = y => (y + .5) * THp;
+    const shootPct = Math.round(Math.min(90, sel.st[0] * 0.95 - (Math.abs(15 - sel.x) + Math.abs(4 - sel.y)) * 2));
+    const hovH = s.menu === 'tech' && s.hh ? sel.hs.find(h => h.id === s.hh) : null;
+
+    const pm = s.mode || (s.menu === 'cmd' ? s.hm : null) || (hovH && hovH.cat === 'DR' ? 'MOVE' : null);
+    const real = !!s.mode;
+
+    const hissSel = s.hiss ? sel.hs.find(h => h.id === s.hiss) : null;
+    const rng = (s.mode === 'HISS' ? 3 : sel.st[5]) + (s.sprint && pm === 'MOVE' ? 1 : 0);
+    const occ = {};
+    ALL.forEach(u => { occ[u.x + ',' + u.y] = 1; });
+    const tiles = [];
+    if ((pm === 'MOVE' || pm === 'HISS') && !s.resolving) {
+      for (let x = 0; x < 16; x++) for (let y = 0; y < 9; y++) {
+        const d = Math.abs(x - sel.x) + Math.abs(y - sel.y);
+        if (d > 0 && d <= rng && !occ[x + ',' + y]) tiles.push({ x: x * TWp + 3, y: y * THp + 3, cls: real ? '' : 'pv', label: '(' + x + ',' + y + ')', onPick: () => me.pickTile(x, y) });
+      }
+    }
+
+    const mkLine = (ax, ay, bx, by, cls) => {
+      const len = Math.hypot(bx - ax, by - ay);
+      const ang = Math.atan2(by - ay, bx - ax) * 180 / Math.PI;
+      return { cls, style: 'left:' + ax + 'px;top:' + ay + 'px;width:' + len + 'px;transform:rotate(' + ang + 'deg)' };
+    };
+    const lines = [], ghosts = [];
+    orders.forEach((o, i) => {
+      const a = ALL.find(u => u.id === o.actor);
+      if (o.to) {
+        lines.push(mkLine(lx(a.x), ly(a.y), lx(o.to.x), ly(o.to.y), 'l-move'));
+        { const gp = G(o.to.x, o.to.y); ghosts.push({ x: gp.x - 23, y: gp.y - 62, s: gp.s, no: i + 1 }); }
+      }
+      if (o.target) {
+        const t = ALL.find(u => u.id === o.target);
+        lines.push(mkLine(lx(a.x), ly(a.y), lx(t.x), ly(t.y), o.type === 'PASS' || o.type === 'LOB' ? 'l-pass' : 'l-duel'));
+      }
+    });
+
+    const hv = ALL.find(u => u.id === s.hoverId);
+    const bub = { on: false, x: 0, y: 0, k: '', v: '' };
+    if (pm === 'SHOOT' || (hovH && hovH.cat === 'CH' && carrier)) {
+      const g1 = G(15, 4); bub.on = true; bub.x = g1.x - 10; bub.y = g1.y - 82;
+      if (hovH && hovH.cat === 'CH') { bub.k = hovH.name; bub.v = '+' + hovH.pw; } else { bub.k = 'CHUTE'; bub.v = shootPct + '%'; }
+      lines.push(mkLine(lx(sel.x), ly(sel.y), lx(15), ly(4), 'l-prev'));
+    } else if (hv && !s.resolving) {
+      if ((s.mode === 'PASS' || s.mode === 'LOB') && hv.side === 'home' && hv.id !== sel.id) {
+        const d = dist(sel, hv);
+        const pct = s.mode === 'LOB' ? Math.max(15, 92 - d * 4) : Math.max(18, 97 - d * 7);
+        bub.on = true; bub.k = (s.mode === 'LOB' ? 'LANÇAR' : 'PASSE') + ' → ' + hv.name; bub.v = pct + '%'; { const g2 = G(hv.x, hv.y); bub.x = g2.x; bub.y = g2.y - 82; }
+        lines.push(mkLine(lx(sel.x), ly(sel.y), lx(hv.x), ly(hv.y), 'l-prev'));
+      } else if (hv.side === 'away') {
+        bub.on = true; bub.k = hv.name + ' · ' + hv.pos + ' · DEF ' + hv.st[3]; bub.v = EL[hv.el].label; { const g2 = G(hv.x, hv.y); bub.x = g2.x; bub.y = g2.y - 82; }
+      }
+    }
+
+    const tokens = ALL.map(u => {
+      const isSel = u.id === sel.id;
+      const gp = G(u.x, u.y);
+      const tgt = !s.resolving && (((pm === 'PASS' || pm === 'LOB') && u.side === 'home' && u.id !== sel.id) ||
+        ((pm === 'TACKLE' || pm === 'GO_AT') && u.side === 'away' && dist(sel, u) <= 3));
+      return {
+        cls: u.side + (isSel ? ' sel' : '') + (tgt ? ' tgt' : ''), sel: isSel,
+        x: gp.x - 23, y: gp.y - 62, z: Math.round(gp.y), s: gp.s,
+        label: u.name + ', ' + u.pos + (u.side === 'home' ? ', seu time' : ', rival'),
+        name: u.name + (u.cap ? ' ©' : ''), img: spr(u).img,
+        ball: u.id === BALL, orderNo: ordNo(u.id),
+        onPick: () => me.pickToken(u),
+        onEnter: () => me.setState({ hoverId: u.id }),
+        onLeave: () => me.setState({ hoverId: null })
+      };
+    });
+
+    // lista de comandos
+    const item = (no, label, key, o) => ({
+      no, label, right: (o && o.right) || '', badge: (o && o.badge) || '', cls: (o && o.dis) ? 'dis' : '',
+      onPick: () => me.menuPick(key),
+      onEnter: () => me.setState({ hm: key, hh: null }),
+      onLeave: () => me.setState({ hm: null })
+    });
+    let items = [];
+    if (s.menu === 'cmd') {
+      items = [
+        item('1', 'MOVER', 'MOVE'),
+        item('2', 'PASSAR', 'PASS', { dis: !carrier }),
+        item('3', 'CHUTAR', 'SHOOT', { dis: !carrier, badge: carrier ? shootPct + '%' : '' }),
+        item('4', 'HISSATSU', 'TECH', { right: '▸' }),
+        item('5', 'DEFENDER', 'DEF', { right: '▸' }),
+        item('6', 'SEGURAR', 'HOLD', { right: '+3 Esp' })
+      ];
+    } else if (s.menu === 'def') {
+      items = [
+        item('1', 'DESARMAR', 'TACKLE', { right: 'até 3 casas' }),
+        item('2', 'ENFRENTAR', 'GO_AT', { right: 'até 3 casas' }),
+        item('‹', 'VOLTAR', 'BACK')
+      ];
+    } else if (s.menu === 'tech') {
+      items = sel.hs.map((h, i) => {
+        const others = orders.filter(o => o.actor !== sel.id);
+        const fr = SP - others.reduce((a, o) => a + (o.spirit || 0), 0);
+        const bad = h.sp > fr || sel.sta < h.sta || (h.cat === 'CH' && !carrier);
+        return {
+          no: String(i + 1), label: h.name.toUpperCase(), right: 'Esp ' + h.sp, badge: '', cls: bad ? 'dis' : '',
+          onPick: () => me.pickHiss(h),
+          onEnter: () => me.setState({ hh: h.id, hm: null }),
+          onLeave: () => me.setState({ hh: null })
+        };
+      }).concat([item('‹', 'VOLTAR', 'BACK')]);
+    }
+    const MT = {
+      MOVE: ['MOVER', 'Toque em uma casa destacada · alcance ' + rng],
+      PASS: ['PASSAR', 'Toque em um companheiro'],
+      LOB: ['LANÇAR', 'Toque em um companheiro'],
+      TACKLE: ['DESARMAR', 'Toque em um rival a até 3 casas'],
+      GO_AT: ['ENFRENTAR', 'Toque no rival que ' + sel.name + ' vai encarar'],
+      HISS: ['TÉCNICA', (hissSel ? hissSel.name : '') + ' · escolha o destino']
+    };
+    const mt = s.mode ? MT[s.mode] : ['', ''];
+    const showList = !s.resolving && !s.mode && !!s.menu;
+    const showMode = !s.resolving && !!s.mode;
+    const cmd = {
+      showList, items, showMode, modeK: mt[0], modeText: mt[1],
+      sprint: s.mode === 'MOVE', sprintCls: s.sprint ? 'on' : '',
+      showHint: !showList && !showMode
+    };
+
+    // pré-visualização da técnica
+    let art = { pimg: spr(sel).pimg, ring: '#27437a', on: false, img: '', pw: 0, catC: '', cat: '', elL: '', name: '', sp: 0, sta: 0, stCls: '', stTxt: '' };
+    if (hovH) {
+      const others = orders.filter(o => o.actor !== sel.id);
+      const fr = SP - others.reduce((a, o) => a + (o.spirit || 0), 0);
+      let why = '';
+      if (hovH.sp > fr) why = 'Faltam ' + (hovH.sp - fr) + ' Esp';
+      else if (sel.sta < hovH.sta) why = 'Falta Fôlego';
+      else if (hovH.cat === 'CH' && !carrier) why = 'Sem a bola';
+      art = {
+        pimg: spr(sel).pimg, ring: EL[sel.el].c,
+        on: true, img: ART[hovH.art], pw: hovH.pw, catC: CAT[hovH.cat], cat: CATL[hovH.cat], elL: EL[hovH.el].label, name: hovH.name,
+        sp: hovH.sp, sta: hovH.sta, stCls: why ? 'no' : 'ok', stTxt: why || 'PRONTA'
+      };
+    }
+
+    if (!art.on && s.resolving && s.step >= 5) {
+      const ho = orders.find(o => o.type === 'HISS');
+      const ca = ho ? HOME.find(u => u.id === ho.actor) : null;
+      const hh2 = ca ? ca.hs.find(x => x.name === ho.txt) : null;
+      if (hh2) art = { pimg: spr(ca).pimg, ring: EL[ca.el].c, on: true, img: ART[hh2.art], pw: hh2.pw, catC: CAT[hh2.cat], cat: CATL[hh2.cat], elL: EL[hh2.el].label, name: hh2.name, sp: hh2.sp, sta: hh2.sta, stCls: 'ok', stTxt: 'EXECUTANDO' };
+    }
+    const P2 = (a, b) => { const q = proj(a, b); return q.x.toFixed(1) + ' ' + q.y.toFixed(1); };
+    const poly = m => 'M' + P2(-m, -m) + ' L' + P2(PW + m, -m) + ' L' + P2(PW + m, PH + m) + ' L' + P2(-m, PH + m) + ' Z';
+    const fl = proj(-84, PH + 60), fr = proj(PW + 84, PH + 60);
+    let cl = 'M' + fl.x.toFixed(1) + ' ' + fl.y.toFixed(1);
+    const N = 24, DEP = 52;
+    for (let i = 0; i <= N; i++) { const q = i / N; cl += ' L' + (fl.x + (fr.x - fl.x) * q).toFixed(1) + ' ' + (fl.y + (fr.y - fl.y) * q + 8).toFixed(1); }
+    for (let i = N; i >= 0; i--) { const q = i / N; cl += ' L' + (fl.x + (fr.x - fl.x) * q).toFixed(1) + ' ' + (fl.y + (fr.y - fl.y) * q + DEP + Math.round(Math.sin(i * 2.3) * 6 + Math.cos(i * 1.1) * 5)).toFixed(1); }
+    cl += ' Z';
+    const fx = fl.x + (fr.x - fl.x) * .42, fyT = fl.y + 8, fyB = fl.y + DEP + 40;
+    const isl = { sand: poly(116), grass: poly(84), cliff: cl, fx: fx.toFixed(1), fy: fyB.toFixed(1), fall: 'M' + (fx - 36) + ' ' + fyT + ' L' + (fx + 36) + ' ' + fyT + ' L' + (fx + 46) + ' ' + fyB + ' L' + (fx - 46) + ' ' + fyB + ' Z' };
+    const P3 = (px, py, z) => {
+      const x = px - PW / 2, y = py - PH / 2;
+      const y1 = y * Math.cos(AN) - z * Math.sin(AN), z1 = y * Math.sin(AN) + z * Math.cos(AN);
+      const s = PP / (PP - z1);
+      return (OX + x * s).toFixed(1) + ' ' + (OY + y1 * s).toFixed(1);
+    };
+    const mkGoal = (X, dir) => {
+      const D = 78, GH = 106, y0 = PH / 2 - 108, y1 = PH / 2 + 108, XB = X + dir * D;
+      const A0 = P3(X, y0, 0), A1 = P3(X, y0, GH), B0 = P3(X, y1, 0), B1 = P3(X, y1, GH);
+      const C0 = P3(XB, y0, 0), C1 = P3(XB, y0, GH), D0 = P3(XB, y1, 0), D1 = P3(XB, y1, GH);
+      const q = (...p) => 'M' + p.join(' L') + ' Z';
+      return {
+        floor: q(A0, B0, D0, C0), back: q(C0, C1, D1, D0), north: q(A0, A1, C1, C0), top: q(C1, A1, B1, D1), south: q(D0, D1, B1, B0),
+        thin: 'M' + C0 + ' L' + C1 + ' M' + D0 + ' L' + D1 + ' M' + C1 + ' L' + D1 + ' M' + A1 + ' L' + C1 + ' M' + B1 + ' L' + D1 + ' M' + C0 + ' L' + D0 + ' M' + D0 + ' L' + B0 + ' M' + A0 + ' L' + C0,
+        thick: 'M' + A0 + ' L' + A1 + ' L' + B1 + ' L' + B0
+      };
+    };
+    const goals = { l: mkGoal(0, -1), r: mkGoal(PW, 1) };
+    const stats = ['CHU', 'DRI', 'PAS', 'DEF', 'GOL'].map((l, i) => ({ l, v: sel.st[i], w: Math.min(100, sel.st[i]) + '%' }))
+      .concat([{ l: 'MOV', v: sel.st[5], w: (sel.st[5] / 5 * 100) + '%' }]);
+    const selV = {
+      pimg: spr(sel).pimg, name: sel.name, cap: !!sel.cap, pos: sel.pos, elC: EL[sel.el].c, elL: EL[sel.el].label,
+      sta: sel.sta, low: sel.sta <= 2 ? 'low' : '', sw: (sel.sta / 8 * 100) + '%', stats
+    };
+
+    const slots = [0, 1, 2].map(i => {
+      const o = orders[i];
+      if (!o) return { cls: '', filled: false, empty: true, idx: i + 1 };
+      const a = ALL.find(u => u.id === o.actor);
+      return { cls: 'f', filled: true, empty: false, no: i + 1, who: a.name, what: o.txt, onRemove: () => me.removeOrder(i) };
+    });
+    const pct = v => Math.max(0, Math.min(100, v / 30 * 100)).toFixed(2) + '%';
+    const spirit = { now: SP, note: reserved ? '−' + reserved + ' reservado' : (gain ? '+' + gain + ' ao segurar' : ''), freeW: pct(Math.max(0, free)), resW: pct(reserved), nowW: pct(SP), gainW: pct(gain) };
+
+    const rail = (list, home) => list.map(u => ({
+      cls: u.id === sel.id && home ? 'sel' : '', pimg: spr(u).pimg, pos: u.pos, name: u.name + (u.cap ? ' ©' : ''),
+      label: u.name + ', ' + u.pos, orderNo: home ? ordNo(u.id) : 0,
+      low: u.sta <= 2 ? 'low' : '', sw: (u.sta / 8 * 100) + '%',
+      onPick: () => { if (!s.resolving) me.selectAthlete(u); }
+    }));
+
+    const chips = (list, cur, key) => list.map((l, i) => ({ label: l, cls: i === cur ? 'on' : '', onPick: () => { const o = {}; o[key] = i; me.setState(o); } }));
+    const minute = Math.round(((s.round - 1) / 12) * 90);
+    const circ = 125.66;
+    return {
+      roundLabel: 'RODADA ' + s.round + '/12 · ' + minute + "'",
+      timer: { n: s.secs, off: (circ * (1 - s.secs / 40)).toFixed(2), cls: s.secs <= 10 ? 'low' : '' },
+      isl, goals, tiles, lines, ghosts, tokens, bub, cmd, art, sel: selV, slots, spirit,
+      closeMenu: () => me.closeMenu(),
+      cancelMode: () => me.setState({ mode: null, hiss: null, menu: 'cmd', sprint: false }),
+      toggleSprint: () => me.setState({ sprint: !s.sprint }),
+      showToast: !s.resolving && !!s.msg, toastText: s.msg || '',
+      resolving: s.resolving, steps: STEPS.map((p, i) => ({ n: p.n, label: p.label, cls: i < s.step ? 'done' : i === s.step ? 'now' : '' })),
+      lockCls: s.resolving ? 'locked' : '',
+      lockTxt: s.resolving ? 'RESOLVENDO…' : '★ TRAVAR', lockSub: s.resolving ? 'aguarde' : 'PLANO · ' + orders.length + '/3 PA',
+      commit: () => me.commit(),
+      railHome: rail(HOME, true), railAway: rail(AWAY, false),
+      btTac: s.panel === 'tac' ? 'on' : '',
+      openTac: () => me.setState({ panel: s.panel === 'tac' ? null : 'tac', menu: null, mode: null }),
+      panelTac: s.panel === 'tac',
+      stances: chips(STANCES, s.stance, 'stance'), forms: chips(FORMS, s.form, 'form'), gks: chips(GKS, s.gk, 'gk'),
+      tactic: { off: SP < 18, sub: SP < 18 ? 'faltam ' + (18 - SP) + ' Esp' : '18 Esp + 1 PA', onPick: () => me.warn('Tática de time exige o capitão em campo e 1 PA livre.') }
+    };
+  }
+}
+</script>
+</body>
+</html>

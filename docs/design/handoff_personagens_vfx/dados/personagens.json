@@ -1,0 +1,1692 @@
+[
+ {
+  "id": "mamoru-endou",
+  "nome": "Mamoru Endou (Satoru)",
+  "posicoes": [
+   "Goleiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Escola Raimon (Time Clássico e Caravana Relâmpago)"
+  ],
+  "habilidades": [
+   "mao-fantasma",
+   "mao-demoniaca",
+   "punho-da-justica",
+   "cabecada-megaton"
+  ]
+ },
+ {
+  "id": "shuuya-gouenji",
+  "nome": "Shuuya Gouenji",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [],
+  "grupos": [
+   "Escola Raimon (Time Clássico e Caravana Relâmpago)"
+  ],
+  "habilidades": [
+   "furacao-de-fogo",
+   "tempestade-explosiva",
+   "tormenta-de-fogo",
+   "investida-de-calor"
+  ]
+ },
+ {
+  "id": "yuuto-kidou",
+  "nome": "Yuuto Kidou",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [],
+  "grupos": [
+   "Escola Raimon (Time Clássico e Caravana Relâmpago)",
+   "Instituto Imperial (Teikoku Gakuen)"
+  ],
+  "habilidades": [
+   "bola-ilusao",
+   "pinguim-imperial-no-2",
+   "zona-mortal-2",
+   "passe-relampago-tatica-de-jogo",
+   "zona-mortal",
+   "passe-relampago"
+  ]
+ },
+ {
+  "id": "shirou-fubuki",
+  "nome": "Shirou Fubuki",
+  "posicoes": [
+   "Atacante / Zagueiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Escola Raimon (Time Clássico e Caravana Relâmpago)"
+  ],
+  "habilidades": [
+   "vendaval-eterno",
+   "lobo-lendario",
+   "chao-de-gelo",
+   "anjo-da-neve"
+  ]
+ },
+ {
+  "id": "ichirouta-kazemaru",
+  "nome": "Ichirouta Kazemaru",
+  "posicoes": [
+   "Lateral / Meio"
+  ],
+  "times": [],
+  "grupos": [
+   "Escola Raimon (Time Clássico e Caravana Relâmpago)"
+  ],
+  "habilidades": [
+   "deslize-veloz",
+   "danca-do-vento",
+   "catavento-de-fogo",
+   "bananeira-chute-banana"
+  ]
+ },
+ {
+  "id": "heigorou-kabeyama",
+  "nome": "Heigorou Kabeyama",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Escola Raimon (Time Clássico e Caravana Relâmpago)"
+  ],
+  "habilidades": [
+   "o-muro",
+   "a-montanha",
+   "gol-relampago",
+   "barreira-de-pedra"
+  ]
+ },
+ {
+  "id": "ryuugo-someoka",
+  "nome": "Ryuugo Someoka",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [],
+  "grupos": [
+   "Escola Raimon (Time Clássico e Caravana Relâmpago)"
+  ],
+  "habilidades": [
+   "impacto-dragao",
+   "impacto-wyvern",
+   "matador-de-dragoes"
+  ]
+ },
+ {
+  "id": "kazuya-ichinose",
+  "nome": "Kazuya Ichinose",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [],
+  "grupos": [
+   "Escola Raimon (Time Clássico e Caravana Relâmpago)"
+  ],
+  "habilidades": [
+   "danca-das-chamas",
+   "chute-espiral",
+   "a-fenix",
+   "pegaso-triplo"
+  ]
+ },
+ {
+  "id": "asuka-domon",
+  "nome": "Asuka Domon",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Escola Raimon (Time Clássico e Caravana Relâmpago)"
+  ],
+  "habilidades": [
+   "carrinho-mortal",
+   "corte-vulcanico",
+   "a-fenix"
+  ]
+ },
+ {
+  "id": "yuuki-tachimukai",
+  "nome": "Yuuki Tachimukai",
+  "posicoes": [
+   "Goleiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Escola Raimon (Time Clássico e Caravana Relâmpago)"
+  ],
+  "habilidades": [
+   "mao-fantasma",
+   "mao-demoniaca",
+   "mao-invencivel",
+   "mao-demoniaca-suprema"
+  ]
+ },
+ {
+  "id": "jousuke-tsunami",
+  "nome": "Jousuke Tsunami",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Escola Raimon (Time Clássico e Caravana Relâmpago)"
+  ],
+  "habilidades": [
+   "impulso-tsunami",
+   "a-onda",
+   "torre-perfeita"
+  ]
+ },
+ {
+  "id": "yuuya-kogure",
+  "nome": "Yuuya Kogure",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Escola Raimon (Time Clássico e Caravana Relâmpago)"
+  ],
+  "habilidades": [
+   "ciclone-sonico",
+   "torre-perfeita",
+   "giro-das-sombras"
+  ]
+ },
+ {
+  "id": "touko-zaizen",
+  "nome": "Touko Zaizen",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Escola Raimon (Time Clássico e Caravana Relâmpago)"
+  ],
+  "habilidades": [
+   "a-torre",
+   "torre-perfeita",
+   "borboleta-de-sonhos"
+  ]
+ },
+ {
+  "id": "rika-urabe",
+  "nome": "Rika Urabe",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [],
+  "grupos": [
+   "Escola Raimon (Time Clássico e Caravana Relâmpago)"
+  ],
+  "habilidades": [
+   "chuva-de-rosas",
+   "torre-de-osaka",
+   "borboleta-de-sonhos"
+  ]
+ },
+ {
+  "id": "teppei-kurimatsu",
+  "nome": "Teppei Kurimatsu",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Escola Raimon (Time Clássico e Caravana Relâmpago)"
+  ],
+  "habilidades": [
+   "acelerador-turbo",
+   "drible-ilusorio",
+   "chute-cometa"
+  ]
+ },
+ {
+  "id": "shinichi-handa",
+  "nome": "Shinichi Handa",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [],
+  "grupos": [
+   "Escola Raimon (Time Clássico e Caravana Relâmpago)"
+  ],
+  "habilidades": [
+   "giro-atomico",
+   "faisca-zigue-zague",
+   "estrela-cadente"
+  ]
+ },
+ {
+  "id": "sakichi-shishido",
+  "nome": "Sakichi Shishido",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [],
+  "grupos": [
+   "Escola Raimon (Time Clássico e Caravana Relâmpago)"
+  ],
+  "habilidades": [
+   "chute-explosivo",
+   "bola-falsa",
+   "confusao"
+  ]
+ },
+ {
+  "id": "ayumu-shourinji",
+  "nome": "Ayumu Shourinji",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [],
+  "grupos": [
+   "Escola Raimon (Time Clássico e Caravana Relâmpago)"
+  ],
+  "habilidades": [
+   "super-tornado-de-areia",
+   "cabecada-kung-fu",
+   "ataque-kung-fu"
+  ]
+ },
+ {
+  "id": "kuusuke-matsuno",
+  "nome": "Kuusuke Matsuno (Max)",
+  "posicoes": [
+   "Meio / Atacante"
+  ],
+  "times": [],
+  "grupos": [
+   "Escola Raimon (Time Clássico e Caravana Relâmpago)"
+  ],
+  "habilidades": [
+   "impulso-cruzado",
+   "saque-rapido",
+   "tempestade-veloz"
+  ]
+ },
+ {
+  "id": "jin-kageno",
+  "nome": "Jin Kageno",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Escola Raimon (Time Clássico e Caravana Relâmpago)"
+  ],
+  "habilidades": [
+   "giro-espiral",
+   "costura-das-sombras",
+   "corte-giratorio"
+  ]
+ },
+ {
+  "id": "kakeru-megane",
+  "nome": "Kakeru Megane",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [],
+  "grupos": [
+   "Escola Raimon (Time Clássico e Caravana Relâmpago)"
+  ],
+  "habilidades": [
+   "impacto-quatro-olhos",
+   "azar",
+   "escaneamento-de-ataque"
+  ]
+ },
+ {
+  "id": "toramaru-utsunomiya",
+  "nome": "Toramaru Utsunomiya",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [],
+  "grupos": [
+   "Inazuma Japan (Novos Reforços do Mundial - FFI)"
+  ],
+  "habilidades": [
+   "impulso-tigre",
+   "espada-gladiadora",
+   "tempestade-do-tigre",
+   "passe-perfeito-assistencia"
+  ]
+ },
+ {
+  "id": "seiya-tobitaka",
+  "nome": "Seiya Tobitaka",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Inazuma Japan (Novos Reforços do Mundial - FFI)"
+  ],
+  "habilidades": [
+   "ataque-do-falcao-vacuo-cortante",
+   "chute-do-falcao"
+  ]
+ },
+ {
+  "id": "hiroto-kiyama",
+  "nome": "Hiroto Kiyama",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [],
+  "grupos": [
+   "Inazuma Japan (Novos Reforços do Mundial - FFI)"
+  ],
+  "habilidades": [
+   "lamina-meteoro",
+   "queda-celestial",
+   "big-bang",
+   "supernova"
+  ]
+ },
+ {
+  "id": "ryuji-midorikawa",
+  "nome": "Ryuji Midorikawa",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [],
+  "grupos": [
+   "Inazuma Japan (Novos Reforços do Mundial - FFI)"
+  ],
+  "habilidades": [
+   "impulso-relampago",
+   "quebra-astros",
+   "explosao-do-universo"
+  ]
+ },
+ {
+  "id": "akio-fudou",
+  "nome": "Akio Fudou",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [],
+  "grupos": [
+   "Inazuma Japan (Novos Reforços do Mundial - FFI)"
+  ],
+  "habilidades": [
+   "zona-mortal-campo-mortal",
+   "pinguim-imperial-no-3",
+   "armadilha-do-deslizamento",
+   "passe-estrategico"
+  ]
+ },
+ {
+  "id": "jirou-sakuma",
+  "nome": "Jirou Sakuma",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [],
+  "grupos": [
+   "Inazuma Japan (Novos Reforços do Mundial - FFI)",
+   "Instituto Imperial (Teikoku Gakuen)"
+  ],
+  "habilidades": [
+   "pinguim-imperial-no-1",
+   "pinguim-imperial-no-3",
+   "deslize-imperial",
+   "pinguim-imperial-no-2"
+  ]
+ },
+ {
+  "id": "terumi-afuro",
+  "nome": "Terumi Afuro (Aphrodi)",
+  "posicoes": [
+   "Meio / Atacante"
+  ],
+  "times": [
+   "Colégio Zeus / Coreia"
+  ],
+  "grupos": [
+   "Principais Rivais (Japão e Mundial)",
+   "Colégio Zeus (Zeus Jr. High)"
+  ],
+  "habilidades": [
+   "tempo-celestial",
+   "asas-celestiais",
+   "quebra-divina"
+  ]
+ },
+ {
+  "id": "kojirou-genda",
+  "nome": "Kojirou Genda",
+  "posicoes": [
+   "Goleiro"
+  ],
+  "times": [
+   "Instituto Imperial"
+  ],
+  "grupos": [
+   "Principais Rivais (Japão e Mundial)",
+   "Instituto Imperial (Teikoku Gakuen)"
+  ],
+  "habilidades": [
+   "escudo-de-forca",
+   "escudo-de-forca-total",
+   "presas-bestiais",
+   "broca-destruidora"
+  ]
+ },
+ {
+  "id": "osamu-saginuma",
+  "nome": "Osamu Saginuma (Desarm)",
+  "posicoes": [
+   "Goleiro / Atacante"
+  ],
+  "times": [
+   "Épsilon / Neo Japan"
+  ],
+  "grupos": [
+   "Principais Rivais (Japão e Mundial)"
+  ],
+  "habilidades": [
+   "broca-destruidora",
+   "buraco-de-minhoca",
+   "lanca-gungnir",
+   "ilusao-de-fogo"
+  ]
+ },
+ {
+  "id": "haruya-nagumo",
+  "nome": "Haruya Nagumo (Burn)",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [
+   "Prominence / Coreia"
+  ],
+  "grupos": [
+   "Principais Rivais (Japão e Mundial)"
+  ],
+  "habilidades": [
+   "chama-atomica",
+   "nevaca-de-fogo",
+   "ataque-incandescente"
+  ]
+ },
+ {
+  "id": "fuusuke-suzuno",
+  "nome": "Fuusuke Suzuno (Gazelle)",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [
+   "Diamond Dust / Coreia"
+  ],
+  "grupos": [
+   "Principais Rivais (Japão e Mundial)"
+  ],
+  "habilidades": [
+   "impacto-do-norte",
+   "nevaca-de-fogo",
+   "barreira-de-gelo"
+  ]
+ },
+ {
+  "id": "paolo-bianchi",
+  "nome": "Paolo Bianchi",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [
+   "Orpheus (Itália)"
+  ],
+  "grupos": [
+   "Principais Rivais (Japão e Mundial)",
+   "Orpheus (Seleção da Itália)"
+  ],
+  "habilidades": [
+   "espada-de-odin",
+   "contra-ataque-catenaccio",
+   "drible-meteoro"
+  ]
+ },
+ {
+  "id": "mark-kruger",
+  "nome": "Mark Kruger",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [
+   "Unicórnio (EUA)"
+  ],
+  "grupos": [
+   "Principais Rivais (Japão e Mundial)"
+  ],
+  "habilidades": [
+   "impulso-unicornio",
+   "grande-fenix",
+   "escudo-icaro"
+  ]
+ },
+ {
+  "id": "edgar-partinus",
+  "nome": "Edgar Partinus",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [
+   "Cavaleiros da Rainha (ING)"
+  ],
+  "grupos": [
+   "Principais Rivais (Japão e Mundial)"
+  ],
+  "habilidades": [
+   "excalibur",
+   "paladino"
+  ]
+ },
+ {
+  "id": "mac-roniejo",
+  "nome": "Mac Roniejo",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [
+   "Os Reis (Brasil)"
+  ],
+  "grupos": [
+   "Principais Rivais (Japão e Mundial)"
+  ],
+  "habilidades": [
+   "samba-de-ataque",
+   "drible-samba",
+   "onda-amazonica"
+  ]
+ },
+ {
+  "id": "rococo-urupa",
+  "nome": "Rococo Urupa",
+  "posicoes": [
+   "Goleiro / Atacante"
+  ],
+  "times": [
+   "Pequenos Gigantes"
+  ],
+  "grupos": [
+   "Principais Rivais (Japão e Mundial)",
+   "Pequenos Gigantes (Little Gigant — Costail)"
+  ],
+  "habilidades": [
+   "mao-fantasma-x",
+   "mao-da-alma",
+   "explosao-x"
+  ]
+ },
+ {
+  "id": "masaru-gojou",
+  "nome": "Masaru Gojou",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Instituto Imperial (Teikoku Gakuen)"
+  ],
+  "habilidades": [
+   "ciclone",
+   "carrinho-veloz",
+   "passe-preciso"
+  ]
+ },
+ {
+  "id": "kazumichi-banjou",
+  "nome": "Kazumichi Banjou",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Instituto Imperial (Teikoku Gakuen)"
+  ],
+  "habilidades": [
+   "ciclone",
+   "corte-deslizante",
+   "marcacao-cerrada"
+  ]
+ },
+ {
+  "id": "saburou-daimonji",
+  "nome": "Saburou Daimonji",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Instituto Imperial (Teikoku Gakuen)"
+  ],
+  "habilidades": [
+   "ciclone",
+   "bloqueio-de-ferro",
+   "interceptacao-rapida"
+  ]
+ },
+ {
+  "id": "daiki-narukami",
+  "nome": "Daiki Narukami",
+  "posicoes": [
+   "Zagueiro / Meio"
+  ],
+  "times": [],
+  "grupos": [
+   "Instituto Imperial (Teikoku Gakuen)"
+  ],
+  "habilidades": [
+   "ciclone",
+   "deslize-veloz",
+   "passe-curto"
+  ]
+ },
+ {
+  "id": "wataru-henmi",
+  "nome": "Wataru Henmi",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [],
+  "grupos": [
+   "Instituto Imperial (Teikoku Gakuen)"
+  ],
+  "habilidades": [
+   "ciclone",
+   "deslize-imperial",
+   "passe-diagonal"
+  ]
+ },
+ {
+  "id": "yasuo-sakiyama",
+  "nome": "Yasuo Sakiyama",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [],
+  "grupos": [
+   "Instituto Imperial (Teikoku Gakuen)"
+  ],
+  "habilidades": [
+   "ciclone",
+   "drible-rapido",
+   "passe-em-profundidade"
+  ]
+ },
+ {
+  "id": "genichirou-doumen",
+  "nome": "Genichirou Doumen",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [],
+  "grupos": [
+   "Instituto Imperial (Teikoku Gakuen)"
+  ],
+  "habilidades": [
+   "zona-mortal",
+   "ciclone",
+   "passe-tatico"
+  ]
+ },
+ {
+  "id": "shuuichirou-jimon",
+  "nome": "Shuuichirou Jimon",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [],
+  "grupos": [
+   "Instituto Imperial (Teikoku Gakuen)"
+  ],
+  "habilidades": [
+   "chute-dos-cem-pes",
+   "pinguim-imperial-no-2",
+   "zona-mortal"
+  ]
+ },
+ {
+  "id": "poseidon",
+  "nome": "Poseidon",
+  "posicoes": [
+   "Goleiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Colégio Zeus (Zeus Jr. High)"
+  ],
+  "habilidades": [
+   "muralha-tsunami",
+   "muralha-gigante",
+   "bloqueio-divino"
+  ]
+ },
+ {
+  "id": "apollo",
+  "nome": "Apollo",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Colégio Zeus (Zeus Jr. High)"
+  ],
+  "habilidades": [
+   "terremoto",
+   "avanco-solar",
+   "corte-divino"
+  ]
+ },
+ {
+  "id": "hephaestus",
+  "nome": "Hephaestus",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Colégio Zeus (Zeus Jr. High)"
+  ],
+  "habilidades": [
+   "terremoto",
+   "mega-terremoto",
+   "bloqueio-de-forja"
+  ]
+ },
+ {
+  "id": "ares",
+  "nome": "Ares",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Colégio Zeus (Zeus Jr. High)"
+  ],
+  "habilidades": [
+   "mega-terremoto",
+   "investida-brutal",
+   "carrinho-de-guerra"
+  ]
+ },
+ {
+  "id": "dionysus",
+  "nome": "Dionysus",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Colégio Zeus (Zeus Jr. High)"
+  ],
+  "habilidades": [
+   "mega-terremoto",
+   "pressao-constante",
+   "passe-seguro"
+  ]
+ },
+ {
+  "id": "artemis",
+  "nome": "Artemis",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [],
+  "grupos": [
+   "Colégio Zeus (Zeus Jr. High)"
+  ],
+  "habilidades": [
+   "flecha-divina",
+   "corrida-veloz",
+   "passe-preciso"
+  ]
+ },
+ {
+  "id": "hermes",
+  "nome": "Hermes",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [],
+  "grupos": [
+   "Colégio Zeus (Zeus Jr. High)"
+  ],
+  "habilidades": [
+   "tempo-celestial",
+   "velocidade-divina",
+   "passe-relampago"
+  ]
+ },
+ {
+  "id": "athena",
+  "nome": "Athena",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [],
+  "grupos": [
+   "Colégio Zeus (Zeus Jr. High)"
+  ],
+  "habilidades": [
+   "sabedoria-divina",
+   "tempo-celestial",
+   "passe-estrategico"
+  ]
+ },
+ {
+  "id": "demeter",
+  "nome": "Demeter",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [],
+  "grupos": [
+   "Colégio Zeus (Zeus Jr. High)"
+  ],
+  "habilidades": [
+   "impacto-refletor",
+   "tempo-celestial",
+   "chute-divino"
+  ]
+ },
+ {
+  "id": "hera",
+  "nome": "Hera",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [],
+  "grupos": [
+   "Colégio Zeus (Zeus Jr. High)"
+  ],
+  "habilidades": [
+   "quebra-divina",
+   "tempo-celestial",
+   "chute-poderoso"
+  ]
+ },
+ {
+  "id": "gigi-blasi",
+  "nome": "Gigi Blasi",
+  "posicoes": [
+   "Goleiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Orpheus (Seleção da Itália)"
+  ],
+  "habilidades": [
+   "escudo-coliseu",
+   "defesa-absoluta",
+   "saida-rapida"
+  ]
+ },
+ {
+  "id": "marco-maseratti",
+  "nome": "Marco Maseratti",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Orpheus (Seleção da Itália)"
+  ],
+  "habilidades": [
+   "contra-ataque-catenaccio",
+   "corte-preciso",
+   "bloqueio-italiano"
+  ]
+ },
+ {
+  "id": "vinnie",
+  "nome": "Vinnie (Vincenzo)",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Orpheus (Seleção da Itália)"
+  ],
+  "habilidades": [
+   "contra-ataque-catenaccio",
+   "carrinho-limpo",
+   "cobertura-tatica"
+  ]
+ },
+ {
+  "id": "anton",
+  "nome": "Anton (Antonio)",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Orpheus (Seleção da Itália)"
+  ],
+  "habilidades": [
+   "contra-ataque-catenaccio",
+   "marcacao-cerrada",
+   "desarme-rapido"
+  ]
+ },
+ {
+  "id": "giorgio-giannini",
+  "nome": "Giorgio Giannini",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Orpheus (Seleção da Itália)"
+  ],
+  "habilidades": [
+   "contra-ataque-catenaccio",
+   "interceptacao",
+   "lancamento-longo"
+  ]
+ },
+ {
+  "id": "angelo-gabrini",
+  "nome": "Angelo Gabrini",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [],
+  "grupos": [
+   "Orpheus (Seleção da Itália)"
+  ],
+  "habilidades": [
+   "contra-ataque-catenaccio",
+   "drible-agil",
+   "passe-filtrado"
+  ]
+ },
+ {
+  "id": "gianluca-zanardi",
+  "nome": "Gianluca Zanardi",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [],
+  "grupos": [
+   "Orpheus (Seleção da Itália)"
+  ],
+  "habilidades": [
+   "contra-ataque-catenaccio",
+   "corte-de-meio-campo",
+   "virada-de-jogo"
+  ]
+ },
+ {
+  "id": "matteo-domani",
+  "nome": "Matteo Domani",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [],
+  "grupos": [
+   "Orpheus (Seleção da Itália)"
+  ],
+  "habilidades": [
+   "contra-ataque-catenaccio",
+   "drible-curto",
+   "assistencia-rapida"
+  ]
+ },
+ {
+  "id": "hidetoshi-nakata",
+  "nome": "Hidetoshi Nakata",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [],
+  "grupos": [
+   "Orpheus (Seleção da Itália)"
+  ],
+  "habilidades": [
+   "brilho-corajoso",
+   "contra-ataque-catenaccio",
+   "drible-magistral"
+  ]
+ },
+ {
+  "id": "raffaele-generani",
+  "nome": "Raffaele Generani",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [],
+  "grupos": [
+   "Orpheus (Seleção da Itália)"
+  ],
+  "habilidades": [
+   "chute-congelante",
+   "drible-rapido",
+   "finalizacao-cruzada"
+  ]
+ },
+ {
+  "id": "walter-mountain",
+  "nome": "Walter Mountain",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Pequenos Gigantes (Little Gigant — Costail)"
+  ],
+  "habilidades": [
+   "salto-da-montanha",
+   "bloqueio-pesado",
+   "cabecada-defensiva"
+  ]
+ },
+ {
+  "id": "windy-faster",
+  "nome": "Windy Faster",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Pequenos Gigantes (Little Gigant — Costail)"
+  ],
+  "habilidades": [
+   "furacao-de-areia",
+   "corrida-veloz",
+   "corte-lateral"
+  ]
+ },
+ {
+  "id": "jini-geino",
+  "nome": "Jini Geino",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Pequenos Gigantes (Little Gigant — Costail)"
+  ],
+  "habilidades": [
+   "corte-rapido",
+   "pressao-fisica",
+   "passe-direto"
+  ]
+ },
+ {
+  "id": "kito-ryand",
+  "nome": "Kito Ryand",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [],
+  "grupos": [
+   "Pequenos Gigantes (Little Gigant — Costail)"
+  ],
+  "habilidades": [
+   "bloqueio-firme",
+   "carrinho-preciso",
+   "saida-de-bola"
+  ]
+ },
+ {
+  "id": "shinti-hanpa",
+  "nome": "Shinti Hanpa",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [],
+  "grupos": [
+   "Pequenos Gigantes (Little Gigant — Costail)"
+  ],
+  "habilidades": [
+   "drible-duplo",
+   "roubo-de-bola",
+   "passe-vertical"
+  ]
+ },
+ {
+  "id": "yumu-rindou",
+  "nome": "Yumu Rindou",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [],
+  "grupos": [
+   "Pequenos Gigantes (Little Gigant — Costail)"
+  ],
+  "habilidades": [
+   "corte-aereo",
+   "avanco-rapido",
+   "passe-curto"
+  ]
+ },
+ {
+  "id": "ryu-scale",
+  "nome": "Ryu Scale",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [],
+  "grupos": [
+   "Pequenos Gigantes (Little Gigant — Costail)"
+  ],
+  "habilidades": [
+   "drible-veloz",
+   "chute-de-longa-distancia",
+   "passe-em-profundidade"
+  ]
+ },
+ {
+  "id": "drago-hill",
+  "nome": "Drago Hill",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [],
+  "grupos": [
+   "Pequenos Gigantes (Little Gigant — Costail)"
+  ],
+  "habilidades": [
+   "mandibula-dupla",
+   "explosao-x-em-grupo",
+   "drible-de-forca"
+  ]
+ },
+ {
+  "id": "maximino-cruz",
+  "nome": "Maximino Cruz",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [],
+  "grupos": [
+   "Pequenos Gigantes (Little Gigant — Costail)"
+  ],
+  "habilidades": [
+   "chute-do-ar",
+   "drible-agil",
+   "passe-para-finalizacao"
+  ]
+ },
+ {
+  "id": "goushu-flare",
+  "nome": "Goushu Flare",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [],
+  "grupos": [
+   "Pequenos Gigantes (Little Gigant — Costail)"
+  ],
+  "habilidades": [
+   "raio-de-fogo",
+   "arrancada-explosiva",
+   "finalizacao-rapida"
+  ]
+ },
+ {
+  "id": "reina-yagami",
+  "nome": "Reina Yagami (Ulvida)",
+  "posicoes": [
+   "Meio / Atacante"
+  ],
+  "times": [
+   "Gênesis"
+  ],
+  "grupos": [
+   "Instituto Alien (Destaques Restantes)"
+  ],
+  "habilidades": [
+   "pinguim-espacial",
+   "supernova",
+   "drible-cosmico"
+  ]
+ },
+ {
+  "id": "nero",
+  "nome": "Nero",
+  "posicoes": [
+   "Goleiro"
+  ],
+  "times": [
+   "Gênesis"
+  ],
+  "grupos": [
+   "Instituto Alien (Destaques Restantes)"
+  ],
+  "habilidades": [
+   "muralha-temporal",
+   "mao-protoplasmatica",
+   "saida-rapida"
+  ]
+ },
+ {
+  "id": "nepper",
+  "nome": "Nepper (Neppten)",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [
+   "Prominence / Chaos"
+  ],
+  "grupos": [
+   "Instituto Alien (Destaques Restantes)"
+  ],
+  "habilidades": [
+   "chama-atomica",
+   "impacto-incandescente",
+   "passe-preciso"
+  ]
+ },
+ {
+  "id": "zell",
+  "nome": "Zell",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [
+   "Épsilon"
+  ],
+  "grupos": [
+   "Instituto Alien (Destaques Restantes)"
+  ],
+  "habilidades": [
+   "raio-de-ganimedes",
+   "lanca-meteoro",
+   "drible-espacial"
+  ]
+ },
+ {
+  "id": "gocker",
+  "nome": "Gocker",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [
+   "Diamond Dust / Chaos"
+  ],
+  "grupos": [
+   "Instituto Alien (Destaques Restantes)"
+  ],
+  "habilidades": [
+   "barreira-de-gelo",
+   "corte-congelante",
+   "passe-curto"
+  ]
+ },
+ {
+  "id": "bomber",
+  "nome": "Bomber",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [
+   "Prominence / Chaos"
+  ],
+  "grupos": [
+   "Instituto Alien (Destaques Restantes)"
+  ],
+  "habilidades": [
+   "chao-de-fogo",
+   "bloqueio-vulcanico",
+   "desarme-brutal"
+  ]
+ },
+ {
+  "id": "takeshi-sugimori",
+  "nome": "Takeshi Sugimori",
+  "posicoes": [
+   "Goleiro"
+  ],
+  "times": [
+   "Mikage Sennou / Dark Emperors"
+  ],
+  "grupos": [
+   "Rivais do Japão (Torneio Futebol Fronteira e Neo Japan)"
+  ],
+  "habilidades": [
+   "soco-foguete",
+   "escudo-de-energia",
+   "mao-dupla"
+  ]
+ },
+ {
+  "id": "arata-shimozuru",
+  "nome": "Arata Shimozuru",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [
+   "Mikage Sennou / Neo Japan"
+  ],
+  "grupos": [
+   "Rivais do Japão (Torneio Futebol Fronteira e Neo Japan)"
+  ],
+  "habilidades": [
+   "chute-patriota",
+   "furacao-de-fogo",
+   "lancamento-rapido"
+  ]
+ },
+ {
+  "id": "mamoru-nishigaki",
+  "nome": "Mamoru Nishigaki",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [
+   "Kidokawa Seishuu / Dark Emperors"
+  ],
+  "grupos": [
+   "Rivais do Japão (Torneio Futebol Fronteira e Neo Japan)"
+  ],
+  "habilidades": [
+   "corte-giratorio",
+   "carrinho-preciso",
+   "passe-longo"
+  ]
+ },
+ {
+  "id": "irmaos-mukata",
+  "nome": "Irmãos Mukata (Masaru, Tomo e Tsutomu)",
+  "posicoes": [
+   "Atacantes"
+  ],
+  "times": [
+   "Kidokawa Seishuu"
+  ],
+  "grupos": [
+   "Rivais do Japão (Torneio Futebol Fronteira e Neo Japan)"
+  ],
+  "habilidades": [
+   "triangulo-z",
+   "giro-reverso",
+   "tabela-rapida"
+  ]
+ },
+ {
+  "id": "gakuya-otomura",
+  "nome": "Gakuya Otomura",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [
+   "Mary Times"
+  ],
+  "grupos": [
+   "Rivais do Japão (Torneio Futebol Fronteira e Neo Japan)"
+  ],
+  "habilidades": [
+   "ritmo-perfeito",
+   "drible-musical",
+   "interceptacao-sonora"
+  ]
+ },
+ {
+  "id": "talisman",
+  "nome": "Talisman (Yuuichi)",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [
+   "Colégio Oculto"
+  ],
+  "grupos": [
+   "Rivais do Japão (Torneio Futebol Fronteira e Neo Japan)"
+  ],
+  "habilidades": [
+   "chute-fantasma",
+   "ilusao-sombria",
+   "passe-oculto"
+  ]
+ },
+ {
+  "id": "teres-tolue",
+  "nome": "Teres Tolue (Thiago Torres)",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [
+   "O Império (Argentina)"
+  ],
+  "grupos": [
+   "Destaques do Mundial (Outras Seleções do FFI)"
+  ],
+  "habilidades": [
+   "muralha-de-ferro",
+   "bloqueio-argentino",
+   "saida-de-bola"
+  ]
+ },
+ {
+  "id": "leone-batigo",
+  "nome": "Leone Batigo",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [
+   "O Império (Argentina)"
+  ],
+  "grupos": [
+   "Destaques do Mundial (Outras Seleções do FFI)"
+  ],
+  "habilidades": [
+   "chute-do-inferno",
+   "arrancada-veloz",
+   "finalizacao-direta"
+  ]
+ },
+ {
+  "id": "dylan-keats",
+  "nome": "Dylan Keats",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [
+   "Unicórnio (EUA)"
+  ],
+  "grupos": [
+   "Destaques do Mundial (Outras Seleções do FFI)"
+  ],
+  "habilidades": [
+   "impulso-unicornio",
+   "grande-fenix",
+   "drible-agil"
+  ]
+ },
+ {
+  "id": "chang-soo-choi",
+  "nome": "Chang Soo Choi",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [
+   "Dragões de Fogo (Coreia)"
+  ],
+  "grupos": [
+   "Destaques do Mundial (Outras Seleções do FFI)"
+  ],
+  "habilidades": [
+   "estrategia-perfeita",
+   "corte-tatico",
+   "passe-filtrado"
+  ]
+ },
+ {
+  "id": "falcao-da-silva",
+  "nome": "Falcão da Silva",
+  "posicoes": [
+   "Goleiro"
+  ],
+  "times": [
+   "Os Reis (Brasil)"
+  ],
+  "grupos": [
+   "Destaques do Mundial (Outras Seleções do FFI)"
+  ],
+  "habilidades": [
+   "defesa-capoeira",
+   "salto-acrobatico",
+   "reposicao-rapida"
+  ]
+ },
+ {
+  "id": "lagarto-carlos",
+  "nome": "Lagarto Carlos",
+  "posicoes": [
+   "Zagueiro"
+  ],
+  "times": [
+   "Os Reis (Brasil)"
+  ],
+  "grupos": [
+   "Destaques do Mundial (Outras Seleções do FFI)"
+  ],
+  "habilidades": [
+   "corte-tropical",
+   "onda-amazonica",
+   "marcacao-veloz"
+  ]
+ },
+ {
+  "id": "cain-saito",
+  "nome": "Cain Saito",
+  "posicoes": [
+   "Goleiro"
+  ],
+  "times": [
+   "Pequenos Gigantes (Costail)"
+  ],
+  "grupos": [
+   "Destaques do Mundial (Outras Seleções do FFI)"
+  ],
+  "habilidades": [
+   "mao-fantasma-x",
+   "defesa-dupla",
+   "lancamento-longo"
+  ]
+ },
+ {
+  "id": "sein",
+  "nome": "Sein",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [
+   "Mensageiros do Céu"
+  ],
+  "grupos": [
+   "Arcos Especiais (Céu, Demônios e Filme Ogre)"
+  ],
+  "habilidades": [
+   "raio-celestial",
+   "anjo-caido",
+   "drible-angelical"
+  ]
+ },
+ {
+  "id": "desuta",
+  "nome": "Desuta (Destra)",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [
+   "Equipe Z (Demônios)"
+  ],
+  "grupos": [
+   "Arcos Especiais (Céu, Demônios e Filme Ogre)"
+  ],
+  "habilidades": [
+   "materia-negra",
+   "anjo-caido",
+   "investida-sombria"
+  ]
+ },
+ {
+  "id": "baddap-sleed",
+  "nome": "Baddap Sleed",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [
+   "Ogre"
+  ],
+  "grupos": [
+   "Arcos Especiais (Céu, Demônios e Filme Ogre)"
+  ],
+  "habilidades": [
+   "lanca-da-morte",
+   "quebra-da-morte",
+   "impacto-brutal"
+  ]
+ },
+ {
+  "id": "mistrene-callous",
+  "nome": "Mistrene Callous (Mistre)",
+  "posicoes": [
+   "Meio-campo"
+  ],
+  "times": [
+   "Ogre"
+  ],
+  "grupos": [
+   "Arcos Especiais (Céu, Demônios e Filme Ogre)"
+  ],
+  "habilidades": [
+   "chuva-da-morte",
+   "quebra-da-morte",
+   "corte-sombrio"
+  ]
+ },
+ {
+  "id": "eska-bamel",
+  "nome": "Eska Bamel",
+  "posicoes": [
+   "Atacante"
+  ],
+  "times": [
+   "Ogre"
+  ],
+  "grupos": [
+   "Arcos Especiais (Céu, Demônios e Filme Ogre)"
+  ],
+  "habilidades": [
+   "zona-da-morte",
+   "quebra-da-morte",
+   "avanco-rapido"
+  ]
+ },
+ {
+  "id": "zagogu",
+  "nome": "Zagogu",
+  "posicoes": [
+   "Goleiro"
+  ],
+  "times": [
+   "Ogre"
+  ],
+  "grupos": [
+   "Arcos Especiais (Céu, Demônios e Filme Ogre)"
+  ],
+  "habilidades": [
+   "agulha-eletrica",
+   "escudo-de-alta-voltagem",
+   "bloqueio-pesado"
+  ]
+ }
+]

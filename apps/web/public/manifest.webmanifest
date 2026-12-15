@@ -1,0 +1,11 @@
+{
+  "name": "Super Ball Strategy",
+  "short_name": "Super Ball Strategy",
+  "description": "Futebol Tático 11v11 em Turnos Simultâneos com Hissatsu e Pixel Art Diorama.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#090f1d",
+  "theme_color": "#090f1d",
+  "lang": "pt-BR"
+}

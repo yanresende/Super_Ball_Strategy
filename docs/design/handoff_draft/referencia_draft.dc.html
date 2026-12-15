@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Draft</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+button{font-family:inherit;color:inherit;cursor:pointer;margin:0;padding:0}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.app{--gold:#ffd24a;--ink:#0b1536;--mute:#b4c2e4;--line:#3a56a5}
+.app svg,.app img{display:block}
+.sea{position:absolute;inset:0;background:linear-gradient(#46b4ea,#1f6fba)}
+.waves{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 44px,rgba(255,255,255,.13) 44px 48px),repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 40px,transparent 40px 120px);animation:drift 14s linear infinite}
+.win{position:absolute;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 14px,transparent 14px 28px),linear-gradient(#1a3a8a,#0a1640);border:4px solid #f4f6ff;border-radius:6px;box-shadow:inset 0 0 0 3px #2c4a9c,0 0 0 4px #0b1536,0 12px 0 rgba(0,0,0,.28);color:#fff}
+.win::before{content:'';position:absolute;left:-10px;top:-10px;width:26px;height:26px;background:var(--gold);clip-path:polygon(0 0,100% 0,0 100%)}
+.win::after{content:'';position:absolute;right:-10px;bottom:-10px;width:26px;height:26px;background:var(--gold);clip-path:polygon(100% 0,100% 100%,0 100%)}
+.wt{position:absolute;left:24px;top:-16px;padding:0 16px;height:26px;transform:skewX(-14deg);border-radius:3px;box-shadow:3px 3px 0 #9a5a00;background:var(--gold);color:#1a1200;border:3px solid var(--ink);font-family:'Pixelify Sans',monospace;font-size:17px;font-weight:700;letter-spacing:.06em;display:flex;align-items:center;z-index:2}
+.px{font-family:'Pixelify Sans',monospace}
+/* topo */
+.top{left:36px;top:40px;width:1848px;height:100px;display:flex;align-items:center;gap:36px;padding:0 28px}
+.top h1{margin:0;font-family:'Pixelify Sans',monospace;font-size:46px;color:var(--gold);line-height:1;letter-spacing:.04em;text-shadow:0 3px 0 rgba(0,0,0,.4)}
+.top .sub{font-size:15px;color:var(--mute);margin-top:4px}
+.rnd{display:flex;flex-direction:column}
+.pts{flex:1;max-width:620px}
+.pts .lbl{display:flex;justify-content:space-between;font-size:14px;font-weight:700;letter-spacing:.1em;color:var(--mute)}
+.pts .lbl b{font-family:'Pixelify Sans',monospace;font-size:24px;color:#fff;letter-spacing:0}
+.pbar{height:22px;margin-top:6px;border-radius:5px;background:#0a1640;border:3px solid var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb02a,#ffd24a);transition:width .25s}
+.pbar.warn i{background:linear-gradient(90deg,#e8503a,#ff8a70)}
+.sp{flex:1}
+.chip{height:52px;padding:0 22px;border-radius:6px;background:#17284f;border:3px solid var(--line);font-size:16px;font-weight:700;color:#fff}
+.chip:hover{border-color:var(--gold)}
+/* filtros e grade */
+.pool{left:36px;top:180px;width:640px;height:860px;padding:34px 18px 16px;display:flex;flex-direction:column;gap:10px}
+.frow{display:flex;gap:6px;align-items:center}
+.ft{height:40px;padding:0 14px;border-radius:5px;background:#17284f;border:3px solid var(--line);font-family:'Pixelify Sans',monospace;font-size:17px;font-weight:700;color:#fff}
+.ft:hover{border-color:var(--gold)}
+.ft.on{background:var(--gold);color:#1a1200;border-color:#fff3c0}
+.ftl{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--mute);width:54px}
+.tfs{height:40px;width:44px;padding:0;font-size:20px}
+.grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-content:start;padding:6px 8px 12px 4px}
+.grid::-webkit-scrollbar{width:10px}
+.grid::-webkit-scrollbar-thumb{background:#3a56a5;border-radius:5px}
+.cd{position:relative;height:236px;border-radius:8px;border:4px solid var(--tc);background:linear-gradient(#16327e,#0a1640);box-shadow:0 0 0 2px #0b1536;text-align:left;overflow:hidden;padding:0}
+.cd:hover{transform:translateY(-3px)}
+.cd.on{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--gold)}
+.cd.got{opacity:.4;filter:grayscale(.6)}
+.cd.cant .cost{background:#e8503a;color:#fff}
+.cd .art{position:absolute;left:0;right:0;top:0;height:150px;background:radial-gradient(circle at 50% 90%,var(--tc2),transparent 70%),repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 10px,transparent 10px 20px);display:flex;align-items:flex-end;justify-content:center}
+.cd .art img{image-rendering:pixelated;width:150px;height:136px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.3))}
+.cd .art img.splash{image-rendering:auto;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+.tier{position:absolute;left:-2px;top:-2px;width:50px;height:54px;background:var(--tc);color:#1a1200;font-family:'Pixelify Sans',monospace;font-size:36px;font-weight:700;display:grid;place-items:center;clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%);padding-bottom:6px;z-index:2}
+.cd .info{position:absolute;left:0;right:0;bottom:0;height:86px;padding:8px 10px;background:linear-gradient(rgba(10,22,64,.2),#0a1640 30%)}
+.cd .nm{font-family:'Pixelify Sans',monospace;font-size:20px;line-height:1.05;color:#fff;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cd .meta{display:flex;align-items:center;gap:8px;margin-top:6px}
+.pos{padding:1px 8px;border-radius:4px;background:#26418c;font-size:13px;font-weight:700;letter-spacing:.06em}
+.ovr{margin-left:auto;font-family:'Pixelify Sans',monospace;font-size:26px;color:var(--gold);line-height:1}
+.cost{position:absolute;right:6px;top:6px;padding:1px 8px;border-radius:4px;background:#0b1536;color:var(--gold);font-weight:700;font-size:14px;z-index:2;border:2px solid var(--line)}
+.ck{position:absolute;left:0;right:0;top:50px;text-align:center;font-family:'Pixelify Sans',monospace;font-size:26px;color:#fff;text-shadow:0 2px 0 #000;z-index:3}
+/* detalhe */
+.det{left:716px;top:180px;width:660px;height:860px;padding:34px 24px 20px}
+.hero{display:grid;grid-template-columns:300px 1fr;gap:22px}
+.frame{position:relative;width:300px;height:400px;border-radius:8px;border:5px solid var(--tc);background:radial-gradient(circle at 50% 85%,var(--tc2),transparent 72%),repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 12px,transparent 12px 24px),#0a1640;overflow:hidden;box-shadow:0 0 0 3px #0b1536}
+.frame img.big{position:absolute;left:30px;top:40px;width:240px;height:353px;image-rendering:pixelated;filter:drop-shadow(0 6px 0 rgba(0,0,0,.3))}
+.frame img.big.splash{left:0;top:30px;width:290px;height:340px;image-rendering:auto;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+.fb{position:absolute;left:10px;bottom:36px;padding:2px 10px;border-radius:4px;background:#0b1536;border:2px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--mute);z-index:3}
+.frame .tag{position:absolute;left:0;right:0;bottom:0;padding:5px 8px;background:rgba(10,22,64,.85);font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--mute);text-align:center}
+.cb{position:absolute;width:22px;height:22px;border:3px solid #fff;opacity:.7}
+.cb.a{left:8px;top:8px;border-right:0;border-bottom:0}.cb.b{right:8px;top:8px;border-left:0;border-bottom:0}.cb.c{left:8px;bottom:30px;border-right:0;border-top:0}.cb.d{right:8px;bottom:30px;border-left:0;border-top:0}
+.bigtier{position:absolute;right:-4px;top:-4px;width:84px;height:96px;background:var(--tc);color:#1a1200;font-family:'Pixelify Sans',monospace;font-size:68px;font-weight:700;display:grid;place-items:center;clip-path:polygon(0 0,100% 0,100% 74%,50% 100%,0 74%);padding-bottom:12px;z-index:3}
+.who h2{margin:0;font-family:'Pixelify Sans',monospace;font-size:44px;line-height:1;color:#fff}
+.who .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.tg{padding:3px 12px;border-radius:5px;background:#26418c;border:2px solid var(--line);font-size:14px;font-weight:700;letter-spacing:.06em}
+.tg.t{background:var(--tc);color:#1a1200;border-color:#fff3c0}
+.ovrbox{display:flex;align-items:flex-end;gap:10px;margin-top:18px}
+.ovrbox b{font-family:'Pixelify Sans',monospace;font-size:92px;line-height:.8;color:var(--gold);text-shadow:0 4px 0 #9a5a00}
+.ovrbox span{font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--mute);padding-bottom:6px}
+.stats{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+.sr{display:grid;grid-template-columns:44px 1fr 34px;align-items:center;gap:8px}
+.sr em{font-style:normal;font-size:13px;font-weight:700;letter-spacing:.1em;color:var(--mute)}
+.sr b{font-family:'Pixelify Sans',monospace;font-size:22px;text-align:right}
+.bar{height:16px;border-radius:4px;background:#0a1640;border:2px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:var(--w);background:var(--c)}
+.sec{margin:18px 0 8px;font-size:13px;font-weight:700;letter-spacing:.16em;color:var(--gold)}
+.sks{display:flex;flex-direction:column;gap:6px}
+.sk{display:grid;grid-template-columns:10px 1fr auto auto;align-items:center;gap:10px;height:42px;padding:0 12px 0 0;border-radius:5px;background:rgba(10,22,64,.7);border:2px solid var(--line);overflow:hidden}
+.sk i{height:100%;background:var(--c)}
+.sk span{font-family:'Pixelify Sans',monospace;font-size:20px}
+.sk em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--c)}
+.sk u{text-decoration:none;font-size:12px;color:var(--mute);font-weight:600}
+.act{position:absolute;left:24px;right:24px;bottom:20px;display:flex;gap:12px;align-items:center}
+.go{flex:1;height:68px;border-radius:8px;background:linear-gradient(180deg,#ffd250,#f08a0c);border:4px solid #fff3c0;color:#1a1200;font-family:'Pixelify Sans',monospace;font-size:30px;font-weight:700;letter-spacing:.06em;box-shadow:0 5px 0 #9a5a00}
+.go:hover{filter:brightness(1.08)}
+.go.no{background:#3a4468;border-color:#5a6590;color:#aab4d6;box-shadow:none;cursor:not-allowed}
+.go.rm{background:linear-gradient(180deg,#ff8a70,#e8503a);border-color:#ffd0c4;color:#fff;box-shadow:0 5px 0 #8a2a18}
+.note{position:absolute;left:24px;right:24px;bottom:100px;font-size:14px;color:#ffb0a0;font-weight:600;text-align:center;min-height:20px}
+/* time */
+.team{left:1416px;top:180px;width:468px;height:860px;padding:34px 16px 16px}
+.pitch{position:relative;width:436px;height:520px;border-radius:8px;border:4px solid #3f9a47;background:repeating-linear-gradient(0deg,#5ec062 0 52px,#6ccf70 52px 104px);overflow:hidden}
+.pitch::before{content:'';position:absolute;left:18px;right:18px;top:18px;bottom:18px;border:3px solid rgba(255,255,255,.55)}
+.pitch::after{content:'';position:absolute;left:18px;right:18px;top:50%;height:3px;background:rgba(255,255,255,.55)}
+.slot{position:absolute;width:72px;margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:transparent;border:0;z-index:2}
+.slot .c{position:relative;width:64px;height:64px;border-radius:50%;border:4px dashed rgba(255,255,255,.8);background:rgba(10,22,64,.35);display:grid;place-items:center;font-family:'Pixelify Sans',monospace;font-size:17px;color:#fff;overflow:hidden}
+.slot.f .c{border:4px solid var(--tc);background:linear-gradient(#26418c,#0a1640)}
+.slot .c img{width:66px;height:60px;image-rendering:pixelated;margin-top:6px}
+.slot .c img.splash{width:100%;height:100%;margin:0;image-rendering:auto;object-fit:cover;object-position:30% 22%}
+.slot .n{font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 0 #000,0 0 4px #000;max-width:84px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.slot.hl .c{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,210,74,.45);animation:pul 1s ease-in-out infinite}
+.slot .tb{position:absolute;right:-2px;top:-2px;width:22px;height:22px;border-radius:50%;background:var(--tc);color:#1a1200;font-family:'Pixelify Sans',monospace;font-size:14px;font-weight:700;display:grid;place-items:center;z-index:3}
+.res{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.res .slot{position:relative;width:90px}
+.rl{margin:14px 0 0;text-align:center;font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--mute)}
+.sum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+.sum div{background:rgba(10,22,64,.7);border:2px solid var(--line);border-radius:6px;padding:6px 8px;text-align:center}
+.sum span{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--mute)}
+.sum b{font-family:'Pixelify Sans',monospace;font-size:28px;color:var(--gold);line-height:1.1}
+.fin{position:absolute;left:16px;right:16px;bottom:16px;height:64px;border-radius:8px;font-size:26px}
+@keyframes pul{50%{box-shadow:0 0 0 8px rgba(255,210,74,.15)}}
+@keyframes drift{from{background-position:0 0,0 0}to{background-position:0 48px,120px 0}}
+</style>
+</helmet>
+<div class="app" style="width:1920px;height:1080px;position:relative;overflow:hidden;background:#1f6fba;font-family:'Chakra Petch',system-ui,sans-serif;color:#f2f6ff">
+  <div class="sea"></div><div class="waves"></div>
+
+  <div class="win top">
+    <div class="wt">DRAFT</div>
+    <div class="rnd"><h1>MONTE SEU TIME</h1><div class="sub">{{hdr.sub}}</div></div>
+    <div class="pts">
+      <div class="lbl"><span>PONTOS DE DRAFT</span><b>{{hdr.used}} / {{hdr.total}}</b></div>
+      <div class="pbar {{hdr.warn}}"><i style="position:relative;{{hdr.bar}}"></i></div>
+    </div>
+    <div class="sp"></div>
+    <button class="chip" onClick="{{auto}}">Completar automático</button>
+    <button class="chip" onClick="{{clear}}">Limpar time</button>
+  </div>
+
+  <div class="win pool">
+    <div class="wt">ELENCO DISPONÍVEL · {{poolCount}}</div>
+    <div class="frow"><span class="ftl">POSIÇÃO</span>
+      <sc-for list="{{posF}}" as="f" hint-placeholder-count="5"><button class="ft {{f.cls}}" onClick="{{f.pick}}">{{f.label}}</button></sc-for>
+    </div>
+    <div class="frow"><span class="ftl">TIER</span>
+      <sc-for list="{{tierF}}" as="f" hint-placeholder-count="5"><button class="ft tfs {{f.cls}}" onClick="{{f.pick}}">{{f.label}}</button></sc-for>
+    </div>
+    <div class="grid">
+      <sc-for list="{{cards}}" as="c" hint-placeholder-count="9">
+        <button class="cd {{c.cls}}" style="position:relative;{{c.style}}" onClick="{{c.pick}}">
+          <span class="tier">{{c.tier}}</span><span class="cost">{{c.cost}}</span>
+          <div class="art"><img class="{{c.imgCls}}" src="{{c.img}}" alt=""></div>
+          <sc-if value="{{c.got}}" hint-placeholder-val="{{ false }}"><span class="ck">NO TIME</span></sc-if>
+          <div class="info"><div class="nm">{{c.name}}</div><div class="meta"><span class="pos">{{c.pos}}</span><span class="ovr">{{c.ovr}}</span></div></div>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div class="win det" style="position:absolute;{{dstyle}}">
+    <div class="wt">FICHA DO ATLETA</div>
+    <div class="hero">
+      <div class="frame">
+        <span class="cb a"></span><span class="cb b"></span><span class="cb c"></span><span class="cb d"></span>
+        <img class="big {{cur.bigCls}}" src="{{cur.big}}" alt="">
+        <span class="fb">{{cur.artLabel}}</span>
+        <span class="bigtier">{{cur.tier}}</span>
+        <div class="tag">{{cur.tag}}</div>
+      </div>
+      <div class="who">
+        <h2>{{cur.name}}</h2>
+        <div class="row"><span class="tg t">TIER {{cur.tier}}</span><span class="tg">{{cur.posFull}}</span><span class="tg">{{cur.elem}}</span></div>
+        <div class="ovrbox"><b>{{cur.ovr}}</b><span>GERAL</span></div>
+        <div class="stats">
+          <sc-for list="{{cur.stats}}" as="s" hint-placeholder-count="6">
+            <div class="sr"><em>{{s.k}}</em><div class="bar"><i style="position:relative;{{s.style}}"></i></div><b style="position:relative;{{s.col}}">{{s.v}}</b></div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+    <div class="sec">HABILIDADES</div>
+    <div class="sks">
+      <sc-for list="{{cur.skills}}" as="k" hint-placeholder-count="3">
+        <div class="sk" style="position:relative;{{k.style}}"><i></i><span>{{k.n}}</span><em>{{k.t}}</em><u>{{k.e}}</u></div>
+      </sc-for>
+    </div>
+    <div class="note">{{note}}</div>
+    <div class="act">
+      <button class="go {{btnCls}}" onClick="{{btnAct}}">{{btnLabel}}</button>
+    </div>
+  </div>
+
+  <div class="win team">
+    <div class="wt">SEU TIME · 4-3-3</div>
+    <div class="pitch">
+      <sc-for list="{{slots}}" as="s" hint-placeholder-count="11">
+        <button class="slot {{s.cls}}" style="position:absolute;{{s.style}}" onClick="{{s.pick}}">
+          <span class="c"><sc-if value="{{s.filled}}" hint-placeholder-val="{{ false }}"><img class="{{s.imgCls}}" src="{{s.img}}" alt=""></sc-if><sc-if value="{{s.empty}}" hint-placeholder-val="{{ true }}">{{s.label}}</sc-if></span>
+          <sc-if value="{{s.filled}}" hint-placeholder-val="{{ false }}"><span class="tb">{{s.tier}}</span></sc-if>
+          <span class="n">{{s.name}}</span>
+        </button>
+      </sc-for>
+    </div>
+    <div class="rl">RESERVAS</div>
+    <div class="res">
+      <sc-for list="{{subs}}" as="s" hint-placeholder-count="3">
+        <button class="slot {{s.cls}}" style="position:relative;{{s.style}}" onClick="{{s.pick}}">
+          <span class="c"><sc-if value="{{s.filled}}" hint-placeholder-val="{{ false }}"><img class="{{s.imgCls}}" src="{{s.img}}" alt=""></sc-if><sc-if value="{{s.empty}}" hint-placeholder-val="{{ true }}">{{s.label}}</sc-if></span>
+          <sc-if value="{{s.filled}}" hint-placeholder-val="{{ false }}"><span class="tb">{{s.tier}}</span></sc-if>
+          <span class="n">{{s.name}}</span>
+        </button>
+      </sc-for>
+    </div>
+    <div class="sum">
+      <div><span>GERAL</span><b>{{sum.ovr}}</b></div>
+      <div><span>ESCALADOS</span><b>{{sum.n}}/14</b></div>
+      <div><span>CRAQUES S/A</span><b>{{sum.top}}</b></div>
+    </div>
+    <button class="go fin {{finCls}}" onClick="{{finish}}">{{finLabel}}</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+function shadeC(h, f) {
+  const n = parseInt(h.slice(1), 16);
+  const c = v => Math.max(0, Math.min(255, Math.round(v * f)));
+  return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => c(v).toString(16).padStart(2, '0')).join('');
+}
+function makeSprite(o) {
+  const W = 32, H = 47;
+  const g = []; for (let y = 0; y < H; y++) g.push(new Array(W).fill(null));
+  const kind = new Array(H).fill(0).map(() => new Array(W).fill(''));
+  const put = (x, y, c, k) => { if (x >= 0 && x < W && y >= 0 && y < H) { g[y][x] = c; kind[y][x] = k || ''; } };
+  const rect = (x, y, w, h, c, k) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) put(x + i, y + j, c, k); };
+  const seg = (x0, y0, x1, y1, w, c, k) => {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2 || 1;
+    for (let i = 0; i <= n; i++) rect(Math.round(x0 + (x1 - x0) * i / n - (w - 1) / 2), Math.round(y0 + (y1 - y0) * i / n - (w - 1) / 2), w, w, c, k);
+  };
+  const ell = (cx, cy, rx, ry, c, k, ymax) => {
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (ymax != null && y > ymax) continue;
+      if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) put(x, y, c, k);
+    }
+  };
+  const spike = (cx, top, h, w, c) => { for (let i = 0; i < h; i++) { const half = Math.floor((i + 1) * w / h / 2); rect(cx - half, top + i, half * 2 + 1, 1, c, 'h'); } };
+  const gk = o.gk;
+  const shirt = gk ? '#35b36f' : o.shirt, shorts = gk ? '#1d6b43' : o.shorts, trim = o.trim;
+  const sock = gk ? '#35b36f' : '#f4f6ff', shoe = '#2a2236';
+  const hair = o.hair, skin = o.skin, st = o.style;
+  const hs = shadeC(hair, .62);
+
+  // cabelo de trás
+  if (st === 'long' || st === 'wavy') rect(5, 12, 22, 14, hair, 'h');
+  if (st === 'pony') { seg(25, 12, 29, 21, 4, hair, 'h'); seg(29, 22, 28, 25, 3, hair, 'h'); }
+
+  // pernas em posição de espera
+  seg(13, 37, 11, 39, 4, skin, 's'); seg(19, 37, 21, 39, 4, skin, 's');
+  seg(11, 40, 10, 42, 4, sock, ''); seg(21, 40, 22, 42, 4, sock, '');
+  rect(9, 40, 4, 1, gk ? '#1d6b43' : trim, ''); rect(20, 40, 4, 1, gk ? '#1d6b43' : trim, '');
+  rect(6, 43, 7, 3, shoe, ''); rect(19, 43, 7, 3, shoe, '');
+  rect(6, 45, 7, 1, '#d8dcec', ''); rect(19, 45, 7, 1, '#d8dcec', '');
+  // shorts
+  rect(11, 33, 10, 3, shorts, 'p'); rect(10, 35, 5, 1, shorts, 'p'); rect(17, 35, 5, 1, shorts, 'p');
+  // camisa
+  rect(11, 24, 10, 9, shirt, 'j'); rect(11, 32, 10, 1, trim, '');
+  rect(17, 27, 2, 2, '#ffffff', '');
+  // braços
+  seg(10, 26, 8, 28, 4, shirt, 'j'); rect(7, 29, 4, 1, trim, '');
+  seg(21, 26, 23, 28, 4, shirt, 'j'); rect(22, 29, 4, 1, trim, '');
+  seg(7, 31, 6, 33, 3, skin, 's'); seg(24, 31, 25, 33, 3, skin, 's');
+  if (gk) { rect(4, 33, 5, 4, '#ffd23c', ''); rect(23, 33, 5, 4, '#ffd23c', ''); }
+  else { rect(5, 34, 3, 3, skin, 's'); rect(24, 34, 3, 3, skin, 's'); }
+  // pescoço e cabeça
+  rect(14, 23, 4, 2, skin, 's');
+  ell(16, 14, 9.6, 9.6, skin, 's');
+  rect(5, 14, 2, 3, skin, 's'); rect(26, 14, 2, 3, skin, 's');
+  // gola
+  rect(13, 24, 2, 2, '#ffffff', ''); rect(18, 24, 2, 2, '#ffffff', ''); rect(15, 24, 3, 2, skin, 's');
+  // rosto
+  rect(12, 16, 2, 3, o.eye, ''); rect(19, 16, 2, 3, o.eye, ''); put(12, 16, '#ffffff', ''); put(19, 16, '#ffffff', '');
+  rect(11, 14, 3, 1, hs, ''); rect(19, 14, 3, 1, hs, '');
+  put(16, 19, shadeC(skin, .82), '');
+  rect(15, 21, 3, 1, '#a8483a', '');
+  put(10, 19, '#f2a08c', ''); put(22, 19, '#f2a08c', '');
+  // cabelo da frente
+  for (let y = 2; y <= 12; y++) for (let x = 0; x < W; x++) if (((x - 16) / 10.4) ** 2 + ((y - 13) / 10.2) ** 2 <= 1) put(x, y, hair, 'h');
+  const fr = (ds, x0) => ds.forEach((d, i) => rect(x0 + i, 13, 1, d, hair, 'h'));
+  if (st === 'spiky') {
+    [[9, 3, 4], [13, 1, 6], [17, 0, 7], [21, 1, 6], [24, 3, 4]].forEach(a => spike(a[0], Math.max(1, a[1]), a[2], 5, hair));
+    fr([2, 3, 1, 2, 3, 1, 2, 1, 3, 2, 1, 3, 2, 1, 2, 3, 1], 8);
+    rect(6, 12, 3, 4, hair, 'h'); rect(24, 12, 3, 4, hair, 'h');
+  } else if (st === 'pomp') {
+    spike(12, 1, 4, 4, hair); spike(17, 0, 5, 5, hair); spike(21, 2, 3, 3, hair);
+    fr([2, 2, 3, 2, 2, 1, 2, 2, 2, 3, 2, 2, 2, 3, 2, 2, 2], 8);
+    rect(6, 12, 3, 4, hair, 'h'); rect(24, 12, 3, 4, hair, 'h');
+  } else if (st === 'long' || st === 'wavy') {
+    fr([2, 2, 3, 2, 1, 1, 2, 3, 2, 2, 2, 3, 2, 1, 2, 2, 3], 8);
+    rect(5, 12, 4, 15, hair, 'h'); rect(24, 12, 4, 15, hair, 'h');
+    if (st === 'wavy') { put(4, 16, hair, 'h'); put(4, 21, hair, 'h'); put(28, 18, hair, 'h'); put(28, 23, hair, 'h'); spike(12, 1, 3, 3, hair); spike(20, 1, 3, 3, hair); }
+  } else {
+    fr([2, 2, 3, 2, 2, 2, 1, 2, 2, 3, 2, 2, 2, 3, 2, 2, 2], 8);
+    rect(6, 12, 3, 5, hair, 'h'); rect(24, 12, 3, 5, hair, 'h');
+    spike(13, 2, 2, 3, hair); spike(19, 1, 3, 4, hair);
+  }
+  if (o.band) { rect(7, 11, 19, 2, o.band, 'b'); rect(5, 12, 2, 4, o.band, 'b'); }
+
+  // sombreado e brilho
+  const base = g.map(r => r.slice());
+  const tone = { s: .82, h: .7, j: .78, p: .82 };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const c = base[y][x], k = kind[y][x];
+    if (!c || !tone[k]) continue;
+    const r = x + 1 < W ? base[y][x + 1] : null, d = y + 1 < H ? base[y + 1][x] : null, u = y > 0 ? base[y - 1][x] : null;
+    const r2 = x + 2 < W ? base[y][x + 2] : null;
+    if (!r || !d || (k === 'j' && !r2)) g[y][x] = shadeC(c, tone[k]);
+    else if (k === 'h' && !u) g[y][x] = shadeC(c, 1.25);
+  }
+  // contorno suave (versão escura da cor vizinha)
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (base[y][x]) continue;
+    const nb = (y > 0 && base[y - 1][x]) || (x > 0 && base[y][x - 1]) || (x + 1 < W && base[y][x + 1]) || (y + 1 < H && base[y + 1][x]);
+    if (nb) g[y][x] = shadeC(nb, .38);
+  }
+  const paths = {};
+  for (let y = 0; y < H; y++) {
+    let x = 0;
+    while (x < W) {
+      const c = g[y][x];
+      if (!c) { x++; continue; }
+      let e = x; while (e < W && g[y][e] === c) e++;
+      (paths[c] = paths[c] || []).push('M' + x + ' ' + y + 'h' + (e - x) + 'v1h-' + (e - x) + 'z');
+      x = e;
+    }
+  }
+  const body = Object.keys(paths).map(c => '<path fill="' + c + '" d="' + paths[c].join('') + '"/>').join('');
+  const mk = vb => 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb + '" shape-rendering="crispEdges">' + body + '</svg>');
+  return { img: mk('0 0 32 47'), pimg: mk('0 0 32 29') };
+}
+const SPC = {};
+function spr(u) {
+  const gk = u.pos === 'GK';
+  const o = {
+    hair: u.hr, skin: u.sk, style: u.style, band: u.band, eye: u.eye, gk,
+    shirt: u.side === 'home' ? '#e8503a' : '#2d62c8', shorts: u.side === 'home' ? '#f4f6ff' : '#101d44', trim: u.side === 'home' ? '#ffd24a' : '#ffffff'
+  };
+  const key = JSON.stringify(o);
+  return SPC[key] || (SPC[key] = makeSprite(o));
+}
+const ARTS = { 'mamoru-endou': '/_blob/3071cee028a256aec822da3f9591e739' };
+const POOL = [{"id":"mamoru-endou","n":"Mamoru Endou","p":"GOL","t":"S","st":{"CHU":71,"DRI":79,"PAS":91,"DEF":99,"VEL":79,"FOL":89},"sk":[{"n":"Mão Fantasma","t":"Defensiva","e":"Cósmico"},{"n":"Mão Demoníaca","t":"Defensiva","e":"Trevas"},{"n":"Punho da Justiça","t":"Defensiva","e":"Luz"}],"e":"Cósmico","hr":"#5a9a4a","sy":"pony","sn":"#f1c9a5","bd":null,"eye":"#2a3a8a"},{"id":"shuuya-gouenji","n":"Shuuya Gouenji","p":"ATA","t":"S","st":{"CHU":99,"DRI":88,"PAS":91,"DEF":74,"VEL":97,"FOL":90},"sk":[{"n":"Furacão de Fogo","t":"Ofensiva","e":"Fogo"},{"n":"Tempestade Explosiva","t":"Ofensiva","e":"Fogo"},{"n":"Tormenta de Fogo","t":"Ofensiva","e":"Fogo"}],"e":"Fogo","hr":"#d98a2a","sy":"pomp","sn":"#f1c9a5","bd":"#e8503a","eye":"#2a3a8a"},{"id":"yuuto-kidou","n":"Yuuto Kidou","p":"MEI","t":"S","st":{"CHU":91,"DRI":96,"PAS":95,"DEF":89,"VEL":93,"FOL":90},"sk":[{"n":"Bola Ilusão","t":"Drible","e":"Neutro"},{"n":"Pinguim Imperial nº 2","t":"Ofensiva","e":"Gelo"},{"n":"Zona Mortal 2","t":"Ofensiva","e":"Luz"}],"e":"Neutro","hr":"#c23a3a","sy":"wavy","sn":"#c68a5c","bd":"#ffd24a","eye":"#2a3a8a"},{"id":"terumi-afuro","n":"Terumi Afuro","p":"MEI","t":"S","st":{"CHU":89,"DRI":93,"PAS":96,"DEF":90,"VEL":92,"FOL":91},"sk":[{"n":"Tempo Celestial","t":"Drible","e":"Luz"},{"n":"Asas Celestiais","t":"Ofensiva","e":"Luz"},{"n":"Quebra Divina","t":"Ofensiva","e":"Luz"}],"e":"Luz","hr":"#e8642a","sy":"long","sn":"#c68a5c","bd":null,"eye":"#2a3a8a"},{"id":"shirou-fubuki","n":"Shirou Fubuki","p":"ATA","t":"A","st":{"CHU":91,"DRI":86,"PAS":77,"DEF":67,"VEL":80,"FOL":85},"sk":[{"n":"Vendaval Eterno","t":"Ofensiva","e":"Gelo"},{"n":"Lobo Lendário","t":"Ofensiva","e":"Gelo"},{"n":"Chão de Gelo","t":"Defensiva","e":"Gelo"}],"e":"Gelo","hr":"#aab4e6","sy":"long","sn":"#f1c9a5","bd":null,"eye":"#2a3a8a"},{"id":"ichirouta-kazemaru","n":"Ichirouta Kazemaru","p":"DEF","t":"A","st":{"CHU":64,"DRI":74,"PAS":81,"DEF":87,"VEL":77,"FOL":85},"sk":[{"n":"Deslize Veloz","t":"Drible","e":"Vento"},{"n":"Dança do Vento","t":"Drible","e":"Vento"},{"n":"Catavento de Fogo","t":"Ofensiva","e":"Fogo"}],"e":"Vento","hr":"#6b3a1a","sy":"long","sn":"#d9a273","bd":"#f4f6ff","eye":"#2a3a8a"},{"id":"heigorou-kabeyama","n":"Heigorou Kabeyama","p":"DEF","t":"A","st":{"CHU":67,"DRI":79,"PAS":73,"DEF":87,"VEL":84,"FOL":81},"sk":[{"n":"O Muro","t":"Defensiva","e":"Terra"},{"n":"A Montanha","t":"Defensiva","e":"Terra"},{"n":"Gol Relâmpago","t":"Ofensiva","e":"Raio"}],"e":"Terra","hr":"#e8642a","sy":"flat","sn":"#f1c9a5","bd":null,"eye":"#2a3a8a"},{"id":"ryuugo-someoka","n":"Ryuugo Someoka","p":"ATA","t":"A","st":{"CHU":85,"DRI":83,"PAS":75,"DEF":64,"VEL":82,"FOL":84},"sk":[{"n":"Impacto Dragão","t":"Ofensiva","e":"Fogo"},{"n":"Impacto Wyvern","t":"Ofensiva","e":"Raio"},{"n":"Matador de Dragões","t":"Ofensiva","e":"Fogo"}],"e":"Fogo","hr":"#6b3a1a","sy":"wavy","sn":"#c68a5c","bd":"#e8503a","eye":"#2a3a8a"},{"id":"kazuya-ichinose","n":"Kazuya Ichinose","p":"MEI","t":"A","st":{"CHU":82,"DRI":89,"PAS":84,"DEF":74,"VEL":83,"FOL":83},"sk":[{"n":"Dança das Chamas","t":"Defensiva","e":"Fogo"},{"n":"Chute Espiral","t":"Ofensiva","e":"Neutro"},{"n":"A Fênix","t":"Ofensiva","e":"Fogo"}],"e":"Fogo","hr":"#e8e8f0","sy":"flat","sn":"#f1c9a5","bd":"#ffd24a","eye":"#2a3a8a"},{"id":"kojirou-genda","n":"Kojirou Genda","p":"GOL","t":"A","st":{"CHU":65,"DRI":71,"PAS":79,"DEF":94,"VEL":71,"FOL":85},"sk":[{"n":"Escudo de Força","t":"Defensiva","e":"Metal"},{"n":"Escudo de Força Total","t":"Defensiva","e":"Luz"},{"n":"Presas Bestiais","t":"Defensiva","e":"Terra"}],"e":"Metal","hr":"#4a7ad8","sy":"flat","sn":"#f1c9a5","bd":"#e8503a","eye":"#2a3a8a"},{"id":"haruya-nagumo","n":"Haruya Nagumo","p":"ATA","t":"A","st":{"CHU":86,"DRI":79,"PAS":75,"DEF":68,"VEL":81,"FOL":81},"sk":[{"n":"Chama Atômica","t":"Ofensiva","e":"Fogo"},{"n":"Nevaca de Fogo","t":"Ofensiva","e":"Gelo"},{"n":"Ataque Incandescente","t":"Drible","e":"Fogo"}],"e":"Fogo","hr":"#4a7ad8","sy":"pomp","sn":"#f4d4b8","bd":"#f4f6ff","eye":"#2a3a8a"},{"id":"hiroto-kiyama","n":"Hiroto Kiyama","p":"ATA","t":"A","st":{"CHU":85,"DRI":86,"PAS":76,"DEF":72,"VEL":81,"FOL":77},"sk":[{"n":"Lâmina Meteoro","t":"Ofensiva","e":"Fogo"},{"n":"Queda Celestial","t":"Ofensiva","e":"Luz"},{"n":"Big Bang","t":"Ofensiva","e":"Cósmico"}],"e":"Fogo","hr":"#d98a2a","sy":"flat","sn":"#f4d4b8","bd":"#f4f6ff","eye":"#2a3a8a"},{"id":"yuuki-tachimukai","n":"Yuuki Tachimukai","p":"GOL","t":"B","st":{"CHU":57,"DRI":56,"PAS":70,"DEF":88,"VEL":68,"FOL":70},"sk":[{"n":"Mão Fantasma","t":"Defensiva","e":"Cósmico"},{"n":"Mão Demoníaca","t":"Defensiva","e":"Trevas"},{"n":"Mão Invencível","t":"Defensiva","e":"Luz"}],"e":"Cósmico","hr":"#e8e8f0","sy":"wavy","sn":"#f4d4b8","bd":null,"eye":"#2a3a8a"},{"id":"asuka-domon","n":"Asuka Domon","p":"DEF","t":"B","st":{"CHU":61,"DRI":61,"PAS":72,"DEF":80,"VEL":69,"FOL":80},"sk":[{"n":"Carrinho Mortal","t":"Defensiva","e":"Neutro"},{"n":"Corte Vulcânico","t":"Defensiva","e":"Fogo"},{"n":"A Fênix","t":"Ofensiva","e":"Fogo"}],"e":"Neutro","hr":"#e8e8f0","sy":"spiky","sn":"#f1c9a5","bd":"#ffd24a","eye":"#2a3a8a"},{"id":"jousuke-tsunami","n":"Jousuke Tsunami","p":"DEF","t":"B","st":{"CHU":55,"DRI":69,"PAS":66,"DEF":84,"VEL":74,"FOL":76},"sk":[{"n":"Impulso Tsunami","t":"Ofensiva","e":"Água"},{"n":"A Onda","t":"Defensiva","e":"Água"},{"n":"Torre Perfeita","t":"Defensiva","e":"Terra"}],"e":"Água","hr":"#d98a2a","sy":"flat","sn":"#f4d4b8","bd":"#e8503a","eye":"#2a3a8a"},{"id":"toramaru-utsunomiya","n":"Toramaru Utsunomiya","p":"ATA","t":"B","st":{"CHU":77,"DRI":69,"PAS":68,"DEF":56,"VEL":76,"FOL":67},"sk":[{"n":"Impulso Tigre","t":"Ofensiva","e":"Fogo"},{"n":"Espada Gladiadora","t":"Ofensiva","e":"Metal"},{"n":"Tempestade do Tigre","t":"Ofensiva","e":"Fogo"}],"e":"Fogo","hr":"#f2c94c","sy":"spiky","sn":"#f1c9a5","bd":null,"eye":"#2a3a8a"},{"id":"fuusuke-suzuno","n":"Fuusuke Suzuno","p":"ATA","t":"B","st":{"CHU":73,"DRI":74,"PAS":69,"DEF":63,"VEL":72,"FOL":71},"sk":[{"n":"Impacto do Norte","t":"Ofensiva","e":"Gelo"},{"n":"Nevaca de Fogo","t":"Ofensiva","e":"Gelo"},{"n":"Barreira de Gelo","t":"Defensiva","e":"Gelo"}],"e":"Gelo","hr":"#1b1f3a","sy":"pomp","sn":"#f1c9a5","bd":null,"eye":"#2a3a8a"},{"id":"paolo-bianchi","n":"Paolo Bianchi","p":"ATA","t":"B","st":{"CHU":75,"DRI":72,"PAS":67,"DEF":60,"VEL":71,"FOL":73},"sk":[{"n":"Espada de Odin","t":"Ofensiva","e":"Raio"},{"n":"Contra-Ataque Catenaccio","t":"Passe","e":"Neutro"},{"n":"Drible Meteoro","t":"Drible","e":"Fogo"}],"e":"Raio","hr":"#e8642a","sy":"long","sn":"#d9a273","bd":"#e8503a","eye":"#2a3a8a"},{"id":"mark-kruger","n":"Mark Kruger","p":"MEI","t":"B","st":{"CHU":70,"DRI":77,"PAS":83,"DEF":64,"VEL":75,"FOL":77},"sk":[{"n":"Impulso Unicórnio","t":"Ofensiva","e":"Luz"},{"n":"Grande Fênix","t":"Ofensiva","e":"Fogo"},{"n":"Escudo Ícaro","t":"Drible","e":"Fogo"}],"e":"Luz","hr":"#4a7ad8","sy":"flat","sn":"#f1c9a5","bd":null,"eye":"#2a3a8a"},{"id":"akio-fudou","n":"Akio Fudou","p":"MEI","t":"B","st":{"CHU":67,"DRI":70,"PAS":81,"DEF":63,"VEL":75,"FOL":75},"sk":[{"n":"Zona Mortal / Campo Mortal","t":"Drible","e":"Luz"},{"n":"Pinguim Imperial nº 3","t":"Ofensiva","e":"Gelo"},{"n":"Armadilha do Deslizamento","t":"Defensiva","e":"Terra"}],"e":"Luz","hr":"#e8e8f0","sy":"long","sn":"#f4d4b8","bd":null,"eye":"#2a3a8a"},{"id":"teppei-kurimatsu","n":"Teppei Kurimatsu","p":"DEF","t":"C","st":{"CHU":43,"DRI":49,"PAS":54,"DEF":74,"VEL":58,"FOL":69},"sk":[{"n":"Acelerador Turbo","t":"Drible","e":"Neutro"},{"n":"Drible Ilusório","t":"Drible","e":"Neutro"},{"n":"Chute Cometa","t":"Ofensiva","e":"Luz"}],"e":"Neutro","hr":"#d98a2a","sy":"wavy","sn":"#c68a5c","bd":null,"eye":"#2a3a8a"},{"id":"shinichi-handa","n":"Shinichi Handa","p":"MEI","t":"C","st":{"CHU":63,"DRI":66,"PAS":68,"DEF":53,"VEL":65,"FOL":64},"sk":[{"n":"Giro Atômico","t":"Ofensiva","e":"Raio"},{"n":"Faísca Zigue-Zague","t":"Drible","e":"Raio"},{"n":"Estrela Cadente","t":"Ofensiva","e":"Luz"}],"e":"Raio","hr":"#1b1f3a","sy":"pomp","sn":"#f1c9a5","bd":"#e8503a","eye":"#2a3a8a"},{"id":"sakichi-shishido","n":"Sakichi Shishido","p":"MEI","t":"C","st":{"CHU":61,"DRI":61,"PAS":69,"DEF":55,"VEL":66,"FOL":68},"sk":[{"n":"Chute Explosivo","t":"Ofensiva","e":"Fogo"},{"n":"Bola Falsa","t":"Drible","e":"Neutro"},{"n":"Confusão","t":"Defensiva","e":"Neutro"}],"e":"Fogo","hr":"#5a9a4a","sy":"spiky","sn":"#f1c9a5","bd":"#f4f6ff","eye":"#2a3a8a"},{"id":"yuuya-kogure","n":"Yuuya Kogure","p":"DEF","t":"C","st":{"CHU":44,"DRI":50,"PAS":53,"DEF":71,"VEL":56,"FOL":71},"sk":[{"n":"Ciclone Sônico","t":"Defensiva","e":"Vento"},{"n":"Torre Perfeita","t":"Defensiva","e":"Terra"},{"n":"Giro das Sombras","t":"Drible","e":"Sombra"}],"e":"Vento","hr":"#6b3a1a","sy":"flat","sn":"#f4d4b8","bd":null,"eye":"#2a3a8a"}];
+const TIERC = { S: ['#ffd24a', '#ff9d1a'], A: ['#c88aff', '#7a3ad8'], B: ['#5db3ff', '#2d62c8'], C: ['#a8d8b0', '#4a9a6a'] };
+const COST = { S: 24, A: 16, B: 10, C: 6 };
+const BUDGET = 150;
+const POSF = { GOL: 'Goleiro', DEF: 'Defensor', MEI: 'Meio-campo', ATA: 'Atacante' };
+const SLOTDEF = [
+  { p: 'GOL', x: 182, y: 420 },
+  { p: 'DEF', x: 22, y: 304 }, { p: 'DEF', x: 130, y: 322 }, { p: 'DEF', x: 238, y: 322 }, { p: 'DEF', x: 346, y: 304 },
+  { p: 'MEI', x: 62, y: 184 }, { p: 'MEI', x: 182, y: 200 }, { p: 'MEI', x: 302, y: 184 },
+  { p: 'ATA', x: 62, y: 62 }, { p: 'ATA', x: 182, y: 40 }, { p: 'ATA', x: 302, y: 62 },
+  { p: 'RES' }, { p: 'RES' }, { p: 'RES' }
+];
+const STATK = [['CHU', 'Chute'], ['DRI', 'Drible'], ['PAS', 'Passe'], ['DEF', 'Defesa'], ['VEL', 'Veloc.'], ['FOL', 'Fôlego']];
+const TIPOC = { Ofensiva: '#ff7a70', Defensiva: '#5db3ff', Drible: '#ffd24a', Passe: '#5be0a0' };
+const ovrOf = c => Math.round(STATK.reduce((a, k) => a + c.st[k[0]], 0) / 6);
+const imgs = {};
+const artOf = c => ARTS[c.id] || null;
+const look = c => imgs[c.id] || (imgs[c.id] = spr({ hr: c.hr, sk: c.sn, style: c.sy, band: c.bd, eye: c.eye, side: 'home', pos: c.p === 'GOL' ? 'GK' : 'ATA' }));
+
+class Component extends DCLogic {
+  state = { sel: 'shuuya-gouenji', fp: 'TODOS', ft: null, slots: Array(14).fill(null), note: '' };
+
+  canAfford(c, slots) { return slots.reduce((a, id) => a + (id ? COST[POOL.find(x => x.id === id).t] : 0), 0) + COST[c.t] <= BUDGET; }
+  freeSlot(c, slots) {
+    let i = SLOTDEF.findIndex((d, k) => d.p === c.p && !slots[k]);
+    if (i < 0) i = SLOTDEF.findIndex((d, k) => d.p === 'RES' && !slots[k]);
+    return i;
+  }
+  recruit(id) {
+    const c = POOL.find(x => x.id === id), sl = this.state.slots.slice();
+    if (sl.includes(id)) return;
+    const i = this.freeSlot(c, sl);
+    if (i < 0) { this.setState({ note: 'Sem vaga para ' + POSF[c.p] + ' e reservas cheias.' }); return; }
+    if (!this.canAfford(c, sl)) { this.setState({ note: 'Pontos insuficientes. Remova alguém ou escolha um tier menor.' }); return; }
+    sl[i] = id; this.setState({ slots: sl, note: '' });
+  }
+  remove(i) { const sl = this.state.slots.slice(); sl[i] = null; this.setState({ slots: sl, note: '' }); }
+  auto() {
+    const sl = this.state.slots.slice();
+    for (let i = 0; i < SLOTDEF.length; i++) {
+      if (sl[i]) continue;
+      const left = sl.filter((v, k) => !v && k >= i).length;
+      const used = sl.reduce((a, id) => a + (id ? COST[POOL.find(x => x.id === id).t] : 0), 0);
+      const cap = Math.ceil((BUDGET - used) / left) + 3;
+      const free = POOL.filter(c => !sl.includes(c.id) && (SLOTDEF[i].p === 'RES' || c.p === SLOTDEF[i].p) && used + COST[c.t] <= BUDGET);
+      const ok = free.filter(c => COST[c.t] <= cap).sort((a, b) => ovrOf(b) - ovrOf(a));
+      const pick = ok[0] || free.sort((a, b) => COST[a.t] - COST[b.t])[0];
+      if (pick) sl[i] = pick.id;
+    }
+    this.setState({ slots: sl, note: '' });
+  }
+
+  renderVals() {
+    const s = this.state, me = this;
+    const used = s.slots.reduce((a, id) => a + (id ? COST[POOL.find(x => x.id === id).t] : 0), 0);
+    const n = s.slots.filter(Boolean).length;
+    const posF = ['TODOS', 'GOL', 'DEF', 'MEI', 'ATA'].map(p => ({ label: p, cls: s.fp === p ? 'on' : '', pick: () => me.setState({ fp: p }) }));
+    const tierF = ['S', 'A', 'B', 'C'].map(t => ({ label: t, cls: s.ft === t ? 'on' : '', pick: () => me.setState({ ft: s.ft === t ? null : t }) }));
+    const rank = { S: 0, A: 1, B: 2, C: 3 };
+    const list = POOL.filter(c => (s.fp === 'TODOS' || c.p === s.fp) && (!s.ft || c.t === s.ft)).sort((a, b) => rank[a.t] - rank[b.t] || ovrOf(b) - ovrOf(a));
+    const cards = list.map(c => {
+      const got = s.slots.includes(c.id), cant = !got && !me.canAfford(c, s.slots);
+      return { name: c.n, tier: c.t, pos: c.p, ovr: ovrOf(c), cost: COST[c.t], img: artOf(c) || look(c).pimg, imgCls: artOf(c) ? 'splash' : '', got, cls: (s.sel === c.id ? 'on ' : '') + (got ? 'got ' : '') + (cant ? 'cant' : ''),
+        style: '--tc:' + TIERC[c.t][0] + ';--tc2:' + TIERC[c.t][1] + ';', pick: () => me.setState({ sel: c.id, note: '' }) };
+    });
+    const c = POOL.find(x => x.id === s.sel) || POOL[0];
+    const got = s.slots.indexOf(c.id);
+    const col = v => 'color:' + (v >= 85 ? '#ffd24a' : v >= 75 ? '#5be0a0' : v >= 65 ? '#5db3ff' : '#aab4d6') + ';';
+    const cur = { name: c.n, tier: c.t, posFull: POSF[c.p], elem: c.e, ovr: ovrOf(c), big: artOf(c) || look(c).img, bigCls: artOf(c) ? 'splash' : '', artLabel: artOf(c) ? 'SPLASH ART' : 'PIXEL ART (SEM SPLASH)', tag: artOf(c) ? 'SPLASH ART VINCULADA' : 'SEM SPLASH · ESPAÇO PARA PNG TRANSPARENTE ~768×1024',
+      stats: STATK.map(k => ({ k: k[1].toUpperCase(), v: c.st[k[0]], style: '--w:' + c.st[k[0]] + '%;--c:' + (c.st[k[0]] >= 85 ? '#ffd24a' : c.st[k[0]] >= 75 ? '#5be0a0' : c.st[k[0]] >= 65 ? '#5db3ff' : '#8a96c0') + ';', col: col(c.st[k[0]]) })),
+      skills: c.sk.map(k => ({ n: k.n, t: k.t.toUpperCase(), e: k.e, style: '--c:' + TIPOC[k.t] + ';' })) };
+    let btnLabel, btnCls = '', btnAct;
+    if (got >= 0) { btnLabel = 'REMOVER DO TIME'; btnCls = 'rm'; btnAct = () => me.remove(got); }
+    else { btnLabel = 'RECRUTAR · ' + COST[c.t] + ' PTS'; btnAct = () => me.recruit(c.id); if (!me.canAfford(c, s.slots) || me.freeSlot(c, s.slots) < 0) btnCls = 'no'; }
+    const mk = (d, i) => {
+      const id = s.slots[i], p = id ? POOL.find(x => x.id === id) : null;
+      const hl = !p && (d.p === c.p || d.p === 'RES') && got < 0;
+      return { filled: !!p, empty: !p, label: d.p === 'RES' ? 'RES' : d.p, img: p ? (artOf(p) || look(p).pimg) : '', imgCls: p && artOf(p) ? 'splash' : '', tier: p ? p.t : '', name: p ? p.n.split(' ').slice(-1)[0] : '',
+        cls: (p ? 'f ' : '') + (hl ? 'hl' : ''), style: (d.p === 'RES' ? '' : 'left:' + d.x + 'px;top:' + d.y + 'px;') + (p ? '--tc:' + TIERC[p.t][0] + ';' : ''),
+        pick: () => { if (p) { me.setState({ sel: p.id }); } else if (got < 0) me.recruit(c.id); } };
+    };
+    const slots = SLOTDEF.map(mk).slice(0, 11), subs = SLOTDEF.map(mk).slice(11);
+    const team = s.slots.filter(Boolean).map(id => POOL.find(x => x.id === id));
+    const sumOvr = team.length ? Math.round(team.reduce((a, x) => a + ovrOf(x), 0) / team.length) : 0;
+    const top = team.filter(x => x.t === 'S' || x.t === 'A').length;
+    const full = n === 14;
+    return {
+      hdr: { sub: 'Escolha 14 atletas dentro do orçamento. Tier maior custa mais pontos.', used, total: BUDGET, bar: 'width:' + Math.min(100, used / BUDGET * 100).toFixed(1) + '%;', warn: used > BUDGET * .9 ? 'warn' : '' },
+      posF, tierF, cards, poolCount: list.length, cur, dstyle: '--tc:' + TIERC[c.t][0] + ';--tc2:' + TIERC[c.t][1] + ';', note: s.note, btnLabel, btnCls, btnAct,
+      slots, subs, sum: { ovr: sumOvr || '—', n, top },
+      finCls: full ? '' : 'no', finLabel: full ? 'CONFIRMAR TIME ▶' : 'FALTAM ' + (14 - n) + ' ATLETAS', finish: () => {},
+      auto: () => me.auto(), clear: () => me.setState({ slots: Array(14).fill(null), note: '' })
+    };
+  }
+}
+</script>
+</body>
+</html>

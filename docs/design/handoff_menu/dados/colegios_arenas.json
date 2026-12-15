@@ -1,0 +1,138 @@
+{
+ "colegios": [
+  {
+   "id": "est",
+   "name": "Escola Estrela",
+   "abbr": "EST",
+   "form": "4-3-3",
+   "c1": "#d9382e",
+   "motto": "Nenhuma estrela brilha sozinha!",
+   "tac": "Formação Relâmpago",
+   "stars": "Kael, Bruno"
+  },
+  {
+   "id": "cas",
+   "name": "Colégio Cascata",
+   "abbr": "CAS",
+   "form": "4-2-3-1",
+   "c1": "#2b66c8",
+   "motto": "Flua como a água, domine o ritmo!",
+   "tac": "Espiral da Maré",
+   "stars": "Marina, Léo"
+  },
+  {
+   "id": "pic",
+   "name": "Instituto Pico Branco",
+   "abbr": "PIC",
+   "form": "3-5-2",
+   "c1": "#2a3f8a",
+   "motto": "Frieza absoluta, precisão letal.",
+   "tac": "Armadilha Polar",
+   "stars": "Yuri, Clara, Otto"
+  },
+  {
+   "id": "trv",
+   "name": "Academia Trovão",
+   "abbr": "TRV",
+   "form": "4-4-2",
+   "c1": "#7a3ad8",
+   "motto": "Quebre a defesa com um único raio!",
+   "tac": "Tempestade de Pressão",
+   "stars": "Dante, Tarik, Max"
+  },
+  {
+   "id": "cus",
+   "name": "Seleção Estelar",
+   "abbr": "SEL",
+   "form": "4-3-3",
+   "c1": "#c98a12",
+   "motto": "Time customizado com os melhores atletas.",
+   "tac": "Formação Relâmpago",
+   "stars": "Cap 38/38",
+   "custom": true
+  }
+ ],
+ "arenas": [
+  {
+   "id": "campo",
+   "nome": "Campo da Escola Estrela",
+   "tag": "100% gramado clássico",
+   "regra": "Campo equilibrado, sem penalidades de terreno.",
+   "fundoCss": "linear-gradient(#7fd0f2 0 28%,transparent 28%),repeating-linear-gradient(90deg,#5ec062 0 24px,#6ccf70 24px 48px)"
+  },
+  {
+   "id": "floresta",
+   "nome": "Floresta das Cachoeiras",
+   "tag": "Poças d'água no meio-campo",
+   "regra": "Poças: +1 de movimento, Passe Rasteiro -25%, Lançar ignora, Bosque/Vento +10%.",
+   "fundoCss": "radial-gradient(ellipse at 40% 60%,#4aa8e8 0 16%,transparent 17%),radial-gradient(ellipse at 66% 66%,#4aa8e8 0 12%,transparent 13%),linear-gradient(#2f7a3a 0 30%,transparent 30%),#4aa84f"
+  },
+  {
+   "id": "praia",
+   "nome": "Praia das Ondas",
+   "tag": "Areia fofa + evento de maré",
+   "regra": "Bordas Y=0/8 são areia fofa (-1 MOV, +15% aéreos). Maré nas rodadas 4, 8 e 11 firma Y=8 (+10% passe).",
+   "fundoCss": "linear-gradient(#3aa6e0 0 34%,#8fd4f0 34% 42%,#f0d9a0 42%)"
+  },
+  {
+   "id": "gelo",
+   "nome": "Arena Glacial do Pico Branco",
+   "tag": "Placas de gelo centrais",
+   "regra": "Gelo (X=5..10, Y=2..6): desliza +1 casa, Passe Rasteiro +2 casas, Desarme -10% (erro atordoa).",
+   "fundoCss": "repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 8px,transparent 8px 18px),linear-gradient(#cfeeff,#8fd0f0)"
+  },
+  {
+   "id": "cratera",
+   "nome": "Cratera do Trovão",
+   "tag": "4 núcleos de energia",
+   "regra": "Terminar a ação em (3,2)/(3,6)/(12,2)/(12,6): +3 Espírito e +15% Hissatsu Fogo/Vento (-1 Fôlego).",
+   "fundoCss": "radial-gradient(circle at 25% 30%,#ffd24a 0 7%,#ff7a1a 8% 14%,transparent 15%),radial-gradient(circle at 75% 30%,#ffd24a 0 7%,#ff7a1a 8% 14%,transparent 15%),radial-gradient(circle at 25% 72%,#ffd24a 0 7%,#ff7a1a 8% 14%,transparent 15%),radial-gradient(circle at 75% 72%,#ffd24a 0 7%,#ff7a1a 8% 14%,transparent 15%),#4a2c24"
+  }
+ ],
+ "menu": [
+  {
+   "id": "quick",
+   "label": "PARTIDA RÁPIDA",
+   "sub": ""
+  },
+  {
+   "id": "cup",
+   "label": "MINI-COPA",
+   "sub": "3 jogos"
+  },
+  {
+   "id": "puz",
+   "label": "PUZZLES",
+   "sub": "3 desafios"
+  },
+  {
+   "id": "gal",
+   "label": "HISSATSU",
+   "sub": "28 técnicas"
+  },
+  {
+   "id": "pvp",
+   "label": "PVP ONLINE",
+   "sub": "link / código"
+  },
+  {
+   "id": "team",
+   "label": "MEU TIME",
+   "sub": "38/38"
+  }
+ ],
+ "hissatsuExemplos": [
+  "Arrancada Flamejante",
+  "Furacão Carmesim",
+  "Chute Meteoro",
+  "Punho do Guardião",
+  "Corte Ventania",
+  "Escudo de Pedra",
+  "Barreira Verde",
+  "Chama Guardiã",
+  "Passe Cipó",
+  "Raiz Veloz",
+  "Drible Brasa",
+  "Chute Rastilho"
+ ]
+}

@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Menu principal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+button{font-family:inherit;color:inherit;cursor:pointer;margin:0;padding:0}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.app{--gold:#ffd24a;--ink:#0b1536;--mute:#b4c2e4;--line:#3a56a5}
+.app svg,.app img{display:block}
+.sea{position:absolute;inset:0;background:linear-gradient(#46b4ea,#1f6fba)}
+.waves{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 44px,rgba(255,255,255,.13) 44px 48px),repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 40px,transparent 40px 120px);animation:drift 14s linear infinite}
+.win{position:absolute;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 14px,transparent 14px 28px),linear-gradient(#1a3a8a,#0a1640);border:4px solid #f4f6ff;border-radius:6px;box-shadow:inset 0 0 0 3px #2c4a9c,0 0 0 4px #0b1536,0 12px 0 rgba(0,0,0,.28);color:#fff}
+.win::before{content:'';position:absolute;left:-10px;top:-10px;width:26px;height:26px;background:var(--gold);clip-path:polygon(0 0,100% 0,0 100%)}
+.win::after{content:'';position:absolute;right:-10px;bottom:-10px;width:26px;height:26px;background:var(--gold);clip-path:polygon(100% 0,100% 100%,0 100%)}
+.wt{position:absolute;left:24px;top:-16px;padding:0 16px;height:26px;transform:skewX(-14deg);border-radius:3px;box-shadow:3px 3px 0 #9a5a00;background:var(--gold);color:#1a1200;border:3px solid var(--ink);font-family:'Pixelify Sans',monospace;font-size:17px;font-weight:700;letter-spacing:.06em;display:flex;align-items:center;z-index:2}
+.px{font-family:'Pixelify Sans',monospace}
+
+/* logo */
+.logo{position:absolute;left:60px;top:44px;width:640px}
+.logo .bolt{position:absolute;left:-4px;top:2px}
+.logo h1{margin:0 0 0 70px;font-family:'Pixelify Sans',monospace;font-size:92px;line-height:.95;font-style:italic;font-weight:700;color:#fff;text-shadow:5px 5px 0 #c2410c,-2px -2px 0 #7a1d00,0 0 30px rgba(255,160,40,.7)}
+.logo h2{margin:8px 0 0 70px;display:inline-block;padding:2px 16px;background:var(--gold);color:#1a1200;font-family:'Pixelify Sans',monospace;font-size:26px;letter-spacing:.2em;transform:skewX(-14deg);box-shadow:3px 3px 0 #9a5a00}
+.logo p{margin:12px 0 0 70px;font-size:15px;font-weight:600;letter-spacing:.06em;color:#eaf4ff;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+
+/* menu */
+.mainw{left:60px;top:300px;width:600px;padding:30px 18px 16px}
+.mi{position:relative;display:grid;grid-template-columns:26px 36px 1fr auto;align-items:center;gap:6px;width:100%;height:60px;padding:0 14px 0 6px;background:transparent;border:0;border-radius:4px;text-align:left;font-family:'Pixelify Sans',monospace;font-size:28px;font-weight:500;color:#fff}
+.mi .cur{visibility:hidden;color:var(--gold);font-style:normal;font-size:20px}
+.mi b{color:var(--gold);font-weight:700}
+.mi em{font-style:normal;font-family:'Chakra Petch',sans-serif;font-size:15px;font-weight:600;color:#cfdbf7}
+.mi:hover{background:rgba(255,210,74,.14)}
+.mi.on{background:linear-gradient(90deg,#ffd24a,#ff9d1a 75%,rgba(255,157,26,0));color:#1a1200}
+.mi.on b,.mi.on em{color:#1a1200}
+.mi:hover .cur,.mi.on .cur{visibility:visible}
+.mi.hot{box-shadow:inset 0 0 0 0}
+
+/* palco */
+.stage{position:absolute;left:30px;top:716px;width:660px;height:350px}
+.school{position:absolute;left:-250px;top:0;width:660px;height:201px;background-size:1920px 201px;background-repeat:no-repeat;background-position:-270px 0;image-rendering:pixelated}
+.grass{position:absolute;left:0;top:172px;width:660px;height:120px;border-radius:18px;background:repeating-linear-gradient(90deg,#5ec062 0 66px,#6ccf70 66px 132px);border:4px solid #3f9a47;box-shadow:0 0 0 12px #f0d9a0,0 22px 0 8px #8a5a34}
+.hero{position:absolute;image-rendering:pixelated;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
+.fl{position:absolute;width:150px;height:170px;border-radius:50% 50% 45% 45%;background:radial-gradient(ellipse at 50% 78%,#fff2a0 0 16%,#ffb02a 34%,#ff5a1a 58%,transparent 72%);filter:blur(1px);animation:flick .45s ease-in-out infinite alternate}
+.wd{position:absolute;width:150px;height:170px;border-radius:50%;border:6px solid rgba(190,240,255,.7);border-left-color:transparent;border-bottom-color:transparent;animation:spin 1.2s linear infinite}
+.ball{position:absolute;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#1b1b2b 0 26%,transparent 28%),#fff;border:3px solid var(--ink)}
+
+/* painel */
+.panel{left:740px;top:50px;width:1130px;height:980px;padding:38px 28px 24px;display:flex;flex-direction:column;gap:16px}
+.steps{display:flex;gap:10px}
+.st{flex:1;height:54px;border-radius:6px;background:#12245c;border:3px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 16px;font-size:17px;font-weight:700;color:#cfdbf7;text-align:left}
+.st i{font-style:normal;width:32px;height:32px;border-radius:6px;background:#26418c;display:grid;place-items:center;font-family:'Pixelify Sans',monospace;font-size:20px;color:#fff}
+.st small{display:block;font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.08em}
+.st.on{background:linear-gradient(180deg,#ffd250,#f08a0c);border-color:#fff3c0;color:#1a1200}
+.st.on i{background:#1a1200;color:var(--gold)}
+.st.on small{color:#5a3a00}
+.st.done i{background:#2f9a5a}
+.ptitle{font-family:'Pixelify Sans',monospace;font-size:34px;color:var(--gold);letter-spacing:.04em;line-height:1}
+.ptitle small{font-family:'Chakra Petch',sans-serif;font-size:16px;color:var(--mute);letter-spacing:0;margin-left:14px;font-weight:600}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.sc{position:relative;height:250px;border-radius:8px;background:linear-gradient(#162a66,#0c1a42);border:4px solid #2c4a9c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;text-align:center}
+.sc:hover{border-color:#8fb0ff;transform:translateY(-3px)}
+.sc.on{border-color:var(--gold);background:linear-gradient(#27449a,#12245c);box-shadow:0 0 0 3px rgba(255,210,74,.35),0 10px 0 rgba(0,0,0,.3)}
+.sc.off{opacity:.45;cursor:not-allowed}
+.sc.off:hover{border-color:#2c4a9c;transform:none}
+.crest{position:relative;width:92px;height:106px}
+.crest i{position:absolute;display:block;clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)}
+.crest .o{inset:0;background:#fff}
+.crest .m{inset:5px;background:var(--c1)}
+.crest .h{left:5px;right:5px;top:5px;height:40%;background:rgba(255,255,255,.18);clip-path:none}
+.crest b{position:absolute;left:0;right:0;top:24px;text-align:center;font-family:'Pixelify Sans',monospace;font-size:30px;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.4);z-index:2}
+.sc .nm{font-size:19px;font-weight:700;line-height:1.1}
+.fm{padding:2px 12px;border-radius:5px;font-family:'Pixelify Sans',monospace;font-size:20px;font-weight:700;color:#fff;background:var(--c1);border:2px solid rgba(255,255,255,.7)}
+.badge{position:absolute;top:-10px;right:-8px;background:var(--gold);color:#1a1200;border:3px solid var(--ink);border-radius:6px;padding:0 8px;font-size:12px;font-weight:700;letter-spacing:.1em}
+.ac{position:relative;height:250px;border-radius:8px;background:#0c1a42;border:4px solid #2c4a9c;overflow:hidden;text-align:left;display:flex;flex-direction:column}
+.ac:hover{border-color:#8fb0ff;transform:translateY(-3px)}
+.ac.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,210,74,.35),0 10px 0 rgba(0,0,0,.3)}
+.ac .th{height:130px;position:relative}
+.ac .tx{padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.ac .nm{font-size:17px;font-weight:700;line-height:1.1}
+.ac .tg{font-size:13px;font-weight:600;color:var(--gold)}
+.vs{display:flex;align-items:center;justify-content:center;gap:40px;height:150px;border-radius:8px;background:rgba(7,13,40,.55);border:3px solid #24407f}
+.vs .t{display:flex;align-items:center;gap:16px}
+.vs .t .crest{width:72px;height:83px}
+.vs .t .crest b{font-size:24px;top:18px}
+.vs .t div{font-size:22px;font-weight:700;line-height:1.1}
+.vs .t small{display:block;font-size:13px;color:var(--mute);font-weight:600;letter-spacing:.1em}
+.vs .x{font-family:'Pixelify Sans',monospace;font-size:54px;font-style:italic;color:var(--gold);text-shadow:4px 4px 0 #7a3b00}
+.vs .ar{display:flex;align-items:center;gap:12px;padding-left:36px;border-left:3px solid #24407f;font-size:15px;font-weight:600}
+.vs .ar i{width:96px;height:64px;border-radius:6px;border:3px solid #fff;display:block}
+.vs .ar small{display:block;color:var(--mute);font-size:12px;letter-spacing:.1em}
+.detail{min-height:112px;border-radius:8px;background:rgba(7,13,40,.55);border:3px solid #24407f;padding:14px 20px;display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-content:start;font-size:16px}
+.detail .dt{grid-column:1 / span 2;font-family:'Pixelify Sans',monospace;font-size:24px;color:var(--gold)}
+.detail .k{color:var(--gold);font-weight:700;font-size:13px;letter-spacing:.12em;padding-top:2px}
+.detail .v{color:#eaf0ff;line-height:1.3}
+.chips{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700;color:var(--mute);letter-spacing:.1em}
+.chip{height:40px;padding:0 18px;border-radius:6px;background:#17284f;border:3px solid var(--line);font-size:16px;font-weight:700;letter-spacing:0}
+.chip:hover{border-color:var(--gold)}
+.chip.on{background:var(--gold);color:#1a1200;border-color:#fff3c0}
+.bar{margin-top:auto;display:flex;align-items:center;gap:14px;padding-top:6px}
+.bar .sum{flex:1;font-size:16px;color:#d6e0fa;font-weight:600}
+.bar .sum b{color:var(--gold)}
+.btn{height:64px;padding:0 26px;border-radius:8px;border:3px solid var(--line);background:#17284f;font-size:19px;font-weight:700}
+.btn:hover{border-color:var(--gold)}
+.btn.go{height:72px;padding:0 40px;border:4px solid #fff3c0;background:linear-gradient(180deg,#ffd250,#f08a0c);color:#1a1200;font-family:'Pixelify Sans',monospace;font-size:30px;letter-spacing:.04em;box-shadow:0 6px 0 #9a5a00,0 12px 22px rgba(242,154,18,.4)}
+.btn.go:active{transform:translateY(4px);box-shadow:0 2px 0 #9a5a00}
+.btn.go:hover{filter:brightness(1.06)}
+.list{display:flex;flex-direction:column;gap:12px}
+.row{display:grid;grid-template-columns:64px 1fr auto;gap:18px;align-items:center;min-height:96px;padding:12px 20px;border-radius:8px;background:rgba(7,13,40,.55);border:3px solid #24407f}
+.row .n{width:56px;height:56px;border-radius:8px;background:#26418c;display:grid;place-items:center;font-family:'Pixelify Sans',monospace;font-size:30px;color:var(--gold)}
+.row h4{margin:0;font-size:22px;line-height:1.1}
+.row p{margin:4px 0 0;font-size:15px;color:#cfdbf7}
+.row.lock{opacity:.55}
+.tagd{padding:2px 12px;border-radius:5px;font-size:13px;font-weight:700;letter-spacing:.1em;color:#08101f}
+.gal{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.gt{position:relative;height:130px;border-radius:6px;border:3px solid #2c4a9c;background-size:cover;background-position:center;overflow:hidden;text-align:left}
+.gt:hover{border-color:var(--gold)}
+.gt .sh{position:absolute;inset:0;background:linear-gradient(0deg,rgba(7,13,40,.92) 22%,rgba(7,13,40,0) 70%)}
+.gt span{position:absolute;left:6px;right:6px;bottom:4px;font-size:12px;font-weight:700;line-height:1.1}
+.gt b{position:absolute;left:6px;top:4px;font-family:'Pixelify Sans',monospace;font-size:18px;color:var(--gold);text-shadow:2px 2px 0 #000}
+.code{height:64px;padding:0 24px;border-radius:8px;background:#0a1230;border:3px solid var(--line);font-family:'Pixelify Sans',monospace;font-size:34px;letter-spacing:.14em;color:#fff;display:flex;align-items:center}
+.hint{font-size:16px;color:#cfdbf7;line-height:1.4}
+@keyframes drift{from{background-position:0 0,0 0}to{background-position:0 48px,120px 0}}
+@keyframes flick{from{transform:scale(.92,.96)}to{transform:scale(1.06,1.08)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div class="app" style="width:1920px;height:1080px;position:relative;overflow:hidden;background:#1f6fba;font-family:'Chakra Petch',system-ui,sans-serif;color:#f2f6ff">
+  <div class="sea"></div><div class="waves"></div>
+
+  <!-- palco: escola e heróis -->
+  <div class="stage">
+    <div class="school" style="background-image:url(/_blob/a6c1b65e01995f4138af94aa6eb1d210)"></div>
+    <div class="grass"></div>
+    <i class="fl" style="left:70px;top:70px"></i>
+    <img class="hero" src="{{hero.kael}}" width="138" height="203" style="left:86px;top:74px" alt="">
+    <i class="ball" style="left:226px;top:250px"></i>
+    <i class="wd" style="left:430px;top:66px"></i>
+    <img class="hero" src="{{hero.marina}}" width="138" height="203" style="left:446px;top:74px;transform:scaleX(-1)" alt="">
+  </div>
+
+  <!-- logo -->
+  <div class="logo">
+    <svg class="bolt" width="64" height="100" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#ffd24a" stroke="#7a3b00" stroke-width="1.2" stroke-linejoin="round"/></svg>
+    <h1>RAIO TÁTICO</h1>
+    <h2>LIGA ESTELAR</h2>
+    <p>Futebol tático 11v11 em turnos simultâneos</p>
+  </div>
+
+  <!-- menu principal -->
+  <div class="win mainw">
+    <div class="wt">MENU</div>
+    <sc-for list="{{menu}}" as="m" hint-placeholder-count="6">
+      <button class="mi {{m.cls}}" onClick="{{m.onPick}}">
+        <i class="cur">▶</i><b>{{m.no}}</b><span>{{m.label}}</span><em>{{m.sub}}</em>
+      </button>
+    </sc-for>
+  </div>
+
+  <!-- painel: PARTIDA RÁPIDA -->
+  <sc-if value="{{pQuick}}" hint-placeholder-val="{{ true }}">
+    <div class="win panel">
+      <div class="wt">PARTIDA RÁPIDA</div>
+      <div class="steps">
+        <sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+          <button class="st {{s.cls}}" onClick="{{s.onPick}}"><i>{{s.n}}</i><span>{{s.label}}<small>{{s.sub}}</small></span></button>
+        </sc-for>
+      </div>
+      <div class="ptitle">{{title}}<small>{{titleSub}}</small></div>
+
+      <sc-if value="{{showSchools}}" hint-placeholder-val="{{ true }}">
+        <div class="grid5">
+          <sc-for list="{{schools}}" as="c" hint-placeholder-count="5">
+            <button class="sc {{c.cls}}" style="--c1:{{c.c1}}" onClick="{{c.onPick}}">
+              <sc-if value="{{c.badge}}"><span class="badge">{{c.badge}}</span></sc-if>
+              <span class="crest"><i class="o"></i><i class="m"></i><i class="h"></i><b>{{c.abbr}}</b></span>
+              <span class="nm">{{c.name}}</span>
+              <span class="fm">{{c.form}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{showArenas}}" hint-placeholder-val="{{ false }}">
+        <div class="grid5">
+          <sc-for list="{{arenas}}" as="a" hint-placeholder-count="5">
+            <button class="ac {{a.cls}}" onClick="{{a.onPick}}">
+              <span class="th" style="background:{{a.bg}}"></span>
+              <span class="tx"><span class="nm">{{a.name}}</span><span class="tg">{{a.tag}}</span></span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <div class="detail">
+        <div class="dt">{{detail.title}}</div>
+        <span class="k">{{detail.k1}}</span><span class="v">{{detail.v1}}</span>
+        <sc-if value="{{detail.has2}}" hint-placeholder-val="{{ true }}"><span class="k">{{detail.k2}}</span><span class="v">{{detail.v2}}</span></sc-if>
+        <sc-if value="{{detail.has3}}" hint-placeholder-val="{{ true }}"><span class="k">{{detail.k3}}</span><span class="v">{{detail.v3}}</span></sc-if>
+      </div>
+
+      <sc-if value="{{showDiff}}" hint-placeholder-val="{{ false }}">
+        <div class="chips"><span>DIFICULDADE DA IA</span>
+          <sc-for list="{{diffs}}" as="d" hint-placeholder-count="3"><button class="chip {{d.cls}}" onClick="{{d.onPick}}">{{d.label}}</button></sc-for>
+        </div>
+      </sc-if>
+
+      <div class="vs">
+        <div class="t"><span class="crest" style="--c1:{{vs.h.c1}}"><i class="o"></i><i class="m"></i><i class="h"></i><b>{{vs.h.abbr}}</b></span><div><small>CASA</small>{{vs.h.name}}</div></div>
+        <div class="x">VS</div>
+        <div class="t"><span class="crest" style="--c1:{{vs.a.c1}}"><i class="o"></i><i class="m"></i><i class="h"></i><b>{{vs.a.abbr}}</b></span><div><small>VISITANTE · IA {{vs.diff}}</small>{{vs.a.name}}</div></div>
+        <div class="ar"><i style="background:{{vs.arena.bg}}"></i><div><small>ARENA</small>{{vs.arena.name}}</div></div>
+      </div>
+
+      <div class="bar">
+        <div class="sum">{{sumPre}} <b>{{sumHi}}</b></div>
+        <sc-if value="{{hasBack}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{goBack}}">‹ Voltar</button></sc-if>
+        <sc-if value="{{hasNext}}" hint-placeholder-val="{{ true }}"><button class="btn go" onClick="{{goNext}}">PRÓXIMO ›</button></sc-if>
+        <sc-if value="{{hasStart}}" hint-placeholder-val="{{ false }}"><button class="btn go" onClick="{{startMatch}}">★ COMEÇAR PARTIDA</button></sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- painel: MINI-COPA -->
+  <sc-if value="{{pCup}}" hint-placeholder-val="{{ false }}">
+    <div class="win panel">
+      <div class="wt">MINI-COPA ESCOLAR</div>
+      <div class="ptitle">3 jogos, 1 campeão<small>Enfrente os outros colégios em sequência</small></div>
+      <div class="list">
+        <sc-for list="{{cup}}" as="g" hint-placeholder-count="3">
+          <div class="row {{g.cls}}"><span class="n">{{g.n}}</span><div><h4>{{g.title}}</h4><p>{{g.sub}}</p></div><span class="tagd" style="background:{{g.tc}}">{{g.tag}}</span></div>
+        </sc-for>
+      </div>
+      <div class="bar"><div class="sum">Seu time: <b>{{homeName}}</b></div><button class="btn go">★ COMEÇAR COPA</button></div>
+    </div>
+  </sc-if>
+
+  <!-- painel: PUZZLES -->
+  <sc-if value="{{pPuz}}" hint-placeholder-val="{{ false }}">
+    <div class="win panel">
+      <div class="wt">PUZZLES TÁTICOS</div>
+      <div class="ptitle">Resolva em 1 rodada<small>Cenários prontos para treinar a leitura de jogo</small></div>
+      <div class="list">
+        <sc-for list="{{puzzles}}" as="p" hint-placeholder-count="3">
+          <div class="row"><span class="n">{{p.n}}</span><div><h4>{{p.title}}</h4><p>{{p.sub}}</p></div><div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end"><span class="tagd" style="background:{{p.tc}}">{{p.tag}}</span><button class="chip">JOGAR</button></div></div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- painel: GALERIA -->
+  <sc-if value="{{pGal}}" hint-placeholder-val="{{ false }}">
+    <div class="win panel">
+      <div class="wt">GALERIA DE HISSATSU</div>
+      <div class="ptitle">28 técnicas<small>Toque em uma para ver os detalhes</small></div>
+      <div class="gal">
+        <sc-for list="{{gal}}" as="h" hint-placeholder-count="28">
+          <button class="gt" style="background-image:url({{h.art}})"><span class="sh"></span><b>{{h.n}}</b><span>{{h.name}}</span></button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- painel: PVP -->
+  <sc-if value="{{pPvp}}" hint-placeholder-val="{{ false }}">
+    <div class="win panel">
+      <div class="wt">PVP ONLINE</div>
+      <div class="ptitle">Jogue com um amigo<small>Sem login: crie uma sala, envie o link e jogue com Fog of War</small></div>
+      <div class="list">
+        <div class="row" style="grid-template-columns:1fr auto"><div><h4>Criar sala</h4><p>Você recebe um código e um link para enviar ao amigo.</p></div><button class="btn go" style="height:64px;font-size:24px">CRIAR SALA</button></div>
+        <div class="row" style="grid-template-columns:1fr auto auto"><div><h4>Entrar com código</h4><p>Digite o código que o amigo enviou.</p></div><div class="code">RAIO-71</div><button class="btn" onClick="{{copyLink}}">{{copyTxt}}</button></div>
+        <div class="row" style="grid-template-columns:1fr auto"><div><h4>Entrar na sala</h4><p>Confirme o código e comece a partida.</p></div><button class="btn" style="border-color:#4ade80;color:#b9f6ce">Entrar na sala PvP</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- painel: MEU TIME -->
+  <sc-if value="{{pTeam}}" hint-placeholder-val="{{ false }}">
+    <div class="win panel">
+      <div class="wt">MEU TIME</div>
+      <div class="ptitle">Seleção Estelar<small>Time customizado · 4-3-3 · Cap 38/38</small></div>
+      <div class="detail">
+        <div class="dt">Formação Relâmpago</div>
+        <span class="k">TÁTICA</span><span class="v">Formação Relâmpago</span>
+        <span class="k">CAP</span><span class="v">38 de 38 pontos usados</span>
+      </div>
+      <div class="hint">Monte seu time escolhendo atletas dos 4 colégios dentro do limite de pontos. O time salvo aparece na Partida Rápida como a quinta opção.</div>
+      <div class="bar"><div class="sum"></div><button class="btn">Montar time customizado</button><button class="btn go" onClick="{{useTeam}}">USAR NA PARTIDA</button></div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+function shadeC(h, f) {
+  const n = parseInt(h.slice(1), 16);
+  const c = v => Math.max(0, Math.min(255, Math.round(v * f)));
+  return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => c(v).toString(16).padStart(2, '0')).join('');
+}
+function makeSprite(o) {
+  const W = 32, H = 47;
+  const g = []; for (let y = 0; y < H; y++) g.push(new Array(W).fill(null));
+  const kind = new Array(H).fill(0).map(() => new Array(W).fill(''));
+  const put = (x, y, c, k) => { if (x >= 0 && x < W && y >= 0 && y < H) { g[y][x] = c; kind[y][x] = k || ''; } };
+  const rect = (x, y, w, h, c, k) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) put(x + i, y + j, c, k); };
+  const seg = (x0, y0, x1, y1, w, c, k) => {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2 || 1;
+    for (let i = 0; i <= n; i++) rect(Math.round(x0 + (x1 - x0) * i / n - (w - 1) / 2), Math.round(y0 + (y1 - y0) * i / n - (w - 1) / 2), w, w, c, k);
+  };
+  const ell = (cx, cy, rx, ry, c, k, ymax) => {
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (ymax != null && y > ymax) continue;
+      if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) put(x, y, c, k);
+    }
+  };
+  const spike = (cx, top, h, w, c) => { for (let i = 0; i < h; i++) { const half = Math.floor((i + 1) * w / h / 2); rect(cx - half, top + i, half * 2 + 1, 1, c, 'h'); } };
+  const gk = o.gk;
+  const shirt = gk ? '#35b36f' : o.shirt, shorts = gk ? '#1d6b43' : o.shorts, trim = o.trim;
+  const sock = gk ? '#35b36f' : '#f4f6ff', shoe = '#2a2236';
+  const hair = o.hair, skin = o.skin, st = o.style;
+  const hs = shadeC(hair, .62);
+
+  // cabelo de trás
+  if (st === 'long' || st === 'wavy') rect(5, 12, 22, 14, hair, 'h');
+  if (st === 'pony') { seg(25, 12, 29, 21, 4, hair, 'h'); seg(29, 22, 28, 25, 3, hair, 'h'); }
+
+  // pernas em posição de espera
+  seg(13, 37, 11, 39, 4, skin, 's'); seg(19, 37, 21, 39, 4, skin, 's');
+  seg(11, 40, 10, 42, 4, sock, ''); seg(21, 40, 22, 42, 4, sock, '');
+  rect(9, 40, 4, 1, gk ? '#1d6b43' : trim, ''); rect(20, 40, 4, 1, gk ? '#1d6b43' : trim, '');
+  rect(6, 43, 7, 3, shoe, ''); rect(19, 43, 7, 3, shoe, '');
+  rect(6, 45, 7, 1, '#d8dcec', ''); rect(19, 45, 7, 1, '#d8dcec', '');
+  // shorts
+  rect(11, 33, 10, 3, shorts, 'p'); rect(10, 35, 5, 1, shorts, 'p'); rect(17, 35, 5, 1, shorts, 'p');
+  // camisa
+  rect(11, 24, 10, 9, shirt, 'j'); rect(11, 32, 10, 1, trim, '');
+  rect(17, 27, 2, 2, '#ffffff', '');
+  // braços
+  seg(10, 26, 8, 28, 4, shirt, 'j'); rect(7, 29, 4, 1, trim, '');
+  seg(21, 26, 23, 28, 4, shirt, 'j'); rect(22, 29, 4, 1, trim, '');
+  seg(7, 31, 6, 33, 3, skin, 's'); seg(24, 31, 25, 33, 3, skin, 's');
+  if (gk) { rect(4, 33, 5, 4, '#ffd23c', ''); rect(23, 33, 5, 4, '#ffd23c', ''); }
+  else { rect(5, 34, 3, 3, skin, 's'); rect(24, 34, 3, 3, skin, 's'); }
+  // pescoço e cabeça
+  rect(14, 23, 4, 2, skin, 's');
+  ell(16, 14, 9.6, 9.6, skin, 's');
+  rect(5, 14, 2, 3, skin, 's'); rect(26, 14, 2, 3, skin, 's');
+  // gola
+  rect(13, 24, 2, 2, '#ffffff', ''); rect(18, 24, 2, 2, '#ffffff', ''); rect(15, 24, 3, 2, skin, 's');
+  // rosto
+  rect(12, 16, 2, 3, o.eye, ''); rect(19, 16, 2, 3, o.eye, ''); put(12, 16, '#ffffff', ''); put(19, 16, '#ffffff', '');
+  rect(11, 14, 3, 1, hs, ''); rect(19, 14, 3, 1, hs, '');
+  put(16, 19, shadeC(skin, .82), '');
+  rect(15, 21, 3, 1, '#a8483a', '');
+  put(10, 19, '#f2a08c', ''); put(22, 19, '#f2a08c', '');
+  // cabelo da frente
+  for (let y = 2; y <= 12; y++) for (let x = 0; x < W; x++) if (((x - 16) / 10.4) ** 2 + ((y - 13) / 10.2) ** 2 <= 1) put(x, y, hair, 'h');
+  const fr = (ds, x0) => ds.forEach((d, i) => rect(x0 + i, 13, 1, d, hair, 'h'));
+  if (st === 'spiky') {
+    [[9, 3, 4], [13, 1, 6], [17, 0, 7], [21, 1, 6], [24, 3, 4]].forEach(a => spike(a[0], Math.max(1, a[1]), a[2], 5, hair));
+    fr([2, 3, 1, 2, 3, 1, 2, 1, 3, 2, 1, 3, 2, 1, 2, 3, 1], 8);
+    rect(6, 12, 3, 4, hair, 'h'); rect(24, 12, 3, 4, hair, 'h');
+  } else if (st === 'pomp') {
+    spike(12, 1, 4, 4, hair); spike(17, 0, 5, 5, hair); spike(21, 2, 3, 3, hair);
+    fr([2, 2, 3, 2, 2, 1, 2, 2, 2, 3, 2, 2, 2, 3, 2, 2, 2], 8);
+    rect(6, 12, 3, 4, hair, 'h'); rect(24, 12, 3, 4, hair, 'h');
+  } else if (st === 'long' || st === 'wavy') {
+    fr([2, 2, 3, 2, 1, 1, 2, 3, 2, 2, 2, 3, 2, 1, 2, 2, 3], 8);
+    rect(5, 12, 4, 15, hair, 'h'); rect(24, 12, 4, 15, hair, 'h');
+    if (st === 'wavy') { put(4, 16, hair, 'h'); put(4, 21, hair, 'h'); put(28, 18, hair, 'h'); put(28, 23, hair, 'h'); spike(12, 1, 3, 3, hair); spike(20, 1, 3, 3, hair); }
+  } else {
+    fr([2, 2, 3, 2, 2, 2, 1, 2, 2, 3, 2, 2, 2, 3, 2, 2, 2], 8);
+    rect(6, 12, 3, 5, hair, 'h'); rect(24, 12, 3, 5, hair, 'h');
+    spike(13, 2, 2, 3, hair); spike(19, 1, 3, 4, hair);
+  }
+  if (o.band) { rect(7, 11, 19, 2, o.band, 'b'); rect(5, 12, 2, 4, o.band, 'b'); }
+
+  // sombreado e brilho
+  const base = g.map(r => r.slice());
+  const tone = { s: .82, h: .7, j: .78, p: .82 };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const c = base[y][x], k = kind[y][x];
+    if (!c || !tone[k]) continue;
+    const r = x + 1 < W ? base[y][x + 1] : null, d = y + 1 < H ? base[y + 1][x] : null, u = y > 0 ? base[y - 1][x] : null;
+    const r2 = x + 2 < W ? base[y][x + 2] : null;
+    if (!r || !d || (k === 'j' && !r2)) g[y][x] = shadeC(c, tone[k]);
+    else if (k === 'h' && !u) g[y][x] = shadeC(c, 1.25);
+  }
+  // contorno suave (versão escura da cor vizinha)
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (base[y][x]) continue;
+    const nb = (y > 0 && base[y - 1][x]) || (x > 0 && base[y][x - 1]) || (x + 1 < W && base[y][x + 1]) || (y + 1 < H && base[y + 1][x]);
+    if (nb) g[y][x] = shadeC(nb, .38);
+  }
+  const paths = {};
+  for (let y = 0; y < H; y++) {
+    let x = 0;
+    while (x < W) {
+      const c = g[y][x];
+      if (!c) { x++; continue; }
+      let e = x; while (e < W && g[y][e] === c) e++;
+      (paths[c] = paths[c] || []).push('M' + x + ' ' + y + 'h' + (e - x) + 'v1h-' + (e - x) + 'z');
+      x = e;
+    }
+  }
+  const body = Object.keys(paths).map(c => '<path fill="' + c + '" d="' + paths[c].join('') + '"/>').join('');
+  const mk = vb => 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb + '" shape-rendering="crispEdges">' + body + '</svg>');
+  return { img: mk('0 0 32 47'), pimg: mk('0 0 32 29') };
+}
+const SPC = {};
+function spr(u) {
+  const gk = u.pos === 'GK';
+  const o = {
+    hair: u.hr, skin: u.sk, style: u.style, band: u.band, eye: u.eye, gk,
+    shirt: u.side === 'home' ? '#e8503a' : '#2d62c8', shorts: u.side === 'home' ? '#f4f6ff' : '#101d44', trim: u.side === 'home' ? '#ffd24a' : '#ffffff'
+  };
+  const key = JSON.stringify(o);
+  return SPC[key] || (SPC[key] = makeSprite(o));
+}
+const ARTS = ['/_blob/fe4e324a3570580340c820c7fe42fbd8', '/_blob/85d85fa79ee0978dfd8c2a7262f32da8', '/_blob/b36ec8d1b124a05ed9e52a1c379f9845', '/_blob/669d5e91d26fa61860c1af46402ada35', '/_blob/11d22df718d37cd16079984f82ffab25'];
+const SCHOOLS = [
+  { id: 'est', name: 'Escola Estrela', abbr: 'EST', form: '4-3-3', c1: '#d9382e', motto: 'Nenhuma estrela brilha sozinha!', tac: 'Formação Relâmpago', stars: 'Kael, Bruno' },
+  { id: 'cas', name: 'Colégio Cascata', abbr: 'CAS', form: '4-2-3-1', c1: '#2b66c8', motto: 'Flua como a água, domine o ritmo!', tac: 'Espiral da Maré', stars: 'Marina, Léo' },
+  { id: 'pic', name: 'Instituto Pico Branco', abbr: 'PIC', form: '3-5-2', c1: '#2a3f8a', motto: 'Frieza absoluta, precisão letal.', tac: 'Armadilha Polar', stars: 'Yuri, Clara, Otto' },
+  { id: 'trv', name: 'Academia Trovão', abbr: 'TRV', form: '4-4-2', c1: '#7a3ad8', motto: 'Quebre a defesa com um único raio!', tac: 'Tempestade de Pressão', stars: 'Dante, Tarik, Max' },
+  { id: 'cus', name: 'Seleção Estelar', abbr: 'SEL', form: '4-3-3', c1: '#c98a12', motto: 'Time customizado com os melhores atletas.', tac: 'Formação Relâmpago', stars: 'Cap 38/38', custom: true }
+];
+const ARENAS = [
+  { id: 'campo', name: 'Campo da Escola Estrela', tag: '100% gramado clássico', rule: 'Campo equilibrado, sem penalidades de terreno.', bg: 'linear-gradient(#7fd0f2 0 28%,transparent 28%),repeating-linear-gradient(90deg,#5ec062 0 24px,#6ccf70 24px 48px)' },
+  { id: 'floresta', name: 'Floresta das Cachoeiras', tag: 'Poças d\'água no meio-campo', rule: 'Poças: +1 de movimento, Passe Rasteiro -25%, Lançar ignora, Bosque/Vento +10%.', bg: 'radial-gradient(ellipse at 40% 60%,#4aa8e8 0 16%,transparent 17%),radial-gradient(ellipse at 66% 66%,#4aa8e8 0 12%,transparent 13%),linear-gradient(#2f7a3a 0 30%,transparent 30%),#4aa84f' },
+  { id: 'praia', name: 'Praia das Ondas', tag: 'Areia fofa + evento de maré', rule: 'Bordas Y=0/8 são areia fofa (-1 MOV, +15% aéreos). Maré nas rodadas 4, 8 e 11 firma Y=8 (+10% passe).', bg: 'linear-gradient(#3aa6e0 0 34%,#8fd4f0 34% 42%,#f0d9a0 42%)' },
+  { id: 'gelo', name: 'Arena Glacial do Pico Branco', tag: 'Placas de gelo centrais', rule: 'Gelo (X=5..10, Y=2..6): desliza +1 casa, Passe Rasteiro +2 casas, Desarme -10% (erro atordoa).', bg: 'repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 8px,transparent 8px 18px),linear-gradient(#cfeeff,#8fd0f0)' },
+  { id: 'cratera', name: 'Cratera do Trovão', tag: '4 núcleos de energia', rule: 'Terminar a ação em (3,2)/(3,6)/(12,2)/(12,6): +3 Espírito e +15% Hissatsu Fogo/Vento (-1 Fôlego).', bg: 'radial-gradient(circle at 25% 30%,#ffd24a 0 7%,#ff7a1a 8% 14%,transparent 15%),radial-gradient(circle at 75% 30%,#ffd24a 0 7%,#ff7a1a 8% 14%,transparent 15%),radial-gradient(circle at 25% 72%,#ffd24a 0 7%,#ff7a1a 8% 14%,transparent 15%),radial-gradient(circle at 75% 72%,#ffd24a 0 7%,#ff7a1a 8% 14%,transparent 15%),#4a2c24' }
+];
+const GALN = ['Arrancada Flamejante', 'Furacão Carmesim', 'Chute Meteoro', 'Punho do Guardião', 'Corte Ventania', 'Escudo de Pedra', 'Barreira Verde', 'Chama Guardiã', 'Passe Cipó', 'Raiz Veloz', 'Drible Brasa', 'Chute Rastilho'];
+const HERO = {
+  kael: { hr: '#e8642a', sk: '#f1c9a5', style: 'spiky', band: '#f4f6ff', eye: '#5a2a1a', side: 'home', pos: 'ATA' },
+  marina: { hr: '#aab4e6', sk: '#f1c9a5', style: 'wavy', band: null, eye: '#b0701a', side: 'away', pos: 'MEI' }
+};
+const MENU = [
+  { id: 'quick', label: 'PARTIDA RÁPIDA', sub: '' },
+  { id: 'cup', label: 'MINI-COPA', sub: '3 jogos' },
+  { id: 'puz', label: 'PUZZLES', sub: '3 desafios' },
+  { id: 'gal', label: 'HISSATSU', sub: '28 técnicas' },
+  { id: 'pvp', label: 'PVP ONLINE', sub: 'link / código' },
+  { id: 'team', label: 'MEU TIME', sub: '38/38' }
+];
+
+class Component extends DCLogic {
+  state = { sec: 'quick', step: 1, home: 'est', away: 'cas', arena: 'campo', diff: 1, copied: false };
+
+  renderVals() {
+    const s = this.state, me = this;
+    const S = id => SCHOOLS.find(k => k.id === id);
+    const A = id => ARENAS.find(k => k.id === id);
+    const home = S(s.home), away = S(s.away), arena = A(s.arena);
+    const DIFFS = ['Fácil', 'Normal', 'Difícil'];
+
+    const menu = MENU.map((m, i) => ({ no: String(i + 1), label: m.label, sub: m.sub, cls: s.sec === m.id ? 'on' : '', onPick: () => me.setState({ sec: m.id }) }));
+
+    const stepDefs = [['Seu colégio', home.abbr], ['Adversário', away.abbr], ['Arena', arena.name]];
+    const steps = stepDefs.map((d, i) => ({ n: String(i + 1), label: d[0], sub: d[1], cls: s.step === i + 1 ? 'on' : (s.step > i + 1 ? 'done' : ''), onPick: () => me.setState({ step: i + 1 }) }));
+
+    const pick = id => { if (s.step === 1) me.setState({ home: id, away: id === s.away ? (id === 'est' ? 'cas' : 'est') : s.away }); else me.setState({ away: id }); };
+    const schools = SCHOOLS.map(c => {
+      const cur = s.step === 1 ? s.home : s.away;
+      const blocked = s.step === 2 && c.id === s.home;
+      return { name: c.name, abbr: c.abbr, form: c.form, c1: c.c1, cls: (cur === c.id ? 'on' : '') + (blocked ? ' off' : ''),
+        badge: s.step === 2 && c.id === s.home ? 'SEU TIME' : (c.custom ? 'CUSTOM' : ''), onPick: () => { if (!blocked) pick(c.id); } };
+    });
+    const arenas = ARENAS.map(a => ({ name: a.name, tag: a.tag, bg: a.bg, cls: s.arena === a.id ? 'on' : '', onPick: () => me.setState({ arena: a.id }) }));
+
+    let detail;
+    if (s.step === 3) detail = { title: arena.name, k1: 'REGRA', v1: arena.rule, has2: false, k2: '', v2: '', has3: false, k3: '', v3: '' };
+    else { const c = s.step === 1 ? home : away; detail = { title: c.name + ' · ' + c.form, k1: 'LEMA', v1: c.motto, has2: true, k2: 'TÁTICA', v2: c.tac, has3: true, k3: 'CRAQUES', v3: c.stars }; }
+
+    const titles = ['Escolha o seu colégio', 'Escolha o adversário', 'Escolha a arena'];
+    const subs = ['Você joga em casa, de vermelho', 'A IA joga como visitante', 'O terreno muda as regras da partida'];
+
+    const t = (a) => ({ c1: a.c1, abbr: a.abbr, name: a.name });
+    return {
+      hero: { kael: spr(HERO.kael).img, marina: spr(HERO.marina).img },
+      menu, steps, title: titles[s.step - 1], titleSub: subs[s.step - 1],
+      pQuick: s.sec === 'quick', pCup: s.sec === 'cup', pPuz: s.sec === 'puz', pGal: s.sec === 'gal', pPvp: s.sec === 'pvp', pTeam: s.sec === 'team',
+      showSchools: s.step < 3, showArenas: s.step === 3, schools, arenas, detail,
+      showDiff: s.step === 2, diffs: DIFFS.map((d, i) => ({ label: d, cls: s.diff === i ? 'on' : '', onPick: () => me.setState({ diff: i }) })),
+      vs: { h: t(home), a: t(away), diff: DIFFS[s.diff].toUpperCase(), arena: { name: arena.name, bg: arena.bg } },
+      sumPre: s.step < 3 ? 'Etapa ' + s.step + ' de 3 ·' : 'Tudo pronto ·', sumHi: s.step < 3 ? '' : home.abbr + ' x ' + away.abbr,
+      hasBack: s.step > 1, hasNext: s.step < 3, hasStart: s.step === 3,
+      goBack: () => me.setState({ step: s.step - 1 }), goNext: () => me.setState({ step: s.step + 1 }), startMatch: () => {},
+      cup: [
+        { n: '1', title: home.abbr + ' x ' + (home.id === 'cas' ? 'EST' : 'CAS'), sub: 'Primeiro jogo, contra o ' + (home.id === 'cas' ? 'Escola Estrela' : 'Colégio Cascata'), cls: '', tag: 'PRÓXIMO', tc: '#ffd24a' },
+        { n: '2', title: home.abbr + ' x PIC', sub: 'Instituto Pico Branco · Arena Glacial', cls: 'lock', tag: 'BLOQUEADO', tc: '#9aa8cc' },
+        { n: '3', title: home.abbr + ' x TRV', sub: 'Academia Trovão · Cratera do Trovão', cls: 'lock', tag: 'FINAL', tc: '#9aa8cc' }
+      ],
+      homeName: home.name,
+      puzzles: [
+        { n: '1', title: 'Passe no Ponto Futuro (+5%)', sub: 'Marque o gol da vitória em 1 única rodada simultânea.', tag: 'INICIANTE', tc: '#4ade80' },
+        { n: '2', title: 'Corrente Relâmpago (Chain Shot)', sub: 'Marque um gol superando o goleiro Terra usando Chain Shot.', tag: 'INTERMEDIÁRIO', tc: '#ffd24a' },
+        { n: '3', title: 'Tempestade na Cratera', sub: 'Marque o gol decisivo aproveitando o bônus do Núcleo de Energia (+15% Fogo).', tag: 'AVANÇADO', tc: '#ff7a70' }
+      ],
+      gal: Array.from({ length: 28 }, (_, i) => ({ n: String(i + 1).padStart(2, '0'), name: GALN[i] || 'Hissatsu ' + String(i + 1).padStart(2, '0'), art: ARTS[i % 5] })),
+      copyTxt: s.copied ? 'Copiado!' : 'Copiar link', copyLink: () => me.setState({ copied: !s.copied }),
+      useTeam: () => me.setState({ sec: 'quick', home: 'cus', step: 2 })
+    };
+  }
+}
+</script>
+</body>
+</html>

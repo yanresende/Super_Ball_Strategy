@@ -1,0 +1,16 @@
+{
+  "orcamentoPontos": 150,
+  "tamanhoTime": 14,
+  "vagas": { "GOL": 1, "DEF": 4, "MEI": 3, "ATA": 3, "RES": 3 },
+  "formacao": "4-3-3",
+  "tiers": {
+    "S": { "custo": 24, "cor": "#ffd24a", "cor2": "#ff9d1a" },
+    "A": { "custo": 16, "cor": "#c88aff", "cor2": "#7a3ad8" },
+    "B": { "custo": 10, "cor": "#5db3ff", "cor2": "#2d62c8" },
+    "C": { "custo": 6,  "cor": "#a8d8b0", "cor2": "#4a9a6a" }
+  },
+  "stats": ["CHU (Chute)", "DRI (Drible)", "PAS (Passe)", "DEF (Defesa)", "VEL (Velocidade)", "FOL (Folego)"],
+  "geral": "media arredondada dos 6 stats",
+  "faixasCorBarra": { "ouro": ">=85", "verde": ">=75", "azul": ">=65", "cinza": "<65" },
+  "observacao": "Valores de custo, orcamento, stats e tiers do arquivo elenco_exemplo.json sao amostra de design. Substitua pelos reais do jogo."
+}
