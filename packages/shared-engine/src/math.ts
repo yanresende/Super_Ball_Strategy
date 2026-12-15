@@ -98,7 +98,7 @@ export function computeShotPreview(
   const hissatsuDef = hissatsu ? HISSATSU_LIBRARY[hissatsu.hissatsuId] : undefined;
   const gkHissatsuDef = gkHissatsu ? HISSATSU_LIBRARY[gkHissatsu.hissatsuId] : undefined;
 
-  let peBaseAtk = shooter.stats.chu + (hissatsu?.powerBonus ?? 0);
+  let peBaseAtk = shooter.stats.chu + (hissatsu ? hissatsu.powerBonus + 10 : 6);
   if (options?.chainBonusRatio) {
     peBaseAtk = peBaseAtk * (1 + options.chainBonusRatio);
     notes.push(`Chain Shot +${Math.round(options.chainBonusRatio * 100)}%`);
@@ -148,11 +148,11 @@ export function computeShotPreview(
     notes.push('Posse chute longo -10%');
   }
 
-  let distPenalty = Math.max(0, dist - 3) * 3;
+  let distPenalty = Math.max(0, dist - 3) * 2;
   if (hissatsuDef?.hissatsuId === 'furacao_carmesim') {
     distPenalty = Math.round(distPenalty * 0.5);
   }
-  const pressurePenalty = !hissatsu && shooter.statusEffects.includes('under_pressure') ? 10 : 0;
+  const pressurePenalty = !hissatsu && shooter.statusEffects.includes('under_pressure') ? 8 : 0;
 
   let peAtk =
     peBaseAtk *
@@ -191,8 +191,8 @@ export function computeShotPreview(
   } else {
     const dy = Math.abs(fromCoord.y - gkCoord.y);
     if (dy <= 1) {
-      gkPosMult *= 1.1;
-      notes.push('Cobertura de canto +10%');
+      gkPosMult *= 1.04;
+      notes.push('Cobertura de canto +4%');
     } else if (dy >= 2) {
       gkPosMult *= 0.9;
       notes.push('Fora do ângulo GK -10%');

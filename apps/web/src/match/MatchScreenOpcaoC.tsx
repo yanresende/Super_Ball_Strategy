@@ -893,7 +893,7 @@ export function MatchScreenOpcaoC() {
           return (
             <div
               className="oc-loose-ball"
-              style={{ left: bp.x - 11, top: bp.y - 11, transform: `scale(${bp.s})` }}
+              style={{ left: bp.x - 14, top: bp.y - 14, transform: `scale(${bp.s})` }}
             />
           );
         })() : null}
@@ -916,8 +916,8 @@ export function MatchScreenOpcaoC() {
               key={u.id}
               className={`oc-tkn ${u.side} ${isSel ? 'sel' : ''} ${isTarget ? 'tgt' : ''} ${u.statusEffects.includes('stunned') ? 'stunned' : ''} ${hitUnitId === u.id ? 'hit' : ''}`}
               style={{
-                left: gp.x - 23,
-                top: gp.y - 62,
+                left: gp.x - 20,
+                top: gp.y - 54,
                 zIndex: Math.round(gp.y),
                 transform: `scale(${gp.s})`,
                 transformOrigin: '50% 100%',
@@ -929,7 +929,7 @@ export function MatchScreenOpcaoC() {
             >
               <span className="gm" />
               {hasBall ? <i className="oc-fl" /> : null}
-              <img className="spr" src={img} width={46} height={67} alt="" />
+              <img className="spr" src={img} width={40} height={58} alt="" />
               {isSel ? <i className="oc-arr" /> : null}
               {hasBall ? <i className="oc-bl" /> : null}
               {ord ? <b className="oc-ord">{ord.orderIndex}</b> : null}

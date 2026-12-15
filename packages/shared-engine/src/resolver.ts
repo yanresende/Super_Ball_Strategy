@@ -1609,12 +1609,14 @@ export function resolveSimultaneousRound(
     state.roundNumber = finishedRound + 1;
     state.half = 2;
     state.phase = 'HALFTIME';
-    // Intervalo: +3 Fôlego em todos os titulares
+    // Intervalo: +3 Fôlego em todos os titulares e +4 Espírito de equipe
     for (const u of state.units) {
       if (!u.onBench) {
         u.stamina = Math.min(MAX_STAMINA, u.stamina + HALFTIME_STAMINA_RECOVERY);
       }
     }
+    addSpirit(state, 'home', 4);
+    addSpirit(state, 'away', 4);
     pushEvent(
       'SHOTS_AND_GK',
       'HALFTIME_REACHED',

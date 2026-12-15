@@ -834,7 +834,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       awaySchool,
       customHomeSquad: useCustomHome ? s.customSquad : undefined,
       arenaId: chosenArena,
-      initialSpirit: 12,
+      initialSpirit: 16,
       allowOvertime: Boolean(opts?.keepCup),
     });
     const homeLabel = useCustomHome ? s.customSquad.displayName : SCHOOL_PRESETS[homeSchool].displayName;

@@ -105,26 +105,31 @@ export function generateAiRoundPlan(
     });
     const candidateCoords: GridCoord[] = [carrier.coord, ...reachable];
 
-    // Melhor posição de chute dentro do alcance
+    const chHissatsuReady = carrier.hissatsus
+      .filter(
+        (h) =>
+          h.category === 'CH' &&
+          h.remainingCooldown === 0 &&
+          (h.maxUsesPerMatch === undefined || h.usesSpent < h.maxUsesPerMatch) &&
+          carrier.stamina >= h.staminaCost &&
+          spiritBudget >= h.spiritCost &&
+          !h.requiresCoopPartner
+      )
+      .sort((a, b) => b.powerBonus - a.powerBonus)[0];
+
+    // Melhor posição de chute dentro do alcance (até 7 tiles com Hissatsu CH, 6 normal)
+    const maxShotDist = chHissatsuReady ? 7 : 6;
     const bestShotSpot = candidateCoords
-      .filter((c) => manhattanDistance(c, attackGoal) <= 6)
+      .filter((c) => manhattanDistance(c, attackGoal) <= maxShotDist)
       .sort((a, b) => manhattanDistance(a, attackGoal) - manhattanDistance(b, attackGoal))[0];
 
     if (bestShotSpot && carrier.role !== 'GK') {
-      const chHissatsu = carrier.hissatsus
-        .filter(
-          (h) =>
-            h.category === 'CH' &&
-            h.remainingCooldown === 0 &&
-            (h.maxUsesPerMatch === undefined || h.usesSpent < h.maxUsesPerMatch) &&
-            carrier.stamina >= h.staminaCost &&
-            spiritBudget >= h.spiritCost &&
-            !h.requiresCoopPartner
-        )
-        .sort((a, b) => b.powerBonus - a.powerBonus)[0];
-
+      const chHissatsu = chHissatsuReady;
       const preview = computeShotPreview(state, carrier, bestShotSpot, chHissatsu);
-      if (preview.chancePercent >= (difficulty === 'tactical' ? 32 : 38) || manhattanDistance(bestShotSpot, attackGoal) <= 4) {
+      if (
+        preview.chancePercent >= (difficulty === 'tactical' ? 24 : 30) ||
+        manhattanDistance(bestShotSpot, attackGoal) <= 5
+      ) {
         if (chHissatsu) spiritBudget -= chHissatsu.spiritCost;
         pushOrder({
           type: chHissatsu ? 'USE_HISSATSU' : 'SHOOT',
@@ -247,15 +252,19 @@ export function generateAiRoundPlan(
           .filter((c) => !enemyUnits.some((e) => sameCoord(e.coord, c)))
           .sort((a, b) => manhattanDistance(a, attackGoal) - manhattanDistance(b, attackGoal))[0];
 
-        const drHissatsu = carrier.statusEffects.includes('under_pressure')
-          ? carrier.hissatsus.find(
-              (h) =>
-                h.category === 'DR' &&
-                h.remainingCooldown === 0 &&
-                carrier.stamina >= h.staminaCost &&
-                spiritBudget >= h.spiritCost
-            )
-          : undefined;
+        const rivalNearCarrier = enemyUnits.some(
+          (e) => e.coord && manhattanDistance(carrier.coord!, e.coord) <= 2
+        );
+        const drHissatsu =
+          carrier.statusEffects.includes('under_pressure') || rivalNearCarrier
+            ? carrier.hissatsus.find(
+                (h) =>
+                  h.category === 'DR' &&
+                  h.remainingCooldown === 0 &&
+                  carrier.stamina >= h.staminaCost &&
+                  spiritBudget >= h.spiritCost
+              )
+            : undefined;
 
         if (advanceTile) {
           if (drHissatsu) spiritBudget -= drHissatsu.spiritCost;

@@ -1,14 +1,14 @@
 // Câmera inclinada 3D oficial da Opção C (constantes e fórmulas de referencia_opcao_c.html)
 export const STAGE_W = 1920;
 export const STAGE_H = 1080;
-export const PW = 1400;
-export const PH = 720;
-export const TWp = 87.5; // 1400 / 16
-export const THp = 80; // 720 / 9
+export const PW = 1480;
+export const PH = 810;
+export const TWp = 92.5; // 1480 / 16
+export const THp = 90; // 810 / 9
 export const PP = 2000;
-export const AN = (40 * Math.PI) / 180;
+export const AN = (37 * Math.PI) / 180;
 export const OX = 960;
-export const OY = 430;
+export const OY = 445;
 
 export interface ProjectedPoint {
   x: number;
