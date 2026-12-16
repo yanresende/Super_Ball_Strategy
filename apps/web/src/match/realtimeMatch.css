@@ -30,7 +30,7 @@
   top: 14px;
   left: 24px;
   right: 24px;
-  z-index: 30;
+  z-index: 1220;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: start;
@@ -257,7 +257,7 @@
   top: 142px;
   left: 24px;
   width: 390px;
-  z-index: 22;
+  z-index: 1210;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -306,7 +306,7 @@
 .fh-slowmo-overlay {
   position: absolute;
   inset: 0;
-  z-index: 45;
+  z-index: 1280;
   background: radial-gradient(circle at center, rgba(15, 23, 42, 0.25), rgba(2, 6, 23, 0.72));
   display: flex;
   flex-direction: column;
@@ -445,7 +445,7 @@
   top: 150px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 40;
+  z-index: 1260;
   width: 760px;
   background: linear-gradient(90deg, rgba(14, 30, 74, 0.96), rgba(30, 14, 58, 0.97), rgba(74, 14, 36, 0.96));
   border: 3px solid #facc15;
@@ -572,7 +572,7 @@
   left: 24px;
   right: 24px;
   bottom: 12px;
-  z-index: 32;
+  z-index: 1230;
   display: grid;
   grid-template-columns: 1fr 480px;
   gap: 14px;
@@ -792,7 +792,7 @@
   right: 24px;
   bottom: 185px;
   width: 440px;
-  z-index: 38;
+  z-index: 1250;
   background: linear-gradient(180deg, rgba(14, 24, 52, 0.98), rgba(8, 14, 30, 0.99));
   border: 2px solid #34d399;
   border-radius: 16px;
@@ -843,7 +843,7 @@
 .fh-modal-backdrop {
   position: absolute;
   inset: 0;
-  z-index: 60;
+  z-index: 1300;
   background: rgba(2, 6, 23, 0.78);
   display: flex;
   align-items: center;
@@ -923,4 +923,58 @@
   border: 2.5px solid #facc15;
   box-shadow: 0 0 14px rgba(250, 204, 21, 0.85);
   pointer-events: none;
+}
+
+/* ---------- MOVIMENTO 60FPS SEM TELEPORTE + ANIMAÇÕES DE POSE ---------- */
+.oc-tkn.fh-tkn {
+  transition: none !important;
+  will-change: left, top, transform;
+}
+
+.oc-tkn.fh-tkn.fh-running .spr {
+  animation: fhRunBob 0.24s ease-in-out infinite alternate;
+}
+
+.oc-tkn.fh-tkn.fh-tackle .spr {
+  animation: fhTackleSlide 0.32s ease-out both;
+}
+
+.oc-tkn.fh-tkn.fh-kick .spr {
+  animation: fhKickSnap 0.26s ease-out both;
+}
+
+.oc-tkn.fh-tkn.fh-save .spr {
+  animation: fhSaveDive 0.36s ease-out both;
+}
+
+.oc-tkn.fh-tkn.fh-win .spr {
+  animation: fhWinJump 0.34s ease-in-out infinite alternate;
+}
+
+@keyframes fhRunBob {
+  from { transform: translateY(0px) rotate(-2deg); }
+  to { transform: translateY(-4px) rotate(2deg); }
+}
+
+@keyframes fhTackleSlide {
+  0% { transform: translateY(0px) scale(1); }
+  45% { transform: translateY(5px) scale(1.1); }
+  100% { transform: translateY(2px) scale(1.04); }
+}
+
+@keyframes fhKickSnap {
+  0% { transform: scale(1); }
+  40% { transform: translateY(-5px) scale(1.12); }
+  100% { transform: translateY(0px) scale(1); }
+}
+
+@keyframes fhSaveDive {
+  0% { transform: translateY(0px) scale(1); }
+  45% { transform: translateY(-7px) scale(1.14); }
+  100% { transform: translateY(0px) scale(1.04); }
+}
+
+@keyframes fhWinJump {
+  from { transform: translateY(0px); }
+  to { transform: translateY(-9px); }
 }

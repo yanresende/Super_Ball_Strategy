@@ -114,10 +114,9 @@ export function RealTimeMatchScreen() {
   useEffect(() => {
     let rafId = 0;
     let lastTs = performance.now();
-    let uiAccum = 0;
 
     const tick = (now: number) => {
-      const dt = Math.min(0.1, (now - lastTs) / 1000);
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
       lastTs = now;
 
       const rt = rtRef.current;
@@ -179,12 +178,7 @@ export function RealTimeMatchScreen() {
         }
       }
 
-      uiAccum += dt;
-      if (uiAccum >= 0.032) {
-        uiAccum = 0;
-        setFrameTick((t) => (t + 1) % 1000000);
-      }
-
+      setFrameTick((t) => (t + 1) % 1000000);
       rafId = requestAnimationFrame(tick);
     };
 
@@ -374,35 +368,44 @@ export function RealTimeMatchScreen() {
         {/* Aura dourada quando algum time está em MODO DESPERTAR */}
         {anyAwakening ? <div className="fh-awakening-aura" /> : null}
 
-        {/* 22 Chibis em movimento contínuo (usando .oc-tkn posicionado no palco 1920x1080) */}
+        {/* 22 Chibis em movimento contínuo a 60fps com poses reais (run, kick, tackle, save, hit, win) */}
         {activeStarters.map((ru) => {
           const pt = proj((ru.x + 0.5) * TWp, (ru.y + 0.5) * THp);
           const isCarrier = rt.ball.carrierId === ru.unit.id && !rt.ball.inFlight;
           const isTired = ru.staminaPct < RT_FATIGUE_THRESHOLD_PCT;
           const isReady = ru.charge >= 100 && ru.unit.side === rt.localSide;
-          const isMoving = Math.hypot(ru.targetX - ru.x, ru.targetY - ru.y) > 0.12;
 
-          let pose: ChibiPose = isMoving ? 'run' : 'idle';
+          let pose: ChibiPose = ru.isMoving ? 'run' : 'idle';
           if (rt.phase === 'GOAL_CELEBRATION' && ru.unit.side === rt.possessionSide) {
             pose = 'win';
-          } else if (rt.activeClash) {
-            if (rt.activeClash.attackerId === ru.unit.id) {
-              pose = 'kick';
-            } else if (rt.activeClash.defenderId === ru.unit.id) {
-              pose = ru.unit.role === 'GK' ? 'save' : 'tackle';
-            }
+          } else if (ru.actionPoseTimerSec > 0 && ru.actionPose !== 'idle') {
+            pose = ru.actionPose;
           }
 
-          const { img, isModular } = getChibiSprite(ru.unit, baseMatch, pose);
-          const sprW = isModular ? 48 : 36;
+          const { img, isModular } = getChibiSprite(ru.unit, baseMatch, pose, ru.facing < 0);
+          const sprW = isModular ? 52 : 36;
+          const poseCls =
+            pose === 'run'
+              ? 'fh-running'
+              : pose === 'tackle'
+              ? 'fh-tackle'
+              : pose === 'kick'
+              ? 'fh-kick'
+              : pose === 'save'
+              ? 'fh-save'
+              : pose === 'hit'
+              ? 'hit'
+              : pose === 'win'
+              ? 'fh-win'
+              : '';
 
           return (
             <div
               key={ru.unit.id}
-              className={`oc-tkn ${ru.unit.side} ${isCarrier ? 'sel' : ''}`}
+              className={`oc-tkn fh-tkn ${ru.unit.side} ${isCarrier ? 'sel' : ''} ${poseCls}`}
               style={{
                 left: pt.x - sprW / 2,
-                top: pt.y - 48,
+                top: pt.y - 50,
                 zIndex: Math.round(pt.y),
                 transform: `scale(${pt.s.toFixed(3)})`,
                 transformOrigin: '50% 100%',
@@ -416,10 +419,9 @@ export function RealTimeMatchScreen() {
                 className="spr"
                 src={img}
                 width={sprW}
-                height={52}
+                height={56}
                 alt={ru.unit.shortName}
                 style={{
-                  transform: ru.facing < 0 ? 'scaleX(-1)' : undefined,
                   filter: isTired ? 'saturate(0.55) brightness(0.92)' : undefined,
                 }}
               />

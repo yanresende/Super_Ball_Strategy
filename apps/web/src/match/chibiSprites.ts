@@ -78,7 +78,7 @@ function shadeC(h: string, f: number): string {
  * Gerador oficial makeSprite (32x47 px corpo inteiro + 32x29 px retrato)
  * conforme referencia_opcao_c.html (contorno suave 0.38, sombreado à direita e abaixo).
  */
-function makeSprite(o: ChibiSpec): { img: string; pimg: string } {
+function makeSprite(o: ChibiSpec): { img: string; pimg: string; headImg: string } {
   const W = 32;
   const H = 47;
   const g: Array<Array<string | null>> = Array.from({ length: H }, () =>
@@ -306,10 +306,10 @@ function makeSprite(o: ChibiSpec): { img: string; pimg: string } {
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" shape-rendering="crispEdges">${body}</svg>`
     );
 
-  return { img: mk('0 0 32 47'), pimg: mk('0 0 32 29') };
+  return { img: mk('0 0 32 47'), pimg: mk('0 0 32 29'), headImg: mk('0 0 32 24') };
 }
 
-const spriteCache = new Map<string, { img: string; pimg: string }>();
+const spriteCache = new Map<string, { img: string; pimg: string; headImg: string }>();
 
 /**
  * Jogadores que já possuem cabeça + retrato pixel art dedicados
@@ -378,22 +378,21 @@ function hexToRgb(hex: string): [number, number, number] {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-function buildModularComposite(
-  charId: string,
+function buildModularCompositeWithHead(
+  cacheKey: string,
   pose: ChibiPose,
+  headImg: HTMLImageElement,
   shirtHex: string,
   shortsHex: string,
-  flipLeft = false
+  flipLeft = false,
+  proceduralHeadScale = false
 ): string | null {
-  const cacheKey = `${charId}|${pose}|${shirtHex}|${shortsHex}|${flipLeft ? 'L' : 'R'}`;
   const hit = modularCompositeCache.get(cacheKey);
   if (hit) return hit;
 
   const bodyUrl = `/art/bodies/default/${pose}.png`;
-  const headUrl = `/art/players/${charId}_head.png`;
   const bodyImg = getOrLoadImage(bodyUrl);
-  const headImg = getOrLoadImage(headUrl);
-  if (!bodyImg || !headImg || typeof document === 'undefined') return null;
+  if (!bodyImg || typeof document === 'undefined') return null;
 
   const canvas = document.createElement('canvas');
   canvas.width = MODULAR_CANVAS_W;
@@ -458,7 +457,7 @@ function buildModularComposite(
   }
   bctx.putImageData(imgData, 0, 0);
 
-  // 2. Compor corpo + cabeça encaixada no pescoço (com espelhamento se visitante olhando para a esquerda)
+  // 2. Compor corpo + cabeça encaixada no pescoço (com espelhamento se olhando para a esquerda)
   ctx.save();
   if (flipLeft) {
     ctx.translate(MODULAR_CANVAS_W, 0);
@@ -471,13 +470,37 @@ function buildModularComposite(
   ctx.save();
   ctx.translate(anchor.neckX, anchor.neckY + 10);
   ctx.rotate(rad);
-  ctx.drawImage(headImg, -headImg.width / 2, -headImg.height, headImg.width, headImg.height);
+  if (proceduralHeadScale) {
+    const hw = 104;
+    const hh = 78;
+    ctx.drawImage(headImg, -hw / 2, -hh + 6, hw, hh);
+  } else {
+    ctx.drawImage(headImg, -headImg.width / 2, -headImg.height, headImg.width, headImg.height);
+  }
   ctx.restore();
   ctx.restore();
 
   const outUrl = canvas.toDataURL('image/png');
   modularCompositeCache.set(cacheKey, outUrl);
   return outUrl;
+}
+
+function buildModularComposite(
+  charId: string,
+  pose: ChibiPose,
+  shirtHex: string,
+  shortsHex: string,
+  flipLeft = false
+): string | null {
+  const cacheKey = `${charId}|${pose}|${shirtHex}|${shortsHex}|${flipLeft ? 'L' : 'R'}`;
+  const hit = modularCompositeCache.get(cacheKey);
+  if (hit) return hit;
+
+  const headUrl = `/art/players/${charId}_head.png`;
+  const headImg = getOrLoadImage(headUrl);
+  if (!headImg) return null;
+
+  return buildModularCompositeWithHead(cacheKey, pose, headImg, shirtHex, shortsHex, flipLeft, false);
 }
 
 function resolveCustomPlayerArt(
@@ -501,7 +524,8 @@ function resolveCustomPlayerArt(
 export function getChibiSprite(
   unit: PlayerUnit,
   match: MatchState,
-  pose: ChibiPose = 'idle'
+  pose: ChibiPose = 'idle',
+  facingLeftOverride?: boolean
 ): { img: string; pimg: string; isModular?: boolean } {
   const team = match.teams[unit.side];
   const ov = FAMOUS_OVERRIDES[unit.templateId];
@@ -518,8 +542,9 @@ export function getChibiSprite(
         : team.primaryColor || defaultShirt;
   const shorts = unit.side === 'home' ? '#f4f6ff' : '#101d44';
   const trim = unit.side === 'home' ? '#ffd24a' : '#ffffff';
+  const flipLeft = facingLeftOverride !== undefined ? facingLeftOverride : unit.side === 'away';
 
-  const custom = resolveCustomPlayerArt(unit.templateId, pose, shirt, shorts, unit.side === 'away');
+  const custom = resolveCustomPlayerArt(unit.templateId, pose, shirt, shorts, flipLeft);
   if (custom) return custom;
 
   const spec: ChibiSpec = {
@@ -540,11 +565,22 @@ export function getChibiSprite(
   };
 
   const key = JSON.stringify(spec);
-  const cached = spriteCache.get(key);
-  if (cached) return cached;
+  let built = spriteCache.get(key);
+  if (!built) {
+    built = makeSprite(spec);
+    spriteCache.set(key, built);
+  }
 
-  const built = makeSprite(spec);
-  spriteCache.set(key, built);
+  // Compor a cabeça pixel-art procedural sobre os corpos modulares reais (idle/run/kick/tackle/save/hit/win)!
+  const headEl = getOrLoadImage(built.headImg);
+  if (headEl) {
+    const modKey = `proc|${key}|${pose}|${flipLeft ? 'L' : 'R'}`;
+    const composite = buildModularCompositeWithHead(modKey, pose, headEl, shirt, shorts, flipLeft, true);
+    if (composite) {
+      return { img: composite, pimg: built.pimg, isModular: true };
+    }
+  }
+
   return built;
 }
 

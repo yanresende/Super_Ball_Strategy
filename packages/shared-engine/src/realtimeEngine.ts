@@ -53,6 +53,8 @@ export type ClashOutcome =
   | 'PASS_COMPLETE'
   | 'PASS_INTERCEPTED';
 
+export type RtUnitPose = 'idle' | 'run' | 'kick' | 'tackle' | 'save' | 'hit' | 'win';
+
 export interface RtUnitState {
   unit: PlayerUnit;
   x: number;
@@ -60,6 +62,9 @@ export interface RtUnitState {
   targetX: number;
   targetY: number;
   facing: -1 | 1;
+  isMoving: boolean;
+  actionPose: RtUnitPose;
+  actionPoseTimerSec: number;
   staminaPct: number; // 0..100
   charge: number; // 0..100 (barra do Hissatsu)
   archetype: FlyArchetype;
@@ -602,6 +607,9 @@ export function createRealTimeMatch(
       targetX: startX,
       targetY: startY,
       facing: u.side === 'home' ? 1 : -1,
+      isMoving: false,
+      actionPose: 'idle',
+      actionPoseTimerSec: 0,
       staminaPct: 100,
       charge: u.onBench ? 60 : u.isCaptain ? 55 : 35,
       archetype,
@@ -770,6 +778,10 @@ function executeClash(
   const diff = finalAtkPower - finalDefPower;
 
   if (kind === 'SHOT') {
+    attacker.actionPose = 'kick';
+    attacker.actionPoseTimerSec = 0.9;
+    defender.actionPose = 'save';
+    defender.actionPoseTimerSec = 1.0;
     atkTeam.stats.shots += 1;
     atkTeam.stats.shotsOnTarget += 1;
     if (diff >= 0) {
@@ -867,6 +879,10 @@ function executeClash(
   } else if (kind === 'DRIBBLE') {
     if (diff >= -40) {
       outcome = 'DRIBBLE_WIN';
+      attacker.actionPose = 'kick';
+      attacker.actionPoseTimerSec = 0.65;
+      defender.actionPose = 'hit';
+      defender.actionPoseTimerSec = 0.65;
       atkTeam.stats.dribblesWon += 1;
       atkTeam.consecutiveAttacks += 1;
       addMorale(state, attacker.unit.side, 12, 'Drible');
@@ -897,6 +913,10 @@ function executeClash(
       );
     } else {
       outcome = 'INTERCEPTED';
+      defender.actionPose = 'tackle';
+      defender.actionPoseTimerSec = 0.85;
+      attacker.actionPose = 'hit';
+      attacker.actionPoseTimerSec = 0.65;
       atkTeam.consecutiveAttacks = 0;
       addMorale(state, defender.unit.side, 12, 'Desarme');
       headline = '🛡️ DESARME LIMPO!';
@@ -906,16 +926,16 @@ function executeClash(
       state.phaseTimerSec = 0;
       state.phaseDurationSec = 1.9;
       state.ball = {
-        x: defender.x,
-        y: defender.y,
+        x: attacker.x,
+        y: attacker.y,
         z: 0,
         carrierId: defender.unit.id,
         fromX: attacker.x,
         fromY: attacker.y,
         toX: defender.x,
         toY: defender.y,
-        flightProgress: 1,
-        inFlight: false,
+        flightProgress: 0,
+        inFlight: true,
         isLob: false,
       };
       pushTicker(
@@ -926,6 +946,8 @@ function executeClash(
     }
   } else {
     // PASS (Passe Decisivo do Armador)
+    attacker.actionPose = 'kick';
+    attacker.actionPoseTimerSec = 0.65;
     if (diff >= -60) {
       outcome = 'PASS_COMPLETE';
       atkTeam.stats.passesCompleted += 1;
@@ -964,6 +986,8 @@ function executeClash(
       );
     } else {
       outcome = 'PASS_INTERCEPTED';
+      defender.actionPose = 'tackle';
+      defender.actionPoseTimerSec = 0.8;
       atkTeam.consecutiveAttacks = 0;
       addMorale(state, defender.unit.side, 14, 'Interceptação');
       headline = '✂️ INTERCEPTADO!';
@@ -973,16 +997,16 @@ function executeClash(
       state.phaseTimerSec = 0;
       state.phaseDurationSec = 1.8;
       state.ball = {
-        x: defender.x,
-        y: defender.y,
+        x: attacker.x,
+        y: attacker.y,
         z: 0,
         carrierId: defender.unit.id,
         fromX: attacker.x,
         fromY: attacker.y,
         toX: defender.x,
         toY: defender.y,
-        flightProgress: 1,
-        inFlight: false,
+        flightProgress: 0,
+        inFlight: true,
         isLob: false,
       };
       pushTicker(
@@ -1490,9 +1514,23 @@ export function stepRealTimeMatch(
 }
 
 function updateUnitPositionsAndBall(state: RealTimeMatchState, dt: number) {
-  // Atualiza alvos táticos e interpola suavemente
+  const carrier = state.ball.carrierId ? state.units[state.ball.carrierId] : null;
+  const defSide: TeamSide = state.possessionSide === 'home' ? 'away' : 'home';
+  const chaser =
+    carrier && (state.phase === 'INFILTRATION' || state.phase === 'DECISIVE_PASS')
+      ? findNearestDefender(state, defSide, carrier.x, carrier.y, ['DF', 'MF'])
+      : null;
+
+  // Atualiza alvos táticos e interpola suavemente a 60fps
   for (const u of Object.values(state.units)) {
     if (u.unit.onBench) continue;
+    if (u.actionPoseTimerSec > 0) {
+      u.actionPoseTimerSec = Math.max(0, u.actionPoseTimerSec - dt);
+      if (u.actionPoseTimerSec === 0) {
+        u.actionPose = 'idle';
+      }
+    }
+
     const team = state.teams[u.unit.side];
     const hasPoss = state.possessionSide === u.unit.side;
     const anchorTarget = getFormationTarget(
@@ -1508,30 +1546,39 @@ function updateUnitPositionsAndBall(state: RealTimeMatchState, dt: number) {
       const dir = u.unit.side === 'home' ? 1 : -1;
       const forwardBias =
         state.phase === 'SHOT_CLASH'
-          ? 4.2
+          ? 4.4
           : state.phase === 'DECISIVE_PASS'
-          ? 2.8
+          ? 3.0
           : state.phase === 'INFILTRATION'
-          ? 2.0
-          : 1.0;
+          ? 2.2
+          : 1.1;
       u.targetX = clamp(anchorTarget.x + dir * forwardBias, 1.8, GRID_WIDTH - 2.8);
       u.targetY = anchorTarget.y;
+    } else if (chaser && u.unit.id === chaser.unit.id && carrier) {
+      // Marcador mais próximo corre para fechar o espaço e dar o bote/carrinho!
+      const dir = carrier.unit.side === 'home' ? 1 : -1;
+      u.targetX = clamp(carrier.x + dir * 0.95, 1.6, GRID_WIDTH - 2.6);
+      u.targetY = carrier.y;
     } else {
       u.targetX = anchorTarget.x;
       u.targetY = anchorTarget.y;
     }
 
-    const speedTilesPerSec = (2.1 + u.unit.stats.mov * 0.38) * (u.staminaPct < RT_FATIGUE_THRESHOLD_PCT ? 0.8 : 1.0);
+    const speedTilesPerSec =
+      (2.7 + u.unit.stats.mov * 0.44) * (u.staminaPct < RT_FATIGUE_THRESHOLD_PCT ? 0.8 : 1.0);
     const dx = u.targetX - u.x;
     const dy = u.targetY - u.y;
     const dist = Math.hypot(dx, dy);
-    if (dist > 0.04) {
+    if (dist > 0.05) {
+      u.isMoving = true;
       const step = Math.min(dist, speedTilesPerSec * dt);
       u.x += (dx / dist) * step;
       u.y += (dy / dist) * step;
-      if (Math.abs(dx) > 0.05) {
+      if (Math.abs(dx) > 0.04) {
         u.facing = dx >= 0 ? 1 : -1;
       }
+    } else {
+      u.isMoving = false;
     }
   }
 
