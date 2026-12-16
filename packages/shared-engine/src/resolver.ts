@@ -170,23 +170,24 @@ export function resolveSimultaneousRound(
   // EVENTO DE MARÉ (Praia das Ondas - Rodadas 4, 8 e 11)
   // ============================================================================
   if (state.arenaId === 'praia_ondas') {
+    const bottomY = GRID_HEIGHT - 1;
     if ((TIDE_TRIGGER_ROUNDS as readonly number[]).includes(state.roundNumber)) {
       state.tideRemainingRounds = 2;
       for (const tile of state.tiles) {
-        if (tile.y === 8) tile.terrain = 'firm_sand';
+        if (tile.y === bottomY) tile.terrain = 'firm_sand';
       }
       pushEvent(
         'TEAM_TACTIC',
         'TIDE_EVENT',
         700,
-        `EVENTO DE MARÉ! Borda Y=8 virou Areia Firme (+10% passe rasteiro, mov normal) por 2 rodadas!`,
-        { rowY: 8, durationRounds: 2 }
+        `EVENTO DE MARÉ! Borda Y=${bottomY} virou Areia Firme (+10% passe rasteiro, mov normal) por 2 rodadas!`,
+        { rowY: bottomY, durationRounds: 2 }
       );
     } else if (state.tideRemainingRounds && state.tideRemainingRounds > 0) {
       state.tideRemainingRounds -= 1;
       if (state.tideRemainingRounds === 0) {
         for (const tile of state.tiles) {
-          if (tile.y === 8) tile.terrain = 'soft_sand';
+          if (tile.y === bottomY) tile.terrain = 'soft_sand';
         }
       }
     }
@@ -250,7 +251,7 @@ export function resolveSimultaneousRound(
         if (rival.side !== enemySide || rival.onBench || !rival.coord || rival.role === 'GK') continue;
         if (rival.coord.x >= 4 && rival.coord.x <= 11) {
           const dest: GridCoord = {
-            x: Math.max(1, Math.min(14, rival.coord.x + pushDirX)),
+            x: Math.max(1, Math.min(GRID_WIDTH - 2, rival.coord.x + pushDirX)),
             y: rival.coord.y,
           };
           const occupied = state.units.some(
@@ -1438,7 +1439,8 @@ export function resolveSimultaneousRound(
         rng.roll100() <= 20
       ) {
         // Escanteio Cinematográfico!
-        const cornerY: 0 | 8 = shotOrigin.y <= 4 ? 0 : 8;
+        const midY = Math.floor(GRID_HEIGHT / 2);
+        const cornerY = shotOrigin.y <= midY ? 0 : GRID_HEIGHT - 1;
         const cornerInfo = setupCornerKick(state, side, cornerY);
         cornerTriggeredThisRound = true;
         pushEvent(
@@ -1450,8 +1452,8 @@ export function resolveSimultaneousRound(
         );
       } else if (!reboundCancelled && outcome.chancePercent >= 45 && rng.roll100() <= 35 && gk?.coord) {
         // Rebote -> Bola Solta na área!
-        const rebX = defSide === 'home' ? 2 : 13;
-        const rebY = Math.max(2, Math.min(6, gk.coord.y + (rng.next() < 0.5 ? -1 : 1)));
+        const rebX = defSide === 'home' ? 2 : GRID_WIDTH - 3;
+        const rebY = Math.max(3, Math.min(GRID_HEIGHT - 4, gk.coord.y + (rng.next() < 0.5 ? -1 : 1)));
         const reboundCoord: GridCoord = { x: rebX, y: rebY };
         state.ball.carrierUnitId = null;
         state.ball.coord = reboundCoord;

@@ -202,11 +202,11 @@ describe('shared-engine simultaneous turn mechanics', () => {
       arenaId: 'praia_ondas',
     });
     const winger = state.units.find((u) => u.side === 'home' && u.positionLabel === 'PE')!;
-    winger.coord = { x: 5, y: 0 }; // Areia Fofa (MOV 4 -> 3)
+    winger.coord = { x: 5, y: 0 }; // Areia Fofa (MOV efetivo 5 -> 4)
     const reach = computeReachableTiles(state, winger);
-    expect(reach.some((c) => c.x === 9 && c.y === 0)).toBe(false);
+    expect(reach.some((c) => c.x === 10 && c.y === 0)).toBe(false);
 
-    // Simula Rodada 4 -> Y=8 vira Areia Firme!
+    // Simula Rodada 4 -> Y=10 vira Areia Firme!
     state.roundNumber = 4;
     const res = resolveSimultaneousRound(
       state,
@@ -215,7 +215,7 @@ describe('shared-engine simultaneous turn mechanics', () => {
       createSeededRng('tide4')
     );
     expect(res.events.some((e) => e.kind === 'TIDE_EVENT')).toBe(true);
-    expect(getTileAt(res.nextState.tiles, { x: 7, y: 8 })?.terrain).toBe('firm_sand');
+    expect(getTileAt(res.nextState.tiles, { x: 7, y: 10 })?.terrain).toBe('firm_sand');
   });
 
   it('aplica deslize +1 tile no Gelo (Arena Glacial) e Núcleo de Energia na Cratera do Trovão', () => {
@@ -243,7 +243,7 @@ describe('shared-engine simultaneous turn mechanics', () => {
     expect(yuriAfter.coord).toEqual({ x: 7, y: 3 });
     expect(iceRes.events.some((e) => e.kind === 'TERRAIN_TRIGGERED' && e.payload.terrain === 'ice')).toBe(true);
 
-    // 2. Cratera do Trovão: Núcleo (3,2) dá +3 Espírito e -1 Fôlego
+    // 2. Cratera do Trovão: Núcleo (4,2) dá +3 Espírito e -1 Fôlego
     const craterMatch = createMatchState({
       matchId: 'test_crater',
       homeSchool: 'trovao',
@@ -254,13 +254,13 @@ describe('shared-engine simultaneous turn mechanics', () => {
     const dante = craterMatch.units.find((u) => u.templateId === 'trovao_dante')!;
     dante.coord = { x: 2, y: 2 };
     for (const u of craterMatch.units) {
-      if (u.id !== dante.id && u.coord && u.coord.x === 3 && u.coord.y === 2) {
-        u.coord = { x: 3, y: 4 };
+      if (u.id !== dante.id && u.coord && u.coord.x === 4 && u.coord.y === 2) {
+        u.coord = { x: 4, y: 4 };
       }
     }
     const craterRes = resolveSimultaneousRound(
       craterMatch,
-      { roundNumber: 1, side: 'home', orders: [{ orderIndex: 1, type: 'MOVE', actorId: dante.id, moveTo: { x: 3, y: 2 } }] },
+      { roundNumber: 1, side: 'home', orders: [{ orderIndex: 1, type: 'MOVE', actorId: dante.id, moveTo: { x: 4, y: 2 } }] },
       { roundNumber: 1, side: 'away', orders: [] },
       createSeededRng('crater1')
     );
@@ -349,7 +349,7 @@ describe('shared-engine simultaneous turn mechanics', () => {
     const easyPlan = generateAiRoundPlan(state, 'home', createSeededRng('easy1'), 'easy');
     const tacticalPlan = generateAiRoundPlan(state, 'away', createSeededRng('tac1'), 'tactical');
     expect(easyPlan.orders.length).toBeLessThanOrEqual(2);
-    expect(tacticalPlan.orders.length).toBeLessThanOrEqual(3);
+    expect(tacticalPlan.orders.length).toBeLessThanOrEqual(4);
 
     const res = resolveSimultaneousRound(state, easyPlan, tacticalPlan, createSeededRng('snap1'));
     expect(res.snapshots?.MOVEMENT_AND_SHIFT).toBeDefined();

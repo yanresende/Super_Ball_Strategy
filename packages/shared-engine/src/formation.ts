@@ -24,7 +24,12 @@ export function getEffectiveMoveRange(
   useSprint = false,
   bonusMov = 0
 ): number {
-  let mov = unit.stats.mov + bonusMov;
+  // No campo 20x11, atletas de linha dos presets clássicos (mov 3..4) ganham +1 tile para acompanhar a escala
+  const baseMov =
+    unit.role !== 'GK' && unit.stats.mov <= 4 && !unit.id.startsWith('draft_')
+      ? unit.stats.mov + 1
+      : unit.stats.mov;
+  let mov = baseMov + bonusMov;
   if (unit.stamina <= 1) mov -= 1; // Exausto (-1 MOV)
   if (useSprint && unit.stamina >= 1) mov += 1;
   return Math.max(1, mov);
@@ -198,7 +203,7 @@ export function getFormationTargetAnchor(
 
   // Goleiro sem ordem manual recua 1 tile por rodada rumo a (0,4) / (15,4)
   if (unit.role === 'GK') {
-    return mirrorCoordForSide({ x: 0, y: 4 }, unit.side);
+    return mirrorCoordForSide({ x: 0, y: Math.floor(GRID_HEIGHT / 2) }, unit.side);
   }
 
   // Perspectiva normalizada (Home ataca 0 -> 15)

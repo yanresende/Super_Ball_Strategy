@@ -9,6 +9,7 @@ import type {
 } from './types';
 import {
   CLIMAX_START_ROUND,
+  GRID_WIDTH,
   clampProbability,
   getElementMultiplier,
   getGoalCenter,
@@ -126,8 +127,8 @@ export function computeShotPreview(
 
   let posMultAtk = 1.0;
   if (options?.hasRunSync) {
-    posMultAtk *= 1.05;
-    notes.push('Sincronia +5%');
+    posMultAtk *= 1.08;
+    notes.push('Sincronia +8%');
   }
   if (shooter.statusEffects.includes('isolated')) {
     posMultAtk *= 0.85;
@@ -148,7 +149,7 @@ export function computeShotPreview(
     notes.push('Posse chute longo -10%');
   }
 
-  let distPenalty = Math.max(0, dist - 3) * 2;
+  let distPenalty = Math.max(0, dist - 4) * 2;
   if (hissatsuDef?.hissatsuId === 'furacao_carmesim') {
     distPenalty = Math.round(distPenalty * 0.5);
   }
@@ -304,11 +305,12 @@ export function computeFieldDuelPreview(
   let stanceDef = 1.0;
 
   // Pressão Alta: +15% Desarme no campo de ataque
+  const halfX = Math.floor(GRID_WIDTH / 2);
   if (mode === 'tackle' && state.teams[attacker.side].stance === 'high_press') {
     const inAtkHalf = attacker.coord
       ? attacker.side === 'home'
-        ? attacker.coord.x >= 8
-        : attacker.coord.x <= 7
+        ? attacker.coord.x >= halfX
+        : attacker.coord.x < halfX
       : false;
     if (inAtkHalf) {
       stanceAtk *= 1.15;
@@ -318,8 +320,8 @@ export function computeFieldDuelPreview(
   if (mode === 'dribble' && state.teams[defender.side].stance === 'low_block') {
     const inOwnHalf = defender.coord
       ? defender.side === 'home'
-        ? defender.coord.x <= 7
-        : defender.coord.x >= 8
+        ? defender.coord.x < halfX
+        : defender.coord.x >= halfX
       : false;
     if (inOwnHalf) {
       stanceDef *= 1.15;
@@ -419,9 +421,9 @@ export function computePassSuccessPct(
   const destTile = getTileAt(state.tiles, to);
   const iceBonusRange = !isLob && (startTile?.terrain === 'ice' || destTile?.terrain === 'ice') ? 2 : 0;
   const maxRange =
-    options?.hissatsuId === 'lancamento_torrente' ? 9 : isLob ? 8 : 6 + iceBonusRange;
+    options?.hissatsuId === 'lancamento_torrente' ? 12 : isLob ? 11 : 8 + iceBonusRange;
   if (dist > maxRange) {
-    pct -= (dist - maxRange) * 15;
+    pct -= (dist - maxRange) * 12;
   }
 
   // Atributo PAS melhora suavemente a precisão
@@ -429,7 +431,7 @@ export function computePassSuccessPct(
 
   if (passer.statusEffects.includes('under_pressure')) pct -= 12;
   if (state.teams[passer.side].stance === 'possession' && !isLob) pct += 10;
-  if (options?.hasRunSync) pct += 5;
+  if (options?.hasRunSync) pct += 8;
   if (options?.receiverIsolated) pct -= 15;
 
   if (isLob && options?.receiverMarked && options.hissatsuId !== 'lancamento_torrente') {

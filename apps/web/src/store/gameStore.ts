@@ -269,7 +269,7 @@ function findInitialSelectedUnit(match: MatchState, side: TeamSide = 'home'): st
 }
 
 function reindexOrders(orders: PlannedOrder[]): PlannedOrder[] {
-  return orders.map((o, idx) => ({ ...o, orderIndex: (idx + 1) as 1 | 2 | 3 }));
+  return orders.map((o, idx) => ({ ...o, orderIndex: (idx + 1) as 1 | 2 | 3 | 4 }));
 }
 
 function getSpeedFactor(mode: SpeedMode): number {
@@ -460,7 +460,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   activeVfxEvent: null,
   vfxNonce: 0,
   revealedAwayPlan: null,
-  liveHeadline: 'Planeje até 3 PA + 1 Ordem Condicional de GK e clique em TRAVAR PLANO!',
+  liveHeadline: 'Planeje até 4 PA + 1 Ordem Condicional de GK e clique em TRAVAR PLANO!',
   eventHistory: ['Partida iniciada: Escola Estrela vs Colégio Cascata!'],
 
   openSetupScreen: () => {
@@ -952,7 +952,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
     const existingIdx = plannedOrders.findIndex((o) => o.actorId === selectedUnit.id);
     if (existingIdx < 0 && plannedOrders.length >= MAX_PA_PER_ROUND) {
-      set({ validationMessage: 'Limite de 3 PA atingido! Desfaça uma ordem ou trave o plano.' });
+      set({ validationMessage: `Limite de ${MAX_PA_PER_ROUND} PA atingido! Desfaça uma ordem ou trave o plano.` });
       return;
     }
 
@@ -968,7 +968,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       } else {
         next.push({
           ...partial,
-          orderIndex: (next.length + 1) as 1 | 2 | 3,
+          orderIndex: (next.length + 1) as 1 | 2 | 3 | 4,
         });
       }
       set({
@@ -1149,13 +1149,13 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
     const existingIdx = state.plannedOrders.findIndex((o) => o.actorId === unit.id);
     if (existingIdx < 0 && state.plannedOrders.length >= MAX_PA_PER_ROUND) {
-      set({ validationMessage: 'Limite de 3 PA atingido!' });
+      set({ validationMessage: `Limite de ${MAX_PA_PER_ROUND} PA atingido!` });
       return;
     }
 
     const next = [...state.plannedOrders];
     const orderData: PlannedOrder = {
-      orderIndex: (existingIdx >= 0 ? next[existingIdx]!.orderIndex : next.length + 1) as 1 | 2 | 3,
+      orderIndex: (existingIdx >= 0 ? next[existingIdx]!.orderIndex : next.length + 1) as 1 | 2 | 3 | 4,
       type: hissatsuId ? 'USE_HISSATSU' : 'SHOOT',
       actorId: unit.id,
       moveTo: existingIdx >= 0 ? next[existingIdx]!.moveTo : undefined,
@@ -1186,12 +1186,12 @@ export const useGameStore = create<GameStore>((set, get) => ({
     if (!unit) return;
     const existingIdx = state.plannedOrders.findIndex((o) => o.actorId === unit.id);
     if (existingIdx < 0 && state.plannedOrders.length >= MAX_PA_PER_ROUND) {
-      set({ validationMessage: 'Limite de 3 PA atingido!' });
+      set({ validationMessage: `Limite de ${MAX_PA_PER_ROUND} PA atingido!` });
       return;
     }
     const next = [...state.plannedOrders];
     const orderData: PlannedOrder = {
-      orderIndex: (existingIdx >= 0 ? next[existingIdx]!.orderIndex : next.length + 1) as 1 | 2 | 3,
+      orderIndex: (existingIdx >= 0 ? next[existingIdx]!.orderIndex : next.length + 1) as 1 | 2 | 3 | 4,
       type: 'HOLD',
       actorId: unit.id,
     };
@@ -1226,7 +1226,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
     const next = [...state.plannedOrders];
     const orderData: PlannedOrder = {
-      orderIndex: (existingIdx >= 0 ? next[existingIdx]!.orderIndex : next.length + 1) as 1 | 2 | 3,
+      orderIndex: (existingIdx >= 0 ? next[existingIdx]!.orderIndex : next.length + 1) as 1 | 2 | 3 | 4,
       type: 'USE_TEAM_TACTIC',
       actorId: captain.id,
       teamTacticId: team.teamTacticId,
@@ -1286,7 +1286,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
     const next = [...state.plannedOrders];
     const orderData: PlannedOrder = {
-      orderIndex: (existingIdx >= 0 ? next[existingIdx]!.orderIndex : next.length + 1) as 1 | 2 | 3,
+      orderIndex: (existingIdx >= 0 ? next[existingIdx]!.orderIndex : next.length + 1) as 1 | 2 | 3 | 4,
       type: 'SUBSTITUTE',
       actorId: outUnit.id,
       benchInUnitId: subUnit.id,

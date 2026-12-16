@@ -2,9 +2,9 @@
 export const STAGE_W = 1920;
 export const STAGE_H = 1080;
 export const PW = 1400;
-export const PH = 810;
-export const TWp = 87.5; // 1400 / 16
-export const THp = 90; // 810 / 9
+export const PH = 814;
+export const TWp = 70; // 1400 / 20
+export const THp = 74; // 814 / 11
 export const PP = 2000;
 export const AN = (37 * Math.PI) / 180;
 export const OX = 960;
@@ -101,8 +101,8 @@ export interface Goal3DGeometry {
 function mkGoal(X: number, dir: -1 | 1): Goal3DGeometry {
   const D = 78;
   const GH = 106;
-  const y0 = PH / 2 - 108;
-  const y1 = PH / 2 + 108;
+  const y0 = PH / 2 - THp * 1.5;
+  const y1 = PH / 2 + THp * 1.5;
   const XB = X + dir * D;
   const A0 = P3(X, y0, 0);
   const A1 = P3(X, y0, GH);

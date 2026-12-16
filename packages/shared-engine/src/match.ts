@@ -70,10 +70,10 @@ export function refreshStatusEffects(state: MatchState): void {
       nextStatuses.push('under_pressure');
     }
 
-    // Trava anti-banheirinha: Isolado (-15%) na faixa final rival sem aliado a <= 4 tiles
+    // Trava anti-banheirinha: Isolado (-15%) na faixa final rival sem aliado a <= 5 tiles
     if (unit.role !== 'GK') {
       const inRivalFinalStrip =
-        unit.side === 'home' ? unit.coord.x >= 13 : unit.coord.x <= 2;
+        unit.side === 'home' ? unit.coord.x >= GRID_WIDTH - 3 : unit.coord.x <= 2;
       if (inRivalFinalStrip) {
         const hasNearbyAlly = state.units.some(
           (ally) =>
@@ -81,7 +81,7 @@ export function refreshStatusEffects(state: MatchState): void {
             !ally.onBench &&
             ally.side === unit.side &&
             ally.coord &&
-            manhattanDistance(unit.coord!, ally.coord) <= 4
+            manhattanDistance(unit.coord!, ally.coord) <= 5
         );
         if (!hasNearbyAlly) {
           nextStatuses.push('isolated');
@@ -108,9 +108,10 @@ export function resetPositionsForKickoff(state: MatchState, kickoffSide: TeamSid
     unit.statusEffects = unit.statusEffects.filter((s) => s !== 'stunned');
   }
 
+  const midY = Math.floor(GRID_HEIGHT / 2);
   const kickoffUnits = state.units.filter((u) => u.side === kickoffSide && !u.onBench && u.coord);
   carrier =
-    kickoffUnits.find((u) => u.role === 'FW' && u.coord!.y === 4) ??
+    kickoffUnits.find((u) => u.role === 'FW' && u.coord!.y === midY) ??
     kickoffUnits.find((u) => u.role === 'FW') ??
     kickoffUnits.find((u) => u.role === 'MF');
 
@@ -129,11 +130,13 @@ export function resetPositionsForKickoff(state: MatchState, kickoffSide: TeamSid
 export function setupCornerKick(
   state: MatchState,
   attackingSide: TeamSide,
-  cornerY: 0 | 8
+  cornerY: number
 ): { takerId: string; cornerCoord: GridCoord } {
   const defSide = getOppositeSide(attackingSide);
-  const cornerX = attackingSide === 'home' ? 15 : 0;
-  const cornerCoord: GridCoord = { x: cornerX, y: cornerY };
+  const lastX = GRID_WIDTH - 1;
+  const midY = Math.floor(GRID_HEIGHT / 2);
+  const cornerX = attackingSide === 'home' ? lastX : 0;
+  const cornerCoord: GridCoord = { x: cornerX, y: cornerY === 0 ? 0 : GRID_HEIGHT - 1 };
 
   const attackers = state.units
     .filter((u) => u.side === attackingSide && !u.onBench && u.role !== 'GK')
@@ -148,14 +151,14 @@ export function setupCornerKick(
   const atkCoords: GridCoord[] =
     attackingSide === 'home'
       ? [
-          { x: 14, y: 3 },
-          { x: 13, y: 4 },
-          { x: 14, y: 5 },
+          { x: lastX - 1, y: midY - 1 },
+          { x: lastX - 2, y: midY },
+          { x: lastX - 1, y: midY + 1 },
         ]
       : [
-          { x: 1, y: 3 },
-          { x: 2, y: 4 },
-          { x: 1, y: 5 },
+          { x: 1, y: midY - 1 },
+          { x: 2, y: midY },
+          { x: 1, y: midY + 1 },
         ];
 
   boxAttackers.forEach((u, idx) => {
@@ -169,14 +172,14 @@ export function setupCornerKick(
   const defCoords: GridCoord[] =
     attackingSide === 'home'
       ? [
-          { x: 14, y: 2 },
-          { x: 14, y: 4 },
-          { x: 14, y: 6 },
+          { x: lastX - 1, y: midY - 2 },
+          { x: lastX - 1, y: midY },
+          { x: lastX - 1, y: midY + 2 },
         ]
       : [
-          { x: 1, y: 2 },
-          { x: 1, y: 4 },
-          { x: 1, y: 6 },
+          { x: 1, y: midY - 2 },
+          { x: 1, y: midY },
+          { x: 1, y: midY + 2 },
         ];
 
   defenders.forEach((u, idx) => {
@@ -185,7 +188,7 @@ export function setupCornerKick(
 
   const gk = state.units.find((u) => u.side === defSide && !u.onBench && u.role === 'GK');
   if (gk) {
-    gk.coord = { x: defSide === 'home' ? 0 : 15, y: 4 };
+    gk.coord = { x: defSide === 'home' ? 0 : lastX, y: midY };
   }
 
   state.ball = {

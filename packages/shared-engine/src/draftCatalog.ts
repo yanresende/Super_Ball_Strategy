@@ -366,13 +366,27 @@ function buildDraftCharacterFromRaw(raw: RawPersonagem, idx: number): DraftChara
     const s = raw.stats;
     vel = s.vel;
     fol = s.fol;
+    // Movimento escalado pela VEL real no campo 20x11:
+    // GK: 2..3 | Linha: <68 -> 3, 68..81 -> 4, 82..91 -> 5, >=92 -> 6 tiles!
+    const scaledMov =
+      role === 'GK'
+        ? s.vel >= 85
+          ? 3
+          : 2
+        : s.vel >= 92
+          ? 6
+          : s.vel >= 82
+            ? 5
+            : s.vel >= 68
+              ? 4
+              : 3;
     stats = {
       chu: s.chu,
       dri: s.dri,
       pas: s.pas,
       def: s.def,
       gol: role === 'GK' ? s.def : Math.max(20, Math.round(s.def * 0.45)),
-      mov: role === 'GK' ? 2 : s.vel >= 88 ? 4 : s.vel <= 58 ? 2 : 3,
+      mov: scaledMov,
     };
     ovr = raw.ovr ?? computeCharacterOvr(raw.posicoes, s);
   } else {

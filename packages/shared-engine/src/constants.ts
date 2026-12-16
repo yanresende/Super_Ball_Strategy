@@ -10,12 +10,12 @@ import type {
   Tile,
 } from './types';
 
-export const GRID_WIDTH = 16;
-export const GRID_HEIGHT = 9;
+export const GRID_WIDTH = 20;
+export const GRID_HEIGHT = 11;
 export const MAX_ROUNDS = 12;
 export const HALFTIME_AFTER_ROUND = 6;
 export const CLIMAX_START_ROUND = 10;
-export const MAX_PA_PER_ROUND = 3;
+export const MAX_PA_PER_ROUND = 4;
 export const MAX_STAMINA = 8;
 export const MAX_TEAM_SPIRIT = 30;
 export const TEAM_CAP_BUDGET = 38;
@@ -142,77 +142,80 @@ export function mirrorCoordForSide(coord: GridCoord, side: TeamSide): GridCoord 
 }
 
 export function isInPenaltyBox(coord: GridCoord, defendingSide: TeamSide): boolean {
-  const inY = coord.y >= 2 && coord.y <= 6;
+  const inY = coord.y >= 3 && coord.y <= 7;
   if (!inY) return false;
-  return defendingSide === 'home' ? coord.x >= 0 && coord.x <= 2 : coord.x >= 13 && coord.x <= 15;
+  return defendingSide === 'home'
+    ? coord.x >= 0 && coord.x <= 2
+    : coord.x >= GRID_WIDTH - 3 && coord.x <= GRID_WIDTH - 1;
 }
 
 export function getGoalCenter(defendingSide: TeamSide): GridCoord {
-  return defendingSide === 'home' ? { x: 0, y: 4 } : { x: 15, y: 4 };
+  const midY = Math.floor(GRID_HEIGHT / 2);
+  return defendingSide === 'home' ? { x: 0, y: midY } : { x: GRID_WIDTH - 1, y: midY };
 }
 
 export function getOppositeSide(side: TeamSide): TeamSide {
   return side === 'home' ? 'away' : 'home';
 }
 
-// Âncoras base oficiais do GDD v3.1 (Zona MID, perspectiva Home atacando 0 -> 15)
-// Slot 0 = GK, Slots 1..10 = jogadores de linha conforme tabela da Seção 10 (Bloco 2)
+// Âncoras base para campo 20x11 (Zona MID, perspectiva Home atacando 0 -> 19, centro Y = 5)
+// Slot 0 = GK, Slots 1..10 = jogadores de linha com corredores laterais e entrelinhas reais
 export const FORMATION_ANCHORS: Record<FormationType, FormationSlotAnchor[]> = {
   '4-3-3': [
-    { slotIndex: 0, role: 'GK', label: 'GK', homeAnchor: { x: 0, y: 4 } },
-    { slotIndex: 1, role: 'DF', label: 'LE', homeAnchor: { x: 4, y: 1 } },
-    { slotIndex: 2, role: 'DF', label: 'ZAG', homeAnchor: { x: 3, y: 3 } },
-    { slotIndex: 3, role: 'DF', label: 'ZAG', homeAnchor: { x: 3, y: 5 } },
-    { slotIndex: 4, role: 'DF', label: 'LD', homeAnchor: { x: 4, y: 7 } },
-    { slotIndex: 5, role: 'MF', label: 'VOL', homeAnchor: { x: 6, y: 4 } },
-    { slotIndex: 6, role: 'MF', label: 'MEI', homeAnchor: { x: 8, y: 3 } },
-    { slotIndex: 7, role: 'MF', label: 'MC', homeAnchor: { x: 7, y: 6 } },
-    { slotIndex: 8, role: 'FW', label: 'PE', homeAnchor: { x: 10, y: 1 } },
-    { slotIndex: 9, role: 'FW', label: 'ATA', homeAnchor: { x: 11, y: 4 } },
-    { slotIndex: 10, role: 'FW', label: 'PD', homeAnchor: { x: 10, y: 7 } },
+    { slotIndex: 0, role: 'GK', label: 'GK', homeAnchor: { x: 0, y: 5 } },
+    { slotIndex: 1, role: 'DF', label: 'LE', homeAnchor: { x: 5, y: 1 } },
+    { slotIndex: 2, role: 'DF', label: 'ZAG', homeAnchor: { x: 4, y: 4 } },
+    { slotIndex: 3, role: 'DF', label: 'ZAG', homeAnchor: { x: 4, y: 6 } },
+    { slotIndex: 4, role: 'DF', label: 'LD', homeAnchor: { x: 5, y: 9 } },
+    { slotIndex: 5, role: 'MF', label: 'VOL', homeAnchor: { x: 8, y: 5 } },
+    { slotIndex: 6, role: 'MF', label: 'MEI', homeAnchor: { x: 10, y: 3 } },
+    { slotIndex: 7, role: 'MF', label: 'MC', homeAnchor: { x: 9, y: 7 } },
+    { slotIndex: 8, role: 'FW', label: 'PE', homeAnchor: { x: 13, y: 1 } },
+    { slotIndex: 9, role: 'FW', label: 'ATA', homeAnchor: { x: 14, y: 5 } },
+    { slotIndex: 10, role: 'FW', label: 'PD', homeAnchor: { x: 13, y: 9 } },
   ],
   '4-2-3-1': [
-    { slotIndex: 0, role: 'GK', label: 'GK', homeAnchor: { x: 0, y: 4 } },
-    { slotIndex: 1, role: 'DF', label: 'LE', homeAnchor: { x: 4, y: 1 } },
-    { slotIndex: 2, role: 'DF', label: 'ZAG', homeAnchor: { x: 3, y: 3 } },
-    { slotIndex: 3, role: 'DF', label: 'ZAG', homeAnchor: { x: 3, y: 5 } },
-    { slotIndex: 4, role: 'DF', label: 'LD', homeAnchor: { x: 4, y: 7 } },
-    { slotIndex: 5, role: 'MF', label: 'VOL', homeAnchor: { x: 6, y: 3 } },
-    { slotIndex: 6, role: 'MF', label: 'VOL', homeAnchor: { x: 6, y: 5 } },
-    { slotIndex: 7, role: 'MF', label: 'PE', homeAnchor: { x: 9, y: 1 } },
-    { slotIndex: 8, role: 'MF', label: 'MEI', homeAnchor: { x: 9, y: 4 } },
-    { slotIndex: 9, role: 'MF', label: 'PD', homeAnchor: { x: 9, y: 7 } },
-    { slotIndex: 10, role: 'FW', label: 'ATA', homeAnchor: { x: 11, y: 4 } },
+    { slotIndex: 0, role: 'GK', label: 'GK', homeAnchor: { x: 0, y: 5 } },
+    { slotIndex: 1, role: 'DF', label: 'LE', homeAnchor: { x: 5, y: 1 } },
+    { slotIndex: 2, role: 'DF', label: 'ZAG', homeAnchor: { x: 4, y: 4 } },
+    { slotIndex: 3, role: 'DF', label: 'ZAG', homeAnchor: { x: 4, y: 6 } },
+    { slotIndex: 4, role: 'DF', label: 'LD', homeAnchor: { x: 5, y: 9 } },
+    { slotIndex: 5, role: 'MF', label: 'VOL', homeAnchor: { x: 8, y: 4 } },
+    { slotIndex: 6, role: 'MF', label: 'VOL', homeAnchor: { x: 8, y: 6 } },
+    { slotIndex: 7, role: 'MF', label: 'PE', homeAnchor: { x: 12, y: 1 } },
+    { slotIndex: 8, role: 'MF', label: 'MEI', homeAnchor: { x: 12, y: 5 } },
+    { slotIndex: 9, role: 'MF', label: 'PD', homeAnchor: { x: 12, y: 9 } },
+    { slotIndex: 10, role: 'FW', label: 'ATA', homeAnchor: { x: 14, y: 5 } },
   ],
   '3-5-2': [
-    { slotIndex: 0, role: 'GK', label: 'GK', homeAnchor: { x: 0, y: 4 } },
-    { slotIndex: 1, role: 'DF', label: 'ZAG', homeAnchor: { x: 3, y: 2 } },
-    { slotIndex: 2, role: 'DF', label: 'ZAG', homeAnchor: { x: 3, y: 4 } },
-    { slotIndex: 3, role: 'DF', label: 'ZAG', homeAnchor: { x: 3, y: 6 } },
-    { slotIndex: 4, role: 'MF', label: 'AE', homeAnchor: { x: 7, y: 1 } },
-    { slotIndex: 5, role: 'MF', label: 'VOL', homeAnchor: { x: 6, y: 4 } },
-    { slotIndex: 6, role: 'MF', label: 'MEI', homeAnchor: { x: 8, y: 3 } },
-    { slotIndex: 7, role: 'MF', label: 'MC', homeAnchor: { x: 8, y: 5 } },
-    { slotIndex: 8, role: 'MF', label: 'AD', homeAnchor: { x: 7, y: 7 } },
-    { slotIndex: 9, role: 'FW', label: 'ATA', homeAnchor: { x: 11, y: 3 } },
-    { slotIndex: 10, role: 'FW', label: 'ATA', homeAnchor: { x: 11, y: 5 } },
+    { slotIndex: 0, role: 'GK', label: 'GK', homeAnchor: { x: 0, y: 5 } },
+    { slotIndex: 1, role: 'DF', label: 'ZAG', homeAnchor: { x: 4, y: 3 } },
+    { slotIndex: 2, role: 'DF', label: 'ZAG', homeAnchor: { x: 4, y: 5 } },
+    { slotIndex: 3, role: 'DF', label: 'ZAG', homeAnchor: { x: 4, y: 7 } },
+    { slotIndex: 4, role: 'MF', label: 'AE', homeAnchor: { x: 9, y: 1 } },
+    { slotIndex: 5, role: 'MF', label: 'VOL', homeAnchor: { x: 8, y: 5 } },
+    { slotIndex: 6, role: 'MF', label: 'MEI', homeAnchor: { x: 11, y: 3 } },
+    { slotIndex: 7, role: 'MF', label: 'MC', homeAnchor: { x: 11, y: 7 } },
+    { slotIndex: 8, role: 'MF', label: 'AD', homeAnchor: { x: 9, y: 9 } },
+    { slotIndex: 9, role: 'FW', label: 'ATA', homeAnchor: { x: 14, y: 4 } },
+    { slotIndex: 10, role: 'FW', label: 'ATA', homeAnchor: { x: 14, y: 6 } },
   ],
   '4-4-2': [
-    { slotIndex: 0, role: 'GK', label: 'GK', homeAnchor: { x: 0, y: 4 } },
-    { slotIndex: 1, role: 'DF', label: 'LE', homeAnchor: { x: 4, y: 1 } },
-    { slotIndex: 2, role: 'DF', label: 'ZAG', homeAnchor: { x: 3, y: 3 } },
-    { slotIndex: 3, role: 'DF', label: 'ZAG', homeAnchor: { x: 3, y: 5 } },
-    { slotIndex: 4, role: 'DF', label: 'LD', homeAnchor: { x: 4, y: 7 } },
-    { slotIndex: 5, role: 'MF', label: 'ME', homeAnchor: { x: 8, y: 1 } },
-    { slotIndex: 6, role: 'MF', label: 'VOL', homeAnchor: { x: 6, y: 3 } },
-    { slotIndex: 7, role: 'MF', label: 'MC', homeAnchor: { x: 7, y: 5 } },
-    { slotIndex: 8, role: 'MF', label: 'MD', homeAnchor: { x: 8, y: 7 } },
-    { slotIndex: 9, role: 'FW', label: 'ATA', homeAnchor: { x: 11, y: 3 } },
-    { slotIndex: 10, role: 'FW', label: 'ATA', homeAnchor: { x: 11, y: 5 } },
+    { slotIndex: 0, role: 'GK', label: 'GK', homeAnchor: { x: 0, y: 5 } },
+    { slotIndex: 1, role: 'DF', label: 'LE', homeAnchor: { x: 5, y: 1 } },
+    { slotIndex: 2, role: 'DF', label: 'ZAG', homeAnchor: { x: 4, y: 4 } },
+    { slotIndex: 3, role: 'DF', label: 'ZAG', homeAnchor: { x: 4, y: 6 } },
+    { slotIndex: 4, role: 'DF', label: 'LD', homeAnchor: { x: 5, y: 9 } },
+    { slotIndex: 5, role: 'MF', label: 'ME', homeAnchor: { x: 10, y: 1 } },
+    { slotIndex: 6, role: 'MF', label: 'VOL', homeAnchor: { x: 8, y: 4 } },
+    { slotIndex: 7, role: 'MF', label: 'MC', homeAnchor: { x: 9, y: 6 } },
+    { slotIndex: 8, role: 'MF', label: 'MD', homeAnchor: { x: 10, y: 9 } },
+    { slotIndex: 9, role: 'FW', label: 'ATA', homeAnchor: { x: 14, y: 4 } },
+    { slotIndex: 10, role: 'FW', label: 'ATA', homeAnchor: { x: 14, y: 6 } },
   ],
 };
 
-// Posições iniciais de Kickoff (cada time em seu próprio campo para evitar colisões no início)
+// Posições iniciais de Kickoff (cada time em seu próprio campo X <= 9)
 export function getKickoffCoord(
   formation: FormationType,
   slotIndex: number,
@@ -223,28 +226,27 @@ export function getKickoffCoord(
   const anchor = anchors[slotIndex] ?? anchors[0]!;
   let x = anchor.homeAnchor.x;
   let y = anchor.homeAnchor.y;
+  const midX = Math.floor(GRID_WIDTH / 2) - 1; // 9
+  const midY = Math.floor(GRID_HEIGHT / 2); // 5
 
-  // Compacta para a própria metade no kickoff (X <= 7)
   if (slotIndex === 0) {
     x = 0;
-    y = 4;
+    y = midY;
   } else {
-    x = Math.min(7, Math.max(1, Math.round(anchor.homeAnchor.x * 0.62)));
-    // Centroavante titular começa no círculo central se o time tem a saída
+    x = Math.min(midX, Math.max(1, Math.round(anchor.homeAnchor.x * 0.62)));
     const isKickoffStriker =
       (formation === '4-3-3' && slotIndex === 9) ||
       (formation === '4-2-3-1' && slotIndex === 10) ||
       (formation === '3-5-2' && slotIndex === 9) ||
       (formation === '4-4-2' && slotIndex === 9);
     if (hasKickoff && isKickoffStriker) {
-      x = 7;
-      y = 4;
-    } else if (!hasKickoff && x === 7 && y === 4) {
-      x = 6;
+      x = midX;
+      y = midY;
+    } else if (!hasKickoff && x === midX && y === midY) {
+      x = midX - 1;
     } else if (!hasKickoff && formation === '4-2-3-1' && slotIndex === 8) {
-      // Evita sobreposição entre MEI (slot 8) e ATA (slot 10) no kickoff sem posse
-      x = 5;
-      y = 4;
+      x = midX - 2;
+      y = midY;
     }
   }
 
@@ -253,26 +255,28 @@ export function getKickoffCoord(
 
 export function buildArenaTiles(arenaId: ArenaId): Tile[] {
   const tiles: Tile[] = [];
+  const lastX = GRID_WIDTH - 1;
+  const lastY = GRID_HEIGHT - 1;
   for (let y = 0; y < GRID_HEIGHT; y++) {
     for (let x = 0; x < GRID_WIDTH; x++) {
       let terrain: TerrainType = 'grass';
 
       if (arenaId === 'floresta_cachoeiras') {
-        const isPuddleA = x >= 5 && x <= 6 && y >= 2 && y <= 3;
-        const isPuddleB = x >= 9 && x <= 10 && y >= 5 && y <= 6;
+        const isPuddleA = x >= 6 && x <= 8 && y >= 2 && y <= 4;
+        const isPuddleB = x >= 11 && x <= 13 && y >= 6 && y <= 8;
         if (isPuddleA || isPuddleB) terrain = 'puddle';
       } else if (arenaId === 'praia_ondas') {
-        if (y === 0 || y === 8) terrain = 'soft_sand';
+        if (y === 0 || y === lastY) terrain = 'soft_sand';
       } else if (arenaId === 'pico_branco') {
-        if (x >= 5 && x <= 10 && y >= 2 && y <= 6) terrain = 'ice';
+        if (x >= 6 && x <= 13 && y >= 3 && y <= 7) terrain = 'ice';
       } else if (arenaId === 'cratera_trovao') {
-        if ((x === 3 || x === 12) && (y === 2 || y === 6)) terrain = 'energy_core';
+        if ((x === 4 || x === 15) && (y === 2 || y === 8)) terrain = 'energy_core';
       }
 
       const isPenaltyBox: TeamSide | undefined =
-        y >= 2 && y <= 6 ? (x <= 2 ? 'home' : x >= 13 ? 'away' : undefined) : undefined;
+        y >= 3 && y <= 7 ? (x <= 2 ? 'home' : x >= GRID_WIDTH - 3 ? 'away' : undefined) : undefined;
       const isGoalTile: TeamSide | undefined =
-        y >= 3 && y <= 5 ? (x === 0 ? 'home' : x === 15 ? 'away' : undefined) : undefined;
+        y >= 4 && y <= 6 ? (x === 0 ? 'home' : x === lastX ? 'away' : undefined) : undefined;
 
       tiles.push({ x, y, terrain, isPenaltyBox, isGoalTile });
     }

@@ -148,7 +148,7 @@ export interface PlayerStats {
   pas: number;
   def: number;
   gol: number;
-  mov: 2 | 3 | 4;
+  mov: 2 | 3 | 4 | 5 | 6;
 }
 
 export interface PlayerUnit {
@@ -193,7 +193,7 @@ export type OrderType =
   | 'CHANGE_FORMATION';
 
 export interface PlannedOrder {
-  orderIndex: 1 | 2 | 3;
+  orderIndex: 1 | 2 | 3 | 4;
   type: OrderType;
   actorId?: string;
   path?: GridCoord[];
@@ -277,8 +277,8 @@ export interface MatchState {
   matchId: string;
   rulesetVersion: '3.1.0';
   arenaId: ArenaId;
-  gridWidth: 16;
-  gridHeight: 9;
+  gridWidth: 20;
+  gridHeight: 11;
   tiles: Tile[];
   units: PlayerUnit[];
   ball: {
@@ -290,7 +290,7 @@ export interface MatchState {
   teams: Record<TeamSide, TeamMatchState>;
   roundNumber: number; // 1..12
   maxRounds: 12;
-  maxActionPointsPerRound: 3;
+  maxActionPointsPerRound: 4;
   matchMinute: number; // 0..90
   half: 1 | 2;
   phase: MatchPhase;

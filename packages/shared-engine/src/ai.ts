@@ -8,6 +8,9 @@ import type {
   TeamSide,
 } from './types';
 import {
+  GRID_HEIGHT,
+  GRID_WIDTH,
+  MAX_PA_PER_ROUND,
   TEAM_TACTIC_SPIRIT_COST,
   getGoalCenter,
   getOppositeSide,
@@ -27,7 +30,7 @@ export function generateAiRoundPlan(
   rng: RngSource = createSeededRng(`ai_${state.matchId}_${state.roundNumber}_${side}`),
   difficulty: AiDifficulty = 'normal'
 ): RoundPlan {
-  const maxAiPa = difficulty === 'easy' ? 2 : 3;
+  const maxAiPa = difficulty === 'easy' ? 2 : difficulty === 'normal' ? 3 : MAX_PA_PER_ROUND;
   const team = state.teams[side];
   const enemySide = getOppositeSide(side);
   const attackGoal = getGoalCenter(enemySide);
@@ -49,7 +52,7 @@ export function generateAiRoundPlan(
     if (order.moveTo) reservedMoveTargets.push(order.moveTo);
     orders.push({
       ...order,
-      orderIndex: (orders.length + 1) as 1 | 2 | 3,
+      orderIndex: (orders.length + 1) as 1 | 2 | 3 | 4,
     });
   };
 
@@ -117,8 +120,8 @@ export function generateAiRoundPlan(
       )
       .sort((a, b) => b.powerBonus - a.powerBonus)[0];
 
-    // Melhor posição de chute dentro do alcance (até 7 tiles com Hissatsu CH, 6 normal)
-    const maxShotDist = chHissatsuReady ? 7 : 6;
+    // Melhor posição de chute dentro do alcance (até 8 tiles com Hissatsu CH, 6 normal no campo 20x11)
+    const maxShotDist = chHissatsuReady ? 8 : 6;
     const bestShotSpot = candidateCoords
       .filter((c) => manhattanDistance(c, attackGoal) <= maxShotDist)
       .sort((a, b) => manhattanDistance(a, attackGoal) - manhattanDistance(b, attackGoal))[0];
@@ -180,7 +183,7 @@ export function generateAiRoundPlan(
       }
     }
 
-    // Se ainda não agiu com o portador: tenta passe para um aliado mais avançado (ou ponto futuro!)
+    // Se ainda não agiu com o portador: tenta passe enfiado (through-ball) para aliado mais avançado!
     if (!usedActors.has(carrier.id)) {
       const forwardAllies = myUnits
         .filter(
@@ -188,7 +191,7 @@ export function generateAiRoundPlan(
             u.id !== carrier.id &&
             u.role !== 'GK' &&
             !usedActors.has(u.id) &&
-            manhattanDistance(carrier.coord!, u.coord!) <= 7
+            manhattanDistance(carrier.coord!, u.coord!) <= 10
         )
         .sort(
           (a, b) =>
@@ -202,21 +205,25 @@ export function generateAiRoundPlan(
         receiver.coord &&
         (carrier.role === 'GK' || manhattanDistance(receiver.coord, attackGoal) < carrierDist - 1)
       ) {
-        // Planeja corrida do receptor para ponto futuro (Lead Pass!)
+        // Planeja corrida do receptor para ponto futuro no espaço livre (Through-Ball + Run Sync!)
         const recReachable = computeReachableTiles(state, receiver, {
+          useSprint: receiver.stamina >= 4,
           blockedAllyTargets: reservedMoveTargets,
         });
         const futureTile =
           recReachable
             .filter(
               (c) =>
-                manhattanDistance(carrier.coord!, c) <= 6 &&
+                manhattanDistance(carrier.coord!, c) <= 10 &&
                 !enemyUnits.some((e) => sameCoord(e.coord, c))
             )
-            .sort((a, b) => manhattanDistance(a, attackGoal) - manhattanDistance(b, attackGoal))[0] ??
-          receiver.coord;
+            .sort((a, b) => {
+              const aSpace = enemyUnits.some((e) => e.coord && manhattanDistance(e.coord, a) <= 1) ? 2 : 0;
+              const bSpace = enemyUnits.some((e) => e.coord && manhattanDistance(e.coord, b) <= 1) ? 2 : 0;
+              return manhattanDistance(a, attackGoal) + aSpace - (manhattanDistance(b, attackGoal) + bSpace);
+            })[0] ?? receiver.coord;
 
-        const isLob = manhattanDistance(carrier.coord, futureTile) > 6;
+        const isLob = manhattanDistance(carrier.coord, futureTile) > 8;
         pushOrder({
           type: isLob ? 'LOB' : 'PASS',
           actorId: carrier.id,
@@ -224,9 +231,9 @@ export function generateAiRoundPlan(
           targetCoord: futureTile,
         });
 
-        // PA 2: receptor corre para o ponto futuro e chuta se estiver perto!
+        // PA 2: receptor corre para o ponto futuro e chuta de primeira se estiver perto!
         if (!sameCoord(futureTile, receiver.coord)) {
-          const canShootAfter = manhattanDistance(futureTile, attackGoal) <= 5;
+          const canShootAfter = manhattanDistance(futureTile, attackGoal) <= 6;
           const recCh = canShootAfter
             ? receiver.hissatsus.find(
                 (h) =>
@@ -242,6 +249,7 @@ export function generateAiRoundPlan(
             type: canShootAfter ? (recCh ? 'USE_HISSATSU' : 'SHOOT') : 'MOVE',
             actorId: receiver.id,
             moveTo: futureTile,
+            useSprint: receiver.stamina >= 4 && manhattanDistance(receiver.coord, futureTile) > receiver.stats.mov,
             hissatsuId: recCh?.hissatsuId,
             targetCoord: canShootAfter ? attackGoal : undefined,
           });
@@ -335,14 +343,51 @@ export function generateAiRoundPlan(
     }
   }
 
-  // 4. Preenche PA restantes com movimentação tática inteligente (apoio ofensivo ou fechamento)
-  while (orders.length < maxAiPa) {
-    const candidate = myUnits
-      .filter((u) => u.role !== 'GK' && !usedActors.has(u.id))
+  // 3B. Sem posse de bola: 2º marcador fecha linha de passe / cobre a zaga (defesa ativa!)
+  if (enemyCarrier && enemyCarrier.coord && orders.length < maxAiPa) {
+    const dangerousForward = enemyUnits
+      .filter((e) => e.id !== enemyCarrier.id && e.role !== 'GK' && e.coord)
+      .sort((a, b) => manhattanDistance(a.coord!, defendGoal) - manhattanDistance(b.coord!, defendGoal))[0];
+
+    const backDefender = myUnits
+      .filter((u) => (u.role === 'DF' || u.role === 'MF') && !usedActors.has(u.id))
       .sort((a, b) => {
-        const ref = carrier ? attackGoal : state.ball.coord;
+        const ref = dangerousForward?.coord ?? enemyCarrier.coord!;
         return manhattanDistance(a.coord!, ref) - manhattanDistance(b.coord!, ref);
       })[0];
+
+    if (backDefender?.coord) {
+      const targetRef = dangerousForward?.coord
+        ? {
+            x: Math.round((enemyCarrier.coord.x + dangerousForward.coord.x + defendGoal.x) / 3),
+            y: Math.round((enemyCarrier.coord.y + dangerousForward.coord.y) / 2),
+          }
+        : {
+            x: Math.round((enemyCarrier.coord.x + defendGoal.x) / 2),
+            y: enemyCarrier.coord.y,
+          };
+      const reach = computeReachableTiles(state, backDefender, { blockedAllyTargets: reservedMoveTargets });
+      const coverTile = reach
+        .filter((c) => !enemyUnits.some((e) => sameCoord(e.coord, c)))
+        .sort((a, b) => manhattanDistance(a, targetRef) - manhattanDistance(b, targetRef))[0];
+      if (coverTile) {
+        pushOrder({ type: 'MOVE', actorId: backDefender.id, moveTo: coverTile });
+      }
+    }
+  }
+
+  // 4. Preenche PA restantes com movimentação tática inteligente (infiltração nas alas + cobertura defensiva)
+  while (orders.length < maxAiPa) {
+    // Se sobrar o último PA no ataque, movimenta 1 defensor/volante para dar equilíbrio defensivo
+    const needDefensiveBalance = Boolean(carrier) && orders.length === maxAiPa - 1;
+    const poolCandidates = myUnits.filter((u) => u.role !== 'GK' && !usedActors.has(u.id));
+    const filteredPool = needDefensiveBalance
+      ? poolCandidates.filter((u) => u.role === 'DF' || u.role === 'MF')
+      : poolCandidates;
+    const candidate = (filteredPool.length > 0 ? filteredPool : poolCandidates).sort((a, b) => {
+      const ref = needDefensiveBalance ? state.ball.coord : carrier ? attackGoal : state.ball.coord;
+      return manhattanDistance(a.coord!, ref) - manhattanDistance(b.coord!, ref);
+    })[0];
     if (!candidate || !candidate.coord) break;
 
     if (candidate.stamina <= 2) {
@@ -353,12 +398,20 @@ export function generateAiRoundPlan(
     const reachable = computeReachableTiles(state, candidate, {
       blockedAllyTargets: reservedMoveTargets,
     });
-    const goalRef = carrier
-      ? { x: Math.max(1, Math.min(14, attackGoal.x + (side === 'home' ? -3 : 3))), y: candidate.coord.y }
-      : {
-          x: Math.round((state.ball.coord.x + defendGoal.x) / 2),
-          y: Math.max(1, Math.min(7, state.ball.coord.y + (rng.next() < 0.5 ? -1 : 1))),
-        };
+    const goalRef = needDefensiveBalance
+      ? {
+          x: Math.max(2, Math.min(GRID_WIDTH - 3, Math.round((state.ball.coord.x + defendGoal.x) / 2))),
+          y: Math.max(1, Math.min(GRID_HEIGHT - 2, candidate.coord.y)),
+        }
+      : carrier
+        ? {
+            x: Math.max(1, Math.min(GRID_WIDTH - 2, attackGoal.x + (side === 'home' ? -3 : 3))),
+            y: candidate.coord.y,
+          }
+        : {
+            x: Math.round((state.ball.coord.x + defendGoal.x) / 2),
+            y: Math.max(1, Math.min(GRID_HEIGHT - 2, state.ball.coord.y + (rng.next() < 0.5 ? -1 : 1))),
+          };
 
     const best = reachable
       .filter((c) => !enemyUnits.some((e) => sameCoord(e.coord, c)))

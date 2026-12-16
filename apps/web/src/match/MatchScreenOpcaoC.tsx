@@ -776,19 +776,19 @@ export function MatchScreenOpcaoC() {
           />
           <div
             className="oc-plb"
-            style={{ left: 0, top: THp * 2, width: TWp * 3, height: THp * 5, borderLeft: 'none' }}
+            style={{ left: 0, top: THp * 3, width: TWp * 3, height: THp * 5, borderLeft: 'none' }}
           />
           <div
             className="oc-plb"
-            style={{ left: PW - TWp * 3, top: THp * 2, width: TWp * 3, height: THp * 5, borderRight: 'none' }}
+            style={{ left: PW - TWp * 3, top: THp * 3, width: TWp * 3, height: THp * 5, borderRight: 'none' }}
           />
           <div
             className="oc-plb"
-            style={{ left: 0, top: THp * 3, width: TWp, height: THp * 3, borderLeft: 'none' }}
+            style={{ left: 0, top: THp * 4, width: TWp, height: THp * 3, borderLeft: 'none' }}
           />
           <div
             className="oc-plb"
-            style={{ left: PW - TWp, top: THp * 3, width: TWp, height: THp * 3, borderRight: 'none' }}
+            style={{ left: PW - TWp, top: THp * 4, width: TWp, height: THp * 3, borderRight: 'none' }}
           />
 
           {/* Mini-linhas sutis do FORMATION_SHIFT */}
@@ -933,8 +933,8 @@ export function MatchScreenOpcaoC() {
               key={u.id}
               className={`oc-tkn ${u.side} ${isSel ? 'sel' : ''} ${isTarget ? 'tgt' : ''} ${u.statusEffects.includes('stunned') ? 'stunned' : ''} ${hitUnitId === u.id ? 'hit' : ''}`}
               style={{
-                left: gp.x - 20,
-                top: gp.y - 54,
+                left: gp.x - 18,
+                top: gp.y - 48,
                 zIndex: Math.round(gp.y),
                 transform: `scale(${gp.s})`,
                 transformOrigin: '50% 100%',
@@ -946,7 +946,7 @@ export function MatchScreenOpcaoC() {
             >
               <span className="gm" />
               {hasBall ? <i className="oc-fl" /> : null}
-              <img className="spr" src={img} width={40} height={58} alt="" />
+              <img className="spr" src={img} width={36} height={52} alt="" />
               {isSel ? <i className="oc-arr" /> : null}
               {hasBall ? <i className="oc-bl" /> : null}
               {ord ? <b className="oc-ord">{ord.orderIndex}</b> : null}
@@ -1358,11 +1358,11 @@ export function MatchScreenOpcaoC() {
           </div>
         </div>
 
-        {/* JANELA 3: PLANO SECRETO · 3 PA */}
+        {/* JANELA 3: PLANO SECRETO · 4 PA */}
         <div className="oc-win oc-planw">
-          <div className="oc-wt">PLANO SECRETO · 3 PA</div>
+          <div className="oc-wt">PLANO SECRETO · 4 PA</div>
           <div className="oc-slots">
-            {[0, 1, 2].map((idx) => {
+            {[0, 1, 2, 3].map((idx) => {
               const o = plannedOrders[idx];
               if (!o) {
                 return (
@@ -1436,7 +1436,7 @@ export function MatchScreenOpcaoC() {
                   ? 'AGUARDANDO…'
                   : '★ TRAVAR'}
               <small>
-                {isResolving ? 'aguarde' : `PLANO · ${plannedOrders.length}/3 PA`}
+                {isResolving ? 'aguarde' : `PLANO · ${plannedOrders.length}/4 PA`}
               </small>
             </button>
           </div>
