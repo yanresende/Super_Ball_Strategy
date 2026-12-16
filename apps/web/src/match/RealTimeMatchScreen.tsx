@@ -3,6 +3,7 @@ import {
   DRAFT_CHARACTER_BY_ID,
   ELEMENT_META,
   FLY_ARCHETYPE_META,
+  GRID_WIDTH,
   RT_FATIGUE_THRESHOLD_PCT,
   RT_TOTAL_DURATION_SEC,
   activateHissatsuCard,
@@ -443,35 +444,43 @@ export function RealTimeMatchScreen() {
           );
         })}
 
-        {/* Bola 3D SVG com sombra e elevação */}
-        <div
-          className="oc-loose-ball"
-          style={{
-            left: ballProj.x - 16,
-            top: ballProj.y - 16 - ballLiftPx,
-            zIndex: Math.round(ballProj.y) + 18,
-            transform: `scale(${(ballProj.s * (1 + rt.ball.z * 0.25)).toFixed(3)})`,
-            pointerEvents: 'none',
-          }}
-        >
-          <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
-            <defs>
-              <radialGradient id="fh-ball-g" cx="35%" cy="30%" r="70%">
-                <stop offset="0%" stopColor="#ffffff" />
-                <stop offset="68%" stopColor="#e2e8f0" />
-                <stop offset="100%" stopColor="#94a3b8" />
-              </radialGradient>
-            </defs>
-            <circle cx="18" cy="18" r="15.5" fill="url(#fh-ball-g)" stroke="#0f172a" strokeWidth="2.4" />
-            <polygon points="18,10 24,14.5 21.8,21.5 14.2,21.5 12,14.5" fill="#0f172a" />
-            <path
-              d="M18,10 L18,2.5 M24,14.5 L31.5,11.5 M21.8,21.5 L27.5,29 M14.2,21.5 L8.5,29 M12,14.5 L4.5,11.5"
-              stroke="#0f172a"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-          </svg>
-        </div>
+        {/* Bola 3D SVG com sombra e elevação (zIndex 2 dentro da rede para ficar atrás das traves/rede do gol 3D) */}
+        {(() => {
+          const inGoalNet =
+            rt.ball.x <= -0.1 ||
+            rt.ball.x >= GRID_WIDTH - 0.85 ||
+            (rt.phase === 'GOAL_CELEBRATION' && rt.ball.flightProgress >= 0.72);
+          return (
+            <div
+              className="oc-loose-ball"
+              style={{
+                left: ballProj.x - 16,
+                top: ballProj.y - 16 - ballLiftPx,
+                zIndex: inGoalNet ? 2 : Math.round(ballProj.y) + 18,
+                transform: `scale(${(ballProj.s * (1 + rt.ball.z * 0.25)).toFixed(3)})`,
+                pointerEvents: 'none',
+              }}
+            >
+              <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+                <defs>
+                  <radialGradient id="fh-ball-g" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stopColor="#ffffff" />
+                    <stop offset="68%" stopColor="#e2e8f0" />
+                    <stop offset="100%" stopColor="#94a3b8" />
+                  </radialGradient>
+                </defs>
+                <circle cx="18" cy="18" r="15.5" fill="url(#fh-ball-g)" stroke="#0f172a" strokeWidth="2.4" />
+                <polygon points="18,10 24,14.5 21.8,21.5 14.2,21.5 12,14.5" fill="#0f172a" />
+                <path
+                  d="M18,10 L18,2.5 M24,14.5 L31.5,11.5 M21.8,21.5 L27.5,29 M14.2,21.5 L8.5,29 M12,14.5 L4.5,11.5"
+                  stroke="#0f172a"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
+          );
+        })()}
 
         {/* Motor VFX PixiJS v8 (246 Habilidades reais!) */}
         <VfxStageOverlay trigger={vfxTrigger} onShake={triggerShake} />
