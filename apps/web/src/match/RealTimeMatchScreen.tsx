@@ -31,7 +31,7 @@ import {
   buildIslandGeometry,
   proj,
 } from './camera3d';
-import { getChibiSprite, subscribeModularSprites } from './chibiSprites';
+import { getChibiSprite, subscribeModularSprites, type ChibiPose } from './chibiSprites';
 import { VfxStageOverlay, type ActiveVfxTrigger } from '../vfx/VfxStageOverlay';
 import { HANDOFF_HABILIDADE_BY_ID } from '../vfx/vfxSkills';
 import type { VfxPresetId } from '../vfx/vfxPresets';
@@ -348,7 +348,7 @@ export function RealTimeMatchScreen() {
 
         {/* Gols 3D */}
         <svg
-          className="oc-goals"
+          className="oc-goalsvg"
           width={STAGE_W}
           height={STAGE_H}
           viewBox={`0 0 ${STAGE_W} ${STAGE_H}`}
@@ -356,13 +356,17 @@ export function RealTimeMatchScreen() {
         >
           {[goals.l, goals.r].map((g, i) => (
             <g key={i}>
-              <path d={g.floor} fill="rgba(0,0,0,.18)" />
+              <path d={g.floor} fill="rgba(0,0,0,.16)" />
+              <path d={g.back} fill="rgba(10,20,40,.45)" />
               <path d={g.back} fill="url(#fh-netp)" />
+              <path d={g.north} fill="rgba(10,20,40,.25)" />
               <path d={g.north} fill="url(#fh-netp)" />
+              <path d={g.top} fill="rgba(255,255,255,.16)" />
               <path d={g.top} fill="url(#fh-netp)" />
+              <path d={g.south} fill="rgba(10,20,40,.22)" />
               <path d={g.south} fill="url(#fh-netp)" />
-              <path d={g.thin} stroke="rgba(255,255,255,.7)" strokeWidth="2.5" fill="none" />
-              <path d={g.thick} stroke="#fff" strokeWidth="6" strokeLinecap="round" fill="none" />
+              <path d={g.thin} fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              <path d={g.thick} fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
             </g>
           ))}
         </svg>
@@ -370,84 +374,97 @@ export function RealTimeMatchScreen() {
         {/* Aura dourada quando algum time está em MODO DESPERTAR */}
         {anyAwakening ? <div className="fh-awakening-aura" /> : null}
 
-        {/* 22 Chibis em movimento contínuo */}
-        <div className="oc-sprites" style={{ pointerEvents: 'none' }}>
-          {activeStarters.map((ru) => {
-            const pt = proj((ru.x + 0.5) * TWp, (ru.y + 0.5) * THp);
-            const sp = getChibiSprite(ru.unit, baseMatch);
-            const isCarrier = rt.ball.carrierId === ru.unit.id && !rt.ball.inFlight;
-            const isTired = ru.staminaPct < RT_FATIGUE_THRESHOLD_PCT;
-            const isReady = ru.charge >= 100 && ru.unit.side === rt.localSide;
-            const sideColor = rt.teams[ru.unit.side].primaryColor;
+        {/* 22 Chibis em movimento contínuo (usando .oc-tkn posicionado no palco 1920x1080) */}
+        {activeStarters.map((ru) => {
+          const pt = proj((ru.x + 0.5) * TWp, (ru.y + 0.5) * THp);
+          const isCarrier = rt.ball.carrierId === ru.unit.id && !rt.ball.inFlight;
+          const isTired = ru.staminaPct < RT_FATIGUE_THRESHOLD_PCT;
+          const isReady = ru.charge >= 100 && ru.unit.side === rt.localSide;
+          const isMoving = Math.hypot(ru.targetX - ru.x, ru.targetY - ru.y) > 0.12;
 
-            return (
-              <div
-                key={ru.unit.id}
-                className={`oc-sp ${ru.unit.side === 'home' ? 'h' : 'a'} ${isCarrier ? 'has' : ''}`}
+          let pose: ChibiPose = isMoving ? 'run' : 'idle';
+          if (rt.phase === 'GOAL_CELEBRATION' && ru.unit.side === rt.possessionSide) {
+            pose = 'win';
+          } else if (rt.activeClash) {
+            if (rt.activeClash.attackerId === ru.unit.id) {
+              pose = 'kick';
+            } else if (rt.activeClash.defenderId === ru.unit.id) {
+              pose = ru.unit.role === 'GK' ? 'save' : 'tackle';
+            }
+          }
+
+          const { img, isModular } = getChibiSprite(ru.unit, baseMatch, pose);
+          const sprW = isModular ? 48 : 36;
+
+          return (
+            <div
+              key={ru.unit.id}
+              className={`oc-tkn ${ru.unit.side} ${isCarrier ? 'sel' : ''}`}
+              style={{
+                left: pt.x - sprW / 2,
+                top: pt.y - 48,
+                zIndex: Math.round(pt.y),
+                transform: `scale(${pt.s.toFixed(3)})`,
+                transformOrigin: '50% 100%',
+                pointerEvents: 'none',
+              }}
+            >
+              {isReady ? <div className="fh-unit-charge-ring" /> : null}
+              <span className="gm" />
+              {isCarrier ? <i className="oc-fl" /> : null}
+              <img
+                className="spr"
+                src={img}
+                width={sprW}
+                height={52}
+                alt={ru.unit.shortName}
                 style={{
-                  left: pt.x,
-                  top: pt.y,
-                  zIndex: Math.round(pt.y),
-                  transform: `translate(-50%, -86%) scale(${(pt.s * 0.96).toFixed(3)})`,
+                  transform: ru.facing < 0 ? 'scaleX(-1)' : undefined,
+                  filter: isTired ? 'saturate(0.55) brightness(0.92)' : undefined,
                 }}
-              >
-                {isReady ? <div className="fh-unit-charge-ring" /> : null}
-                <div
-                  className="oc-sh"
-                  style={{
-                    borderColor: isCarrier ? '#facc15' : sideColor,
-                  }}
-                />
-                <img
-                  src={sp.img}
-                  alt={ru.unit.shortName}
-                  style={{
-                    transform: ru.facing < 0 ? 'scaleX(-1)' : undefined,
-                    filter: isTired ? 'saturate(0.55) brightness(0.92)' : undefined,
-                  }}
-                />
-                <span className="oc-nm">
-                  {ru.unit.shortName}
-                  {isTired ? ' 😓' : ''}
-                </span>
-                <div className="fh-unit-pip">
-                  <div
-                    className={`fh-unit-pip-fill ${isTired ? 'low' : ''}`}
-                    style={{ width: `${Math.round(ru.staminaPct)}%` }}
-                  />
-                </div>
-              </div>
-            );
-          })}
-
-          {/* Bola 3D SVG com sombra e elevação */}
-          <div
-            className="oc-loose-ball"
-            style={{
-              left: ballProj.x,
-              top: ballProj.y - ballLiftPx,
-              zIndex: Math.round(ballProj.y) + 12,
-              transform: `translate(-50%, -50%) scale(${(ballProj.s * (1 + rt.ball.z * 0.25)).toFixed(3)})`,
-            }}
-          >
-            <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
-              <defs>
-                <radialGradient id="fh-ball-g" cx="35%" cy="30%" r="70%">
-                  <stop offset="0%" stopColor="#ffffff" />
-                  <stop offset="68%" stopColor="#e2e8f0" />
-                  <stop offset="100%" stopColor="#94a3b8" />
-                </radialGradient>
-              </defs>
-              <circle cx="18" cy="18" r="15.5" fill="url(#fh-ball-g)" stroke="#0f172a" strokeWidth="2.4" />
-              <polygon points="18,10 24,14.5 21.8,21.5 14.2,21.5 12,14.5" fill="#0f172a" />
-              <path
-                d="M18,10 L18,2.5 M24,14.5 L31.5,11.5 M21.8,21.5 L27.5,29 M14.2,21.5 L8.5,29 M12,14.5 L4.5,11.5"
-                stroke="#0f172a"
-                strokeWidth="1.8"
-                strokeLinecap="round"
               />
-            </svg>
-          </div>
+              <span className="oc-nmt">
+                {ru.unit.shortName}
+                {isTired ? ' 😓' : ''}
+              </span>
+              <div className="fh-unit-pip">
+                <div
+                  className={`fh-unit-pip-fill ${isTired ? 'low' : ''}`}
+                  style={{ width: `${Math.round(ru.staminaPct)}%` }}
+                />
+              </div>
+            </div>
+          );
+        })}
+
+        {/* Bola 3D SVG com sombra e elevação */}
+        <div
+          className="oc-loose-ball"
+          style={{
+            left: ballProj.x - 16,
+            top: ballProj.y - 16 - ballLiftPx,
+            zIndex: Math.round(ballProj.y) + 18,
+            transform: `scale(${(ballProj.s * (1 + rt.ball.z * 0.25)).toFixed(3)})`,
+            pointerEvents: 'none',
+          }}
+        >
+          <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+            <defs>
+              <radialGradient id="fh-ball-g" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stopColor="#ffffff" />
+                <stop offset="68%" stopColor="#e2e8f0" />
+                <stop offset="100%" stopColor="#94a3b8" />
+              </radialGradient>
+            </defs>
+            <circle cx="18" cy="18" r="15.5" fill="url(#fh-ball-g)" stroke="#0f172a" strokeWidth="2.4" />
+            <polygon points="18,10 24,14.5 21.8,21.5 14.2,21.5 12,14.5" fill="#0f172a" />
+            <path
+              d="M18,10 L18,2.5 M24,14.5 L31.5,11.5 M21.8,21.5 L27.5,29 M14.2,21.5 L8.5,29 M12,14.5 L4.5,11.5"
+              stroke="#0f172a"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+          </svg>
         </div>
 
         {/* Motor VFX PixiJS v8 (246 Habilidades reais!) */}

@@ -571,11 +571,11 @@
   position: absolute;
   left: 24px;
   right: 24px;
-  bottom: 14px;
+  bottom: 12px;
   z-index: 32;
   display: grid;
-  grid-template-columns: 1fr 440px;
-  gap: 16px;
+  grid-template-columns: 1fr 480px;
+  gap: 14px;
   align-items: end;
 }
 
@@ -726,19 +726,19 @@
   background: linear-gradient(180deg, rgba(14, 24, 52, 0.96), rgba(8, 14, 30, 0.98));
   border: 2px solid rgba(148, 197, 255, 0.35);
   border-radius: 16px;
-  padding: 12px 14px;
+  padding: 10px 12px;
   color: #f8fafc;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 7px;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
 }
 
 .fh-ctrl-row {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  gap: 5px;
+  flex-wrap: nowrap;
 }
 
 .fh-ctrl-btn {
