@@ -1175,17 +1175,78 @@ export function resolveSlowMoDecision(
   return state;
 }
 
+export function canActivateHissatsuCardNow(
+  state: RealTimeMatchState,
+  unitId: string
+): { ok: boolean; reason: string } {
+  // 1. Durante Slow-Motion, apenas o atleta envolvido no confronto pode acionar
+  if (state.slowMoPrompt) {
+    if (state.slowMoPrompt.userUnitId === unitId) {
+      return { ok: true, reason: 'ATIVAR!' };
+    }
+    return { ok: false, reason: 'Em duelo' };
+  }
+
+  const rtUnit = state.units[unitId];
+  if (!rtUnit || rtUnit.unit.onBench || !rtUnit.primaryHissatsu) {
+    return { ok: false, reason: 'Indisponível' };
+  }
+  if (rtUnit.charge < 100) {
+    return { ok: false, reason: 'Carregando' };
+  }
+  if (
+    state.phase === 'KICKOFF' ||
+    state.phase === 'GOAL_CELEBRATION' ||
+    state.phase === 'HALFTIME' ||
+    state.phase === 'FINISHED'
+  ) {
+    return { ok: false, reason: 'Bola parada' };
+  }
+
+  const cat = rtUnit.primaryHissatsu.category;
+  const teamHasBall = state.possessionSide === rtUnit.unit.side;
+  const isCarrier = state.ball.carrierId === unitId && !state.ball.inFlight;
+
+  // 2. Goleiro: só pode acionar quando o adversário está chutando ao gol
+  if (rtUnit.unit.role === 'GK' || cat === 'GK') {
+    if (!teamHasBall && state.phase === 'SHOT_CLASH') {
+      return { ok: true, reason: 'DEFENDER!' };
+    }
+    return { ok: false, reason: 'Só no chute' };
+  }
+
+  // 3. Bloqueio/Defesa (BL): só quando o adversário tem a bola em ataque
+  if (cat === 'BL') {
+    if (
+      !teamHasBall &&
+      (state.phase === 'INFILTRATION' || state.phase === 'DECISIVE_PASS' || state.phase === 'SHOT_CLASH')
+    ) {
+      return { ok: true, reason: 'BLOQUEAR!' };
+    }
+    return { ok: false, reason: 'Só na defesa' };
+  }
+
+  // 4. Ataque (CH / DR / UTIL): só quando ESTE jogador estiver com a bola nos pés
+  if (teamHasBall && isCarrier) {
+    return { ok: true, reason: 'USAR AGORA!' };
+  }
+  return { ok: false, reason: 'Sem a bola' };
+}
+
 export function activateHissatsuCard(
   state: RealTimeMatchState,
   unitId: string
 ): RealTimeMatchState {
+  const check = canActivateHissatsuCardNow(state, unitId);
+  if (!check.ok) return state;
+
   // Se estamos no Slow-Mo e o jogador clicou na carta pulsante, resolve imediatamente!
   if (state.slowMoPrompt && state.slowMoPrompt.userUnitId === unitId) {
     return resolveSlowMoDecision(state, true);
   }
 
   const rtUnit = state.units[unitId];
-  if (!rtUnit || rtUnit.unit.onBench || rtUnit.charge < 100 || !rtUnit.primaryHissatsu) {
+  if (!rtUnit || !rtUnit.primaryHissatsu) {
     return state;
   }
 

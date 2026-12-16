@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   RT_HALF_DURATION_SEC,
   RT_TOTAL_DURATION_SEC,
+  activateHissatsuCard,
+  canActivateHissatsuCardNow,
   computeTeamBonds,
   createMatchState,
   createRealTimeMatch,
@@ -131,5 +133,38 @@ describe('Fly High RealTimeMatchEngine & Team Bonds', () => {
     expect(bench.unit.onBench).toBe(false);
     expect(bench.staminaPct).toBe(100);
     expect(rt.teams.home.subsUsed).toBe(1);
+  });
+
+  it('bloqueia ativação de cartas de Hissatsu fora de contexto (sem bola / GK sem chute)', () => {
+    const base = createMatchState({
+      homeSchool: 'estrela',
+      awaySchool: 'cascata',
+    });
+    const rt = createRealTimeMatch(base, { localSide: 'home' });
+    rt.phase = 'BUILDUP';
+    rt.possessionSide = 'home';
+
+    const gk = Object.values(rt.units).find((u) => u.unit.side === 'home' && u.unit.role === 'GK')!;
+    const fw = Object.values(rt.units).find((u) => u.unit.side === 'home' && u.unit.role === 'FW')!;
+    gk.charge = 100;
+    fw.charge = 100;
+    rt.ball.carrierId = null;
+
+    // GK não pode ativar durante ataque próprio
+    expect(canActivateHissatsuCardNow(rt, gk.unit.id).ok).toBe(false);
+    // Atacante sem a bola nos pés não pode ativar
+    expect(canActivateHissatsuCardNow(rt, fw.unit.id).ok).toBe(false);
+    activateHissatsuCard(rt, fw.unit.id);
+    expect(fw.charge).toBe(100); // Não gastou carga
+
+    // Com a bola nos pés, atacante pode ativar!
+    rt.ball.carrierId = fw.unit.id;
+    rt.ball.inFlight = false;
+    expect(canActivateHissatsuCardNow(rt, fw.unit.id).ok).toBe(true);
+
+    // GK só pode ativar quando o adversário está chutando ao gol!
+    rt.possessionSide = 'away';
+    rt.phase = 'SHOT_CLASH';
+    expect(canActivateHissatsuCardNow(rt, gk.unit.id).ok).toBe(true);
   });
 });

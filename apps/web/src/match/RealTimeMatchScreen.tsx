@@ -6,6 +6,7 @@ import {
   RT_FATIGUE_THRESHOLD_PCT,
   RT_TOTAL_DURATION_SEC,
   activateHissatsuCard,
+  canActivateHissatsuCardNow,
   createRealTimeMatch,
   formatMatchClock,
   performQuickSub,
@@ -954,7 +955,9 @@ export function RealTimeMatchScreen() {
           <div className="fh-cards-strip">
             {starCards.map((ru, idx) => {
               const sp = getChibiSprite(ru.unit, baseMatch);
-              const isReady = ru.charge >= 100 && Boolean(ru.primaryHissatsu);
+              const actCheck = canActivateHissatsuCardNow(rt, ru.unit.id);
+              const isCharged = ru.charge >= 100 && Boolean(ru.primaryHissatsu);
+              const isUsableNow = actCheck.ok;
               const isPrompted = rt.slowMoPrompt?.userUnitId === ru.unit.id;
               const isTired = ru.staminaPct < RT_FATIGUE_THRESHOLD_PCT;
 
@@ -971,10 +974,12 @@ export function RealTimeMatchScreen() {
                 <button
                   key={ru.unit.id}
                   type="button"
-                  className={`fh-star-card ${isReady ? 'ready' : ''} ${isPrompted ? 'prompted' : ''} ${
+                  className={`fh-star-card ${isUsableNow ? 'ready' : ''} ${isPrompted ? 'prompted' : ''} ${
                     isTired ? 'tired' : ''
                   }`}
-                  disabled={!isReady && !isPrompted}
+                  disabled={!isUsableNow}
+                  title={isUsableNow ? `Pressione [${idx + 1}] ou clique para ativar` : actCheck.reason}
+                  style={!isUsableNow ? { opacity: isCharged ? 0.84 : 0.66, cursor: 'not-allowed' } : undefined}
                   onClick={() => {
                     activateHissatsuCard(rt, ru.unit.id);
                     forceRender();
@@ -988,8 +993,19 @@ export function RealTimeMatchScreen() {
                   ) : null}
                   {isPrompted ? (
                     <span className="fh-ready-badge">⚡ ATIVAR!</span>
-                  ) : isReady ? (
-                    <span className="fh-ready-badge">[{idx + 1}] PRONTO</span>
+                  ) : isUsableNow ? (
+                    <span className="fh-ready-badge">[{idx + 1}] {actCheck.reason}</span>
+                  ) : isCharged ? (
+                    <span
+                      className="fh-ready-badge"
+                      style={{
+                        background: 'rgba(15, 23, 42, 0.9)',
+                        color: '#cbd5e1',
+                        border: '1px solid rgba(148,163,184,0.45)',
+                      }}
+                    >
+                      100% · {actCheck.reason}
+                    </span>
                   ) : null}
 
                   <div className="fh-star-top">
