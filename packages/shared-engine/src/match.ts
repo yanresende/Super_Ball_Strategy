@@ -96,6 +96,7 @@ export function refreshStatusEffects(state: MatchState): void {
 export function resetPositionsForKickoff(state: MatchState, kickoffSide: TeamSide): void {
   let carrier: PlayerUnit | undefined;
 
+  const usedKickoffKeys = new Set<string>();
   for (const unit of state.units) {
     if (unit.onBench) {
       unit.coord = null;
@@ -103,7 +104,27 @@ export function resetPositionsForKickoff(state: MatchState, kickoffSide: TeamSid
     }
     const formation = state.teams[unit.side].formation;
     const isKickoffTeam = unit.side === kickoffSide;
-    unit.coord = getKickoffCoord(formation, unit.formationSlotIndex, unit.side, isKickoffTeam);
+    let coord = getKickoffCoord(formation, unit.formationSlotIndex, unit.side, isKickoffTeam);
+    if (usedKickoffKeys.has(`${coord.x},${coord.y}`)) {
+      const dirX = unit.side === 'home' ? -1 : 1;
+      for (const [dx, dy] of [
+        [dirX, 0],
+        [0, 1],
+        [0, -1],
+        [-dirX, 0],
+        [dirX, 1],
+        [dirX, -1],
+      ]) {
+        const nx = Math.max(1, Math.min(GRID_WIDTH - 2, coord.x + dx!));
+        const ny = Math.max(0, Math.min(GRID_HEIGHT - 1, coord.y + dy!));
+        if (!usedKickoffKeys.has(`${nx},${ny}`)) {
+          coord = { x: nx, y: ny };
+          break;
+        }
+      }
+    }
+    usedKickoffKeys.add(`${coord.x},${coord.y}`);
+    unit.coord = coord;
     // Limpa atordoamento após gol/reinício
     unit.statusEffects = unit.statusEffects.filter((s) => s !== 'stunned');
   }
@@ -323,7 +344,7 @@ export function createMatchState(options: CreateMatchOptions = {}): MatchState {
   // Sanity: nenhum jogador de linha na área do próprio GK no kickoff
   for (const u of state.units) {
     if (!u.onBench && u.coord && u.role !== 'GK' && isInPenaltyBox(u.coord, u.side)) {
-      u.coord.x = u.side === 'home' ? 3 : 12;
+      u.coord.x = u.side === 'home' ? 3 : GRID_WIDTH - 4;
     }
   }
 

@@ -927,7 +927,7 @@ export function resolveSimultaneousRound(
       usedHissatsu = h;
       consumeHissatsu(state, actor, h);
       pushEvent(
-        'PASSES_AND_CLASHES' as ResolutionSubphase,
+        'PASSES_AND_SUBS',
         'HISSATSU_CUTIN',
         750,
         `${actor.name} disparou ${h.name}!`,
@@ -1661,6 +1661,50 @@ export function resolveSimultaneousRound(
       `Fim da Rodada ${finishedRound}. Preparando Rodada ${state.roundNumber}/${MAX_ROUNDS}.`,
       { nextRound: state.roundNumber, goalScoredThisRound }
     );
+  }
+
+  // Garante invariante espacial: nenhum par de atletas termina empilhado no mesmo tile
+  const occupiedKeys = new Set<string>();
+  const onPitchSorted = state.units
+    .filter((u) => !u.onBench && u.coord)
+    .sort((a, b) => {
+      // Goleiros e portador da bola têm prioridade na casa atual
+      const aPrio = (a.role === 'GK' ? 2 : 0) + (state.ball.carrierUnitId === a.id ? 1 : 0);
+      const bPrio = (b.role === 'GK' ? 2 : 0) + (state.ball.carrierUnitId === b.id ? 1 : 0);
+      return bPrio - aPrio;
+    });
+
+  for (const u of onPitchSorted) {
+    const c = u.coord!;
+    const key = `${c.x},${c.y}`;
+    if (!occupiedKeys.has(key)) {
+      occupiedKeys.add(key);
+      continue;
+    }
+    // Busca a casa livre mais próxima (espiral até raio 4)
+    let relocated: GridCoord | null = null;
+    outer: for (let r = 1; r <= 4; r++) {
+      for (let dy = -r; dy <= r; dy++) {
+        for (let dx = -r; dx <= r; dx++) {
+          if (Math.abs(dx) + Math.abs(dy) !== r) continue;
+          const cand: GridCoord = { x: c.x + dx, y: c.y + dy };
+          if (!isInsideGrid(cand)) continue;
+          if (u.role === 'GK' && !isInPenaltyBox(cand, u.side)) continue;
+          const ck = `${cand.x},${cand.y}`;
+          if (!occupiedKeys.has(ck)) {
+            relocated = cand;
+            break outer;
+          }
+        }
+      }
+    }
+    if (relocated) {
+      u.coord = relocated;
+      occupiedKeys.add(`${relocated.x},${relocated.y}`);
+      if (state.ball.carrierUnitId === u.id) {
+        state.ball.coord = { ...relocated };
+      }
+    }
   }
 
   refreshStatusEffects(state);

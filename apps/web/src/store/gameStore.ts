@@ -132,6 +132,7 @@ export interface PvpSessionState {
 
 let activePvpSocket: WebSocket | null = null;
 let aiVsAiTimer: ReturnType<typeof setTimeout> | null = null;
+let resolutionEpoch = 0;
 
 function clearAiVsAiTimer() {
   if (aiVsAiTimer) {
@@ -476,6 +477,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   eventHistory: ['Partida iniciada: Escola Estrela vs Colégio Cascata!'],
 
   openSetupScreen: () => {
+    resolutionEpoch++;
     clearAiVsAiTimer();
     get().disconnectPvp();
     if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
@@ -483,6 +485,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     }
     set({
       screen: 'setup',
+      isResolving: false,
       aiVsAi: false,
       aiVsAiPaused: false,
       miniCup: null,
@@ -598,32 +601,41 @@ export const useGameStore = create<GameStore>((set, get) => ({
     }
 
     set({ liveHeadline: `IA vs IA · Rodada ${state.match.roundNumber}: calculando planos dos dois times...` });
-    const seed = `${state.match.matchId}_aivsai_r${state.match.roundNumber}_${Date.now()}`;
-    const rng = createSeededRng(seed);
-    const [homePlan, awayPlan] = await Promise.all([
-      computeAiPlanAsync(state.match, 'home', `${seed}_h`, state.aiDifficulty),
-      computeAiPlanAsync(state.match, 'away', `${seed}_a`, state.aiDifficulty),
-    ]);
+    try {
+      const seed = `${state.match.matchId}_aivsai_r${state.match.roundNumber}_${Date.now()}`;
+      const rng = createSeededRng(seed);
+      const [homePlan, awayPlan] = await Promise.all([
+        computeAiPlanAsync(state.match, 'home', `${seed}_h`, state.aiDifficulty),
+        computeAiPlanAsync(state.match, 'away', `${seed}_a`, state.aiDifficulty),
+      ]);
 
-    const afterCalc = get();
-    if (!afterCalc.aiVsAi || afterCalc.aiVsAiPaused || afterCalc.screen !== 'match') {
-      return;
-    }
+      const afterCalc = get();
+      if (!afterCalc.aiVsAi || afterCalc.aiVsAiPaused || afterCalc.screen !== 'match') {
+        return;
+      }
 
-    const result = resolveSimultaneousRound(afterCalc.match, homePlan, awayPlan, rng);
-    await get().playResolutionResult(result);
+      const result = resolveSimultaneousRound(afterCalc.match, homePlan, awayPlan, rng);
+      await get().playResolutionResult(result);
 
-    const afterPlay = get();
-    if (
-      afterPlay.aiVsAi &&
-      !afterPlay.aiVsAiPaused &&
-      afterPlay.screen === 'match' &&
-      afterPlay.match.phase !== 'FINISHED'
-    ) {
-      const delayMs = afterPlay.speedMode === 'normal' ? 850 : 350;
-      aiVsAiTimer = setTimeout(() => {
-        void get().runAiVsAiStep();
-      }, delayMs);
+      const afterPlay = get();
+      if (
+        afterPlay.aiVsAi &&
+        !afterPlay.aiVsAiPaused &&
+        afterPlay.screen === 'match' &&
+        afterPlay.match.phase !== 'FINISHED'
+      ) {
+        const delayMs = afterPlay.speedMode === 'normal' ? 850 : 350;
+        aiVsAiTimer = setTimeout(() => {
+          void get().runAiVsAiStep();
+        }, delayMs);
+      }
+    } catch (err) {
+      console.error('[IA vs IA Error]', err);
+      set({
+        isResolving: false,
+        aiVsAiPaused: true,
+        validationMessage: err instanceof Error ? err.message : 'Erro na rodada IA vs IA (pausado).',
+      });
     }
   },
   toggleBgm: () => {
@@ -1396,115 +1408,135 @@ export const useGameStore = create<GameStore>((set, get) => ({
     }),
 
   playResolutionResult: async (result) => {
+    const myEpoch = ++resolutionEpoch;
     const state = get();
     const factor = getSpeedFactor(state.speedMode);
     const oppSide = getOppositeSide(state.localSide);
-    sfx.playEvent('PLANS_REVEALED');
-    bgm.setLayer(
-      result.previousState.roundNumber >= CLIMAX_START_ROUND || (result.previousState.overtimeRound ?? 0) > 0
-        ? 'climax'
-        : 'heroic'
-    );
+    try {
+      sfx.playEvent('PLANS_REVEALED');
+      bgm.setLayer(
+        result.previousState.roundNumber >= CLIMAX_START_ROUND || (result.previousState.overtimeRound ?? 0) > 0
+          ? 'climax'
+          : 'heroic'
+      );
 
-    set({
-      isResolving: true,
-      validationMessage: null,
-      revealedAwayPlan: result.revealedPlans[oppSide],
-      currentSubphase: 'REVEAL',
-      activeVfxEvent: null,
-      activeBanner: {
-        title: `RODADA ${result.previousState.roundNumber} — REVELAÇÃO!`,
-        subtitle: 'Planos simultâneos destravados em campo!',
-        accent: '#fbbf24',
-      },
-      liveHeadline: `Revelação Simultânea: ${result.previousState.teams.home.shortTag} (${result.revealedPlans.home.orders.length} PA) vs ${result.previousState.teams.away.shortTag} (${result.revealedPlans.away.orders.length} PA)`,
-    });
-
-    await sleep(650 * factor);
-
-    const newLogs: string[] = [];
-    for (const ev of result.events) {
-      if (ev.kind === 'PLANS_REVEALED') continue;
-      newLogs.push(ev.summary);
-      sfx.playEvent(ev.kind);
-      if (ev.kind === 'HISSATSU_CUTIN' || ev.kind === 'HISSATSU_CLASH' || ev.kind === 'TEAM_TACTIC_ACTIVATED') {
-        bgm.duck(950);
-      }
-      const banner = bannerForEvent(ev);
-      const subphaseSnapshot = result.snapshots?.[ev.subphase];
-      set((s) => ({
-        currentSubphase: ev.subphase,
-        activeBanner: banner,
-        activeVfxEvent: ev,
-        vfxNonce: s.vfxNonce + 1,
-        liveHeadline: ev.summary,
-        match: subphaseSnapshot ?? s.match,
-      }));
-
-      const waitMs = banner
-        ? Math.min(1300, Math.max(550, ev.animationBudgetMs)) * factor
-        : Math.min(480, Math.max(180, ev.animationBudgetMs * 0.7)) * factor;
-      await sleep(waitMs);
-    }
-
-    const activePuzzle = get().activePuzzle;
-    const puzzleResult = activePuzzle
-      ? activePuzzle.checkVictory(result.previousState, result.nextState)
-        ? 'won'
-        : 'lost'
-      : null;
-
-    bgm.setLayer(
-      result.nextState.roundNumber >= CLIMAX_START_ROUND || (result.nextState.overtimeRound ?? 0) > 0
-        ? 'climax'
-        : 'base'
-    );
-
-    set((s) => ({
-      match: result.nextState,
-      replayLog: {
-        ...s.replayLog,
-        rounds: [
-          ...s.replayLog.rounds,
-          {
-            roundNumber: result.previousState.roundNumber,
-            homePlan: result.revealedPlans.home,
-            awayPlan: result.revealedPlans.away,
-          },
-        ],
-        finalScore: {
-          home: result.nextState.teams.home.score,
-          away: result.nextState.teams.away.score,
+      set({
+        isResolving: true,
+        validationMessage: null,
+        revealedAwayPlan: result.revealedPlans[oppSide],
+        currentSubphase: 'REVEAL',
+        activeVfxEvent: null,
+        activeBanner: {
+          title: `RODADA ${result.previousState.roundNumber} — REVELAÇÃO!`,
+          subtitle: 'Planos simultâneos destravados em campo!',
+          accent: '#fbbf24',
         },
-      },
-      puzzleResult,
-      isResolving: false,
-      currentSubphase: null,
-      activeBanner: null,
-      activeVfxEvent: null,
-      revealedAwayPlan: null,
-      plannedOrders: [],
-      pendingStance: undefined,
-      pendingFormation: undefined,
-      actionMode: 'MOVE',
-      selectedHissatsuId: null,
-      useSprint: false,
-      selectedUnitId: findInitialSelectedUnit(result.nextState, s.localSide),
-      conditionalDefense: s.conditionalDefense ?? getDefaultGkConditional(result.nextState, s.localSide),
-      liveHeadline:
-        puzzleResult === 'won'
-          ? 'PUZZLE RESOLVIDO! Excelente leitura tática!'
-          : puzzleResult === 'lost'
-            ? 'Quase lá! Tente o puzzle novamente usando a dica.'
-            : result.nextState.phase === 'FINISHED'
-              ? `FIM DE JOGO! ${result.nextState.teams.home.score} x ${result.nextState.teams.away.score}`
-              : result.nextState.phase === 'HALFTIME'
-                ? "INTERVALO (45')! Aproveite trocas grátis de Formação, Postura e Reservas."
-                : result.nextState.phase === 'CORNER_KICK'
-                  ? 'ESCANTEIO CINEMATOGRÁFICO! Planeje a jogada ensaiada!'
-                  : `Rodada ${result.nextState.roundNumber}/${result.nextState.maxRounds} pronta — planeje seus 3 PA!`,
-      eventHistory: [...newLogs, ...s.eventHistory].slice(0, 30),
-    }));
+        liveHeadline: `Revelação Simultânea: ${result.previousState.teams.home.shortTag} (${result.revealedPlans.home.orders.length} PA) vs ${result.previousState.teams.away.shortTag} (${result.revealedPlans.away.orders.length} PA)`,
+      });
+
+      await sleep(650 * factor);
+      if (myEpoch !== resolutionEpoch) return;
+
+      const newLogs: string[] = [];
+      for (const ev of result.events) {
+        if (myEpoch !== resolutionEpoch) return;
+        if (ev.kind === 'PLANS_REVEALED') continue;
+        newLogs.push(ev.summary);
+        sfx.playEvent(ev.kind);
+        if (ev.kind === 'HISSATSU_CUTIN' || ev.kind === 'HISSATSU_CLASH' || ev.kind === 'TEAM_TACTIC_ACTIVATED') {
+          bgm.duck(950);
+        }
+        const banner = bannerForEvent(ev);
+        const subphaseSnapshot = result.snapshots?.[ev.subphase];
+        set((s) => ({
+          currentSubphase: ev.subphase,
+          activeBanner: banner,
+          activeVfxEvent: ev,
+          vfxNonce: s.vfxNonce + 1,
+          liveHeadline: ev.summary,
+          match: subphaseSnapshot ?? s.match,
+        }));
+
+        const waitMs = banner
+          ? Math.min(1300, Math.max(550, ev.animationBudgetMs)) * factor
+          : Math.min(480, Math.max(180, ev.animationBudgetMs * 0.7)) * factor;
+        await sleep(waitMs);
+      }
+
+      if (myEpoch !== resolutionEpoch) return;
+
+      const activePuzzle = get().activePuzzle;
+      const puzzleResult = activePuzzle
+        ? activePuzzle.checkVictory(result.previousState, result.nextState)
+          ? 'won'
+          : 'lost'
+        : null;
+
+      bgm.setLayer(
+        result.nextState.roundNumber >= CLIMAX_START_ROUND || (result.nextState.overtimeRound ?? 0) > 0
+          ? 'climax'
+          : 'base'
+      );
+
+      set((s) => ({
+        match: result.nextState,
+        replayLog: {
+          ...s.replayLog,
+          rounds: [
+            ...s.replayLog.rounds,
+            {
+              roundNumber: result.previousState.roundNumber,
+              homePlan: result.revealedPlans.home,
+              awayPlan: result.revealedPlans.away,
+            },
+          ],
+          finalScore: {
+            home: result.nextState.teams.home.score,
+            away: result.nextState.teams.away.score,
+          },
+        },
+        puzzleResult,
+        isResolving: false,
+        currentSubphase: null,
+        activeBanner: null,
+        activeVfxEvent: null,
+        revealedAwayPlan: null,
+        plannedOrders: [],
+        pendingStance: undefined,
+        pendingFormation: undefined,
+        actionMode: 'MOVE',
+        selectedHissatsuId: null,
+        useSprint: false,
+        selectedUnitId: findInitialSelectedUnit(result.nextState, s.localSide),
+        conditionalDefense: s.conditionalDefense ?? getDefaultGkConditional(result.nextState, s.localSide),
+        liveHeadline:
+          puzzleResult === 'won'
+            ? 'PUZZLE RESOLVIDO! Excelente leitura tática!'
+            : puzzleResult === 'lost'
+              ? 'Quase lá! Tente o puzzle novamente usando a dica.'
+              : result.nextState.phase === 'FINISHED'
+                ? `FIM DE JOGO! ${result.nextState.teams.home.score} x ${result.nextState.teams.away.score}`
+                : result.nextState.phase === 'HALFTIME'
+                  ? "INTERVALO (45')! Aproveite trocas grátis de Formação, Postura e Reservas."
+                  : result.nextState.phase === 'CORNER_KICK'
+                    ? 'ESCANTEIO CINEMATOGRÁFICO! Planeje a jogada ensaiada!'
+                    : `Rodada ${result.nextState.roundNumber}/${result.nextState.maxRounds} pronta — planeje seus 4 PA!`,
+        eventHistory: [...newLogs, ...s.eventHistory].slice(0, 30),
+      }));
+    } catch (err) {
+      console.error('[playResolutionResult Error]', err);
+      if (myEpoch === resolutionEpoch) {
+        set({
+          match: result.nextState,
+          isResolving: false,
+          currentSubphase: null,
+          activeBanner: null,
+          activeVfxEvent: null,
+          revealedAwayPlan: null,
+          validationMessage: err instanceof Error ? err.message : 'Erro ao reproduzir rodada; estado sincronizado.',
+        });
+      }
+    }
   },
 
   commitPlan: async () => {

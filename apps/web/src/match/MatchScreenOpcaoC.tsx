@@ -226,7 +226,14 @@ export function MatchScreenOpcaoC() {
   }, [match.roundNumber, match.phase]);
 
   useEffect(() => {
-    if (isResolving || match.phase !== 'PLANNING' || s.pvp?.waitingForOpponent) return;
+    if (
+      isResolving ||
+      (match.phase !== 'PLANNING' && match.phase !== 'CORNER_KICK') ||
+      s.pvp?.waitingForOpponent ||
+      s.pvp?.lobbyOpen
+    ) {
+      return;
+    }
     const iv = window.setInterval(() => {
       setSecs((prev) => {
         if (prev <= 1) {

@@ -496,7 +496,7 @@ export function VfxStageOverlay({ trigger, onShake, onHit }: VfxStageOverlayProp
     const hitTargetId = recipe.swapped ? trigger.sourceUnitId : trigger.targetUnitId;
     effectsRef.current.push({
       elapsed: 0,
-      dur: recipe.dur,
+      dur: Math.min(4500, Math.max(300, Number.isFinite(recipe.dur) ? recipe.dur : 1100)),
       layers,
       bolts,
       shake: recipe.shake ? { ...recipe.shake, fired: false } : null,
