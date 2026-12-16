@@ -61,6 +61,7 @@ export type ActionMode =
 
 export type SpeedMode = 'normal' | 'fast' | 'competitive';
 export type ColorblindMode = 'none' | 'protanopia' | 'deuteranopia' | 'tritanopia';
+export type MatchEngineMode = 'realtime' | 'tactical';
 
 export interface ActiveBanner {
   title: string;
@@ -154,6 +155,7 @@ function sendPvpMessage(msg: ClientToServerMessage) {
 
 interface GameStore {
   screen: 'setup' | 'builder' | 'draft' | 'match' | 'admin';
+  matchEngineMode: MatchEngineMode;
   catalogVersion: number;
   localSide: TeamSide;
   homeSchool: SchoolId;
@@ -204,6 +206,7 @@ interface GameStore {
   openBuilderScreen: () => void;
   openDraftScreen: () => void;
   openAdminScreen: () => void;
+  setMatchEngineMode: (mode: MatchEngineMode) => void;
   bumpCatalogVersion: () => void;
   startDraftMatch: (opts: {
     homeDraftIds: string[];
@@ -441,6 +444,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       : typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('draft') === '1'
         ? 'draft'
         : 'setup',
+  matchEngineMode: 'realtime',
   catalogVersion: 0,
   localSide: 'home',
   homeSchool: 'estrela',
@@ -520,6 +524,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
     }
     set({ screen: 'admin', aiVsAi: false, aiVsAiPaused: false, miniCup: null, activePuzzle: null, puzzleResult: null, localSide: 'home' });
   },
+  setMatchEngineMode: (matchEngineMode) => {
+    clearAiVsAiTimer();
+    set({ matchEngineMode });
+  },
   bumpCatalogVersion: () => {
     set((s) => ({ catalogVersion: s.catalogVersion + 1 }));
   },
@@ -567,7 +575,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
         : 'DRAFT 11v11 INICIADO! Planeje sua primeira rodada simultânea.',
       eventHistory: [isAiVsAi ? 'Partida IA vs IA (Draft 11v11) iniciada!' : 'Partida Draft Estelar 11v11 iniciada!'],
     });
-    if (isAiVsAi) {
+    if (isAiVsAi && get().matchEngineMode === 'tactical') {
       aiVsAiTimer = setTimeout(() => {
         void get().runAiVsAiStep();
       }, 700);
@@ -972,7 +980,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
           : `Partida iniciada em ${ARENA_META[chosenArena].name}!`,
       ],
     });
-    if (isAiVsAi) {
+    if (isAiVsAi && get().matchEngineMode === 'tactical') {
       aiVsAiTimer = setTimeout(() => {
         void get().runAiVsAiStep();
       }, 700);

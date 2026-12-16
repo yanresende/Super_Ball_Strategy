@@ -2,8 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   DRAFT_CHARACTERS,
   ELEMENT_META,
+  FLY_ARCHETYPE_META,
   HISSATSU_LIBRARY,
+  computeDraftTeamBonds,
   createSeededRng,
+  getTeamArchetype,
   type DraftCharacter,
   type DraftTier,
   type HissatsuCategory,
@@ -532,7 +535,7 @@ export function DraftScreen() {
   const handleConfirmTeam = useCallback(
     (aiVsAi = false) => {
       if (slots.some((s) => !s)) return;
-      const homeIds = slots.slice(0, 11).filter((id): id is string => Boolean(id));
+      const homeIds = slots.filter((id): id is string => Boolean(id));
 
       if (isPvpDrafting) {
         submitPvpDraft(homeIds);
@@ -560,7 +563,7 @@ export function DraftScreen() {
         }
       }
 
-      const awayIds = rivalSlots.slice(0, 11).filter((id): id is string => Boolean(id));
+      const awayIds = rivalSlots.filter((id): id is string => Boolean(id));
       startDraftMatch({
         homeDraftIds: homeIds,
         awayDraftIds: awayIds,
@@ -618,6 +621,23 @@ export function DraftScreen() {
 
   const filledChars = slots.map((id) => (id ? byId[id] : null)).filter(Boolean) as EnrichedDraftChar[];
   const count = filledChars.length;
+  const teamBondSummary = useMemo(
+    () => computeDraftTeamBonds(filledChars.map((c) => c.raw)),
+    [filledChars]
+  );
+  const teamArchetype = useMemo(
+    () =>
+      filledChars.length > 0
+        ? getTeamArchetype(
+            filledChars.map((c) => ({
+              id: c.id,
+              role: c.raw.role,
+              stats: c.raw.stats,
+            }))
+          )
+        : null,
+    [filledChars]
+  );
   const avgGeral = count ? Math.round(filledChars.reduce((sum, c) => sum + c.geral, 0) / count) : 0;
   const topStars = filledChars.filter((c) => c.tier === 'S' || c.tier === 'A').length;
 
@@ -1016,6 +1036,60 @@ export function DraftScreen() {
               <b>{topStars}</b>
             </div>
           </div>
+
+          {teamArchetype || teamBondSummary.bonds.length > 0 ? (
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: 6,
+                marginTop: 6,
+                padding: '6px 8px',
+                borderRadius: 10,
+                background: 'rgba(15, 23, 42, 0.72)',
+                border: '1px solid rgba(250, 204, 21, 0.35)',
+              }}
+            >
+              {teamArchetype ? (
+                <span
+                  title={FLY_ARCHETYPE_META[teamArchetype].summary}
+                  style={{
+                    fontSize: 11,
+                    fontWeight: 900,
+                    padding: '2px 8px',
+                    borderRadius: 999,
+                    background: FLY_ARCHETYPE_META[teamArchetype].color,
+                    color: '#0b1224',
+                  }}
+                >
+                  {FLY_ARCHETYPE_META[teamArchetype].icon} {FLY_ARCHETYPE_META[teamArchetype].shortName}
+                </span>
+              ) : null}
+              {teamBondSummary.bonds.length === 0 ? (
+                <span style={{ fontSize: 11, color: '#94a3b8', fontWeight: 700 }}>
+                  Junte 3+ da mesma escola ou duplas canônicas para Vínculos
+                </span>
+              ) : (
+                teamBondSummary.bonds.map((b) => (
+                  <span
+                    key={b.id}
+                    title={b.description}
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 800,
+                      padding: '2px 8px',
+                      borderRadius: 999,
+                      background: 'rgba(250, 204, 21, 0.18)',
+                      border: `1px solid ${b.color}`,
+                      color: '#fef08a',
+                    }}
+                  >
+                    {b.icon} {b.name}
+                  </span>
+                ))
+              )}
+            </div>
+          ) : null}
 
           <div className="dr-team-btns">
             {isPvpDrafting ? (
