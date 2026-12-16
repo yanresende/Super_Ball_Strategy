@@ -877,28 +877,49 @@ export function resolveSimultaneousRound(
     );
   }
 
-  // 3b. Passes e Lobs
-  for (const { side, order } of allPlanOrders) {
+  // 3b. Passes e Lobs em fila causal (permite Tabela de 1º Toque A -> B -> C na mesma rodada!)
+  const pendingPassOrders = allPlanOrders.filter(({ order }) => {
     const actor = getUnit(state, order.actorId);
-    if (!actor || actor.onBench || !actor.coord) continue;
+    if (!actor || actor.onBench || !actor.coord) return false;
     const h = findHissatsu(actor, order.hissatsuId);
-    const isPassOrder =
+    return (
       order.type === 'PASS' ||
       order.type === 'LOB' ||
-      (order.type === 'USE_HISSATSU' && h?.category === 'UTIL');
-    if (!isPassOrder) continue;
+      (order.type === 'USE_HISSATSU' && h?.category === 'UTIL')
+    );
+  });
 
-    // Fair Refund se portador foi desarmado na Subfase 2!
-    if (state.ball.carrierUnitId !== actor.id || dispossessedUnitIds.has(actor.id)) {
-      pushEvent(
-        'PASSES_AND_SUBS',
-        'ORDER_CANCELLED_REFUND',
-        450,
-        `PLANO QUEBRADO! Passe de ${actor.name} cancelado (100% de recursos preservados).`,
-        { unitId: actor.id, reason: 'DISPOSSESSED' }
-      );
-      continue;
+  const resolvedPassActorIds = new Set<string>();
+  while (pendingPassOrders.length > 0) {
+    // Prioriza sempre o passe de quem está com a bola neste instante (cadeia causal A -> B -> C)
+    const readyIdx = pendingPassOrders.findIndex(
+      ({ order }) =>
+        state.ball.carrierUnitId === order.actorId &&
+        !dispossessedUnitIds.has(order.actorId ?? '') &&
+        !resolvedPassActorIds.has(order.actorId ?? '')
+    );
+
+    if (readyIdx < 0) {
+      // Restantes nunca receberam a bola ou foram desarmados -> Fair Refund!
+      for (const { order } of pendingPassOrders) {
+        const actor = getUnit(state, order.actorId);
+        if (!actor) continue;
+        pushEvent(
+          'PASSES_AND_SUBS',
+          'ORDER_CANCELLED_REFUND',
+          450,
+          `PLANO QUEBRADO! Passe de ${actor.name} cancelado (100% de recursos preservados).`,
+          { unitId: actor.id, reason: 'DISPOSSESSED' }
+        );
+      }
+      break;
     }
+
+    const { side, order } = pendingPassOrders.splice(readyIdx, 1)[0]!;
+    const actor = getUnit(state, order.actorId);
+    if (!actor || actor.onBench || !actor.coord) continue;
+    resolvedPassActorIds.add(actor.id);
+    const h = findHissatsu(actor, order.hissatsuId);
 
     const isLob = order.type === 'LOB' || order.hissatsuId === 'lancamento_torrente';
     let usedHissatsu: PlayerHissatsu | undefined;

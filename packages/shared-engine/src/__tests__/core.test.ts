@@ -413,4 +413,57 @@ describe('shared-engine simultaneous turn mechanics', () => {
     expect(awayStarters.length).toBe(11);
     expect(draftMatch.ball.carrierUnitId).not.toBeNull();
   });
+
+  it('executa Tabela de 1º Toque causal (A -> B -> C + Chute de primeira) mesmo planejada fora de ordem', () => {
+    const state = createMatchState({ matchId: 'test_one_touch_combo', initialSpirit: 20 });
+    const unitA = state.units.find((u) => u.id === state.ball.carrierUnitId)!;
+    const unitB = state.units.find((u) => u.side === 'home' && u.positionLabel === 'MEI')!;
+    const unitC = state.units.find((u) => u.side === 'home' && u.positionLabel === 'PE')!;
+
+    unitA.coord = { x: 8, y: 5 };
+    state.ball.coord = { x: 8, y: 5 };
+    unitB.coord = { x: 11, y: 4 };
+    unitC.coord = { x: 13, y: 3 };
+    const futureC = { x: 15, y: 4 };
+
+    // Afasta rivais da linha de passe
+    for (const u of state.units) {
+      if (u.side === 'away' && u.role !== 'GK' && u.coord) {
+        u.coord = { x: 18, y: 9 };
+      }
+    }
+
+    // Planejado intencionalmente "fora de ordem" (B passa antes de A no array!)
+    const homePlan: RoundPlan = {
+      roundNumber: 1,
+      side: 'home',
+      orders: [
+        { orderIndex: 1, type: 'PASS', actorId: unitB.id, targetUnitId: unitC.id, targetCoord: futureC },
+        { orderIndex: 2, type: 'PASS', actorId: unitA.id, targetUnitId: unitB.id, targetCoord: unitB.coord },
+        {
+          orderIndex: 3,
+          type: 'SHOOT',
+          actorId: unitC.id,
+          moveTo: futureC,
+          targetCoord: { x: 19, y: 5 },
+        },
+      ],
+    };
+
+    expect(validateRoundPlan(state, homePlan).valid).toBe(true);
+    const res = resolveSimultaneousRound(
+      state,
+      homePlan,
+      { roundNumber: 1, side: 'away', orders: [] },
+      createSeededRng('onetouch_ok')
+    );
+
+    const passEvents = res.events.filter(
+      (e) => e.kind === 'BALL_TRAJECTORY' && e.subphase === 'PASSES_AND_SUBS'
+    );
+    expect(passEvents.length).toBe(2);
+    expect(passEvents[0]!.payload.passerId).toBe(unitA.id);
+    expect(passEvents[1]!.payload.passerId).toBe(unitB.id);
+    expect(res.events.some((e) => e.kind === 'GOAL_SCORED' || e.kind === 'SAVE_MADE')).toBe(true);
+  });
 });

@@ -285,13 +285,27 @@ export function MatchScreenOpcaoC() {
   const selOrder = plannedOrders.find((o) => o.actorId === sel.id);
   const selOrigin = selOrder?.moveTo ?? sel.coord!;
 
-  const isCarrier =
-    match.ball.carrierUnitId === sel.id ||
-    plannedOrders.some(
-      (o) =>
-        (o.type === 'PASS' || o.type === 'LOB' || (o.type === 'USE_HISSATSU' && o.hissatsuId && HISSATSU_LIBRARY[o.hissatsuId]?.category === 'UTIL')) &&
-        (o.targetUnitId === sel.id || sameCoord(o.targetCoord, selOrigin))
-    );
+  const incomingPassReceivers = useMemo(() => {
+    const set = new Set<string>();
+    for (const o of plannedOrders) {
+      const isPassLike =
+        o.type === 'PASS' ||
+        o.type === 'LOB' ||
+        (o.type === 'USE_HISSATSU' && o.hissatsuId && HISSATSU_LIBRARY[o.hissatsuId]?.category === 'UTIL');
+      if (!isPassLike) continue;
+      if (o.targetUnitId) set.add(o.targetUnitId);
+      if (o.targetCoord) {
+        const ghost = plannedOrders.find((g) => g.moveTo && sameCoord(g.moveTo, o.targetCoord));
+        if (ghost?.actorId) set.add(ghost.actorId);
+        const standing = homeStarters.find((u) => u.coord && sameCoord(u.coord, o.targetCoord));
+        if (standing) set.add(standing.id);
+      }
+    }
+    return set;
+  }, [plannedOrders, homeStarters]);
+
+  const isFutureReceiver = match.ball.carrierUnitId !== sel.id && incomingPassReceivers.has(sel.id);
+  const isCarrier = match.ball.carrierUnitId === sel.id || incomingPassReceivers.has(sel.id);
 
   // Cálculo de Espírito (livre, reservado, ganho ao segurar)
   const reservedSpirit = plannedOrders.reduce((acc, o) => {
@@ -1013,6 +1027,11 @@ export function MatchScreenOpcaoC() {
               <img className="spr" src={img} width={sprW} height={52} alt="" />
               {isSel ? <i className="oc-arr" /> : null}
               {hasBall ? <i className="oc-bl" /> : null}
+              {!hasBall && incomingPassReceivers.has(u.id) ? (
+                <span className="oc-1t" title="Vai receber passe nesta rodada — pode armar Chute ou Passe de 1º Toque!">
+                  ⚡1º
+                </span>
+              ) : null}
               {ord ? <b className="oc-ord">{ord.orderIndex}</b> : null}
               <span className="oc-nmt">
                 {u.name}
@@ -1201,7 +1220,7 @@ export function MatchScreenOpcaoC() {
 
         {/* JANELA 1: COMANDOS */}
         <div className={`oc-win oc-cmdw ${lockCls}`}>
-          <div className="oc-wt">COMANDOS</div>
+          <div className="oc-wt">{isFutureReceiver ? 'COMANDOS · ⚡ 1º TOQUE' : 'COMANDOS'}</div>
           {showList && menu === 'cmd' ? (
             <>
               <button

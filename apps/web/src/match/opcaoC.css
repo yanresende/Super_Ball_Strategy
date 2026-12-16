@@ -1546,3 +1546,20 @@
     translate: 0 0;
   }
 }
+
+.oc-1t {
+  position: absolute;
+  right: -18px;
+  top: -12px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #ffd24a, #ff9500);
+  color: #161000;
+  border: 2px solid var(--ink);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  box-shadow: 0 0 10px rgba(255, 210, 74, 0.75);
+  z-index: 5;
+  pointer-events: none;
+}

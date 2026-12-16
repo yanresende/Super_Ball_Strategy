@@ -983,7 +983,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       const ghostOrderAtTile = plannedOrders.find((o) => sameCoord(o.moveTo, coord));
       const targetAllyId = ghostOrderAtTile?.actorId ?? clickedHomeUnit?.id;
       const origin = plannedOrders[existingIdx]?.moveTo ?? selectedUnit.coord;
-      const maxRange = selectedHissatsuId === 'lancamento_torrente' ? 9 : actionMode === 'LOB' ? 8 : 6;
+      const maxRange = selectedHissatsuId === 'lancamento_torrente' ? 12 : actionMode === 'LOB' ? 11 : 8;
       if (manhattanDistance(origin, coord) > maxRange) {
         set({ validationMessage: `Alvo fora do alcance de ${actionMode} (máx ${maxRange} tiles).` });
         return;
