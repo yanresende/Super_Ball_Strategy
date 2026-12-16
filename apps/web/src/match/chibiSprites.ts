@@ -318,6 +318,8 @@ const spriteCache = new Map<string, { img: string; pimg: string }>();
 const CUSTOM_PLAYER_ART = new Set<string>([
   'shuuya-gouenji',
   'mamoru-endou',
+  'yuuto-kidou',
+  'shirou-fubuki',
 ]);
 
 const MODULAR_CANVAS_W = 192;
