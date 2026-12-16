@@ -402,65 +402,100 @@ export function resolveSimultaneousRound(
     }
 
     const movedThisTick = new Set<string>();
-    for (const tr of active) {
-      if (tr.stopped || !tr.unit.coord || movedThisTick.has(tr.unit.id) || tr.stepIndex >= tr.path.length) continue;
-      const nextCoord = tr.path[tr.stepIndex];
-      if (!nextCoord || !isInsideGrid(nextCoord)) {
-        tr.stopped = true;
-        continue;
-      }
+    // Múltiplas mini-passadas no mesmo tick: resolve "fila na mesma direção" (A atrás de B indo pro mesmo lado)
+    // sem travar o jogador de trás!
+    let madeProgress = true;
+    let miniPasses = 0;
+    while (madeProgress && miniPasses < 6) {
+      madeProgress = false;
+      miniPasses++;
 
-      const occupant = state.units.find(
-        (u) => !u.onBench && u.id !== tr.unit.id && sameCoord(u.coord, nextCoord)
-      );
-
-      if (!occupant) {
-        tr.unit.coord = { ...nextCoord };
-        tr.stepIndex += 1;
-        movedThisTick.add(tr.unit.id);
-        movedDistanceByUnit.set(tr.unit.id, (movedDistanceByUnit.get(tr.unit.id) ?? 0) + 1);
-        if (state.ball.carrierUnitId === tr.unit.id) {
-          state.ball.coord = { ...nextCoord };
-        }
-      } else if (occupant.side === tr.unit.side) {
-        // Caso C: aliado no tile
-        const occTracker = active.find((other) => other.unit.id === occupant.id);
-        if (
-          occTracker &&
-          !movedThisTick.has(occTracker.unit.id) &&
-          occTracker.stepIndex < occTracker.path.length &&
-          sameCoord(occTracker.path[occTracker.stepIndex], tr.unit.coord)
-        ) {
-          // Permuta permitida entre aliados
-          const tmp = { ...tr.unit.coord };
-          tr.unit.coord = { ...nextCoord };
-          occupant.coord = tmp;
-          tr.stepIndex += 1;
-          occTracker.stepIndex += 1;
-          movedThisTick.add(tr.unit.id);
-          movedThisTick.add(occTracker.unit.id);
-          if (state.ball.carrierUnitId === tr.unit.id) state.ball.coord = { ...tr.unit.coord };
-          if (state.ball.carrierUnitId === occupant.id) state.ball.coord = { ...occupant.coord };
-        } else {
+      for (const tr of active) {
+        if (tr.stopped || !tr.unit.coord || movedThisTick.has(tr.unit.id) || tr.stepIndex >= tr.path.length) continue;
+        const nextCoord = tr.path[tr.stepIndex];
+        if (!nextCoord || !isInsideGrid(nextCoord)) {
           tr.stopped = true;
-        }
-      } else {
-        // Rival ocupando tile alvo
-        if (tr.ignoresCollision) {
-          tr.stepIndex += 1;
           continue;
         }
-        const involvesBall =
-          state.ball.carrierUnitId === tr.unit.id || state.ball.carrierUnitId === occupant.id;
-        tr.stopped = true;
-        const occTracker = trackers.find((other) => other.unit.id === occupant.id);
-        if (occTracker) occTracker.stopped = true;
 
-        if (involvesBall) {
-          // Caso A1: colisão com bola -> agenda PATH_COLLISION
-          addCollision(tr.unit, occupant, tr.unit.coord);
+        const occupant = state.units.find(
+          (u) => !u.onBench && u.id !== tr.unit.id && sameCoord(u.coord, nextCoord)
+        );
+
+        if (!occupant) {
+          tr.unit.coord = { ...nextCoord };
+          tr.stepIndex += 1;
+          movedThisTick.add(tr.unit.id);
+          madeProgress = true;
+          movedDistanceByUnit.set(tr.unit.id, (movedDistanceByUnit.get(tr.unit.id) ?? 0) + 1);
+          if (state.ball.carrierUnitId === tr.unit.id) {
+            state.ball.coord = { ...nextCoord };
+          }
+        } else if (occupant.side === tr.unit.side) {
+          // Caso C: aliado no tile
+          const occTracker = active.find((other) => other.unit.id === occupant.id);
+          if (
+            occTracker &&
+            !occTracker.stopped &&
+            !movedThisTick.has(occTracker.unit.id) &&
+            occTracker.stepIndex < occTracker.path.length
+          ) {
+            if (sameCoord(occTracker.path[occTracker.stepIndex], tr.unit.coord)) {
+              // Permuta direta entre aliados em sentidos opostos
+              const tmp = { ...tr.unit.coord };
+              tr.unit.coord = { ...nextCoord };
+              occupant.coord = tmp;
+              tr.stepIndex += 1;
+              occTracker.stepIndex += 1;
+              movedThisTick.add(tr.unit.id);
+              movedThisTick.add(occTracker.unit.id);
+              madeProgress = true;
+              if (state.ball.carrierUnitId === tr.unit.id) state.ball.coord = { ...tr.unit.coord };
+              if (state.ball.carrierUnitId === occupant.id) state.ball.coord = { ...occupant.coord };
+            } else {
+              // Aliado vai sair dessa casa neste mesmo tick -> aguarda a próxima mini-passada!
+              continue;
+            }
+          } else if (tr.stepIndex + 1 < tr.path.length) {
+            // Aliado parado em casa intermediária: permite ultrapassar para o próximo tile livre do caminho!
+            const hopCoord = tr.path[tr.stepIndex + 1]!;
+            const hopOcc = state.units.find(
+              (u) => !u.onBench && u.id !== tr.unit.id && sameCoord(u.coord, hopCoord)
+            );
+            if (isInsideGrid(hopCoord) && !hopOcc && (tr.unit.role !== 'GK' || isInPenaltyBox(hopCoord, tr.unit.side))) {
+              tr.unit.coord = { ...hopCoord };
+              tr.stepIndex += 2;
+              movedThisTick.add(tr.unit.id);
+              madeProgress = true;
+              movedDistanceByUnit.set(tr.unit.id, (movedDistanceByUnit.get(tr.unit.id) ?? 0) + 2);
+              if (state.ball.carrierUnitId === tr.unit.id) {
+                state.ball.coord = { ...hopCoord };
+              }
+            } else {
+              tr.stopped = true;
+            }
+          } else {
+            tr.stopped = true;
+          }
+        } else {
+          // Rival ocupando tile alvo
+          if (tr.ignoresCollision) {
+            tr.stepIndex += 1;
+            movedThisTick.add(tr.unit.id);
+            madeProgress = true;
+            continue;
+          }
+          const involvesBall =
+            state.ball.carrierUnitId === tr.unit.id || state.ball.carrierUnitId === occupant.id;
+          tr.stopped = true;
+          const occTracker = trackers.find((other) => other.unit.id === occupant.id);
+          if (occTracker) occTracker.stopped = true;
+
+          if (involvesBall) {
+            // Caso A1: colisão com bola -> agenda PATH_COLLISION
+            addCollision(tr.unit, occupant, tr.unit.coord);
+          }
         }
-        // Caso A2 (sem bola): menor prioridade simplesmente para no tile anterior
       }
     }
   }

@@ -139,41 +139,68 @@ export function findShortestPath(
   if (!unit.coord || sameCoord(unit.coord, target)) return [];
   const start = unit.coord;
   const key = (c: GridCoord) => `${c.x},${c.y}`;
+  const enemySide = getOppositeSide(unit.side);
 
-  const visited = new Set<string>([key(start)]);
-  const parent = new Map<string, GridCoord>();
-  const queue: Array<{ coord: GridCoord; steps: number }> = [{ coord: start, steps: 0 }];
-
-  while (queue.length > 0) {
-    const cur = queue.shift()!;
-    if (sameCoord(cur.coord, target)) {
-      const path: GridCoord[] = [];
-      let trace: GridCoord | undefined = target;
-      while (trace && !sameCoord(trace, start)) {
-        path.unshift(trace);
-        trace = parent.get(key(trace));
-      }
-      return path;
-    }
-    if (cur.steps >= maxSteps) continue;
-
-    // Prioriza direções que aproximam de target
-    const dirs = [...CARDINAL_DIRS].sort((a, b) => {
-      const da = manhattanDistance({ x: cur.coord.x + a.x, y: cur.coord.y + a.y }, target);
-      const db = manhattanDistance({ x: cur.coord.x + b.x, y: cur.coord.y + b.y }, target);
-      return da - db;
-    });
-
-    for (const dir of dirs) {
-      const next: GridCoord = { x: cur.coord.x + dir.x, y: cur.coord.y + dir.y };
-      const k = key(next);
-      if (!isInsideGrid(next) || visited.has(k)) continue;
-      if (unit.role === 'GK' && !isInPenaltyBox(next, unit.side)) continue;
-      visited.add(k);
-      parent.set(k, cur.coord);
-      queue.push({ coord: next, steps: cur.steps + 1 });
-    }
+  const rivalCoords = new Set<string>();
+  const allyCoords = new Set<string>();
+  for (const u of state.units) {
+    if (u.onBench || !u.coord || u.id === unit.id) continue;
+    if (u.side === enemySide) rivalCoords.add(key(u.coord));
+    else allyCoords.add(key(u.coord));
   }
+
+  // Passada 1: evita rivais e aliados parados em casas intermediárias (desvia limpo na diagonal!)
+  // Passada 2 (fallback): evita apenas rivais em casas intermediárias (permite passar por aliado)
+  const runBfs = (avoidAllies: boolean): GridCoord[] | null => {
+    const visited = new Set<string>([key(start)]);
+    const parent = new Map<string, GridCoord>();
+    const queue: Array<{ coord: GridCoord; steps: number }> = [{ coord: start, steps: 0 }];
+
+    while (queue.length > 0) {
+      const cur = queue.shift()!;
+      if (sameCoord(cur.coord, target)) {
+        const path: GridCoord[] = [];
+        let trace: GridCoord | undefined = target;
+        while (trace && !sameCoord(trace, start)) {
+          path.unshift(trace);
+          trace = parent.get(key(trace));
+        }
+        return path;
+      }
+      if (cur.steps >= maxSteps) continue;
+
+      // Prioriza direções que aproximam de target (alternando eixo em diagonais)
+      const dirs = [...CARDINAL_DIRS].sort((a, b) => {
+        const na = { x: cur.coord.x + a.x, y: cur.coord.y + a.y };
+        const nb = { x: cur.coord.x + b.x, y: cur.coord.y + b.y };
+        const da = manhattanDistance(na, target);
+        const db = manhattanDistance(nb, target);
+        if (da !== db) return da - db;
+        const pa = avoidAllies && allyCoords.has(key(na)) ? 1 : 0;
+        const pb = avoidAllies && allyCoords.has(key(nb)) ? 1 : 0;
+        return pa - pb;
+      });
+
+      for (const dir of dirs) {
+        const next: GridCoord = { x: cur.coord.x + dir.x, y: cur.coord.y + dir.y };
+        const k = key(next);
+        if (!isInsideGrid(next) || visited.has(k)) continue;
+        if (unit.role === 'GK' && !isInPenaltyBox(next, unit.side)) continue;
+        const isFinal = sameCoord(next, target);
+        // Não atravessa rival em casas intermediárias (só pode entrar se for o destino final de tackle/colisão)
+        if (!isFinal && rivalCoords.has(k)) continue;
+        if (avoidAllies && !isFinal && allyCoords.has(k)) continue;
+
+        visited.add(k);
+        parent.set(k, cur.coord);
+        queue.push({ coord: next, steps: cur.steps + 1 });
+      }
+    }
+    return null;
+  };
+
+  const cleanPath = runBfs(true) ?? runBfs(false);
+  if (cleanPath) return cleanPath;
 
   // Fallback passo reto em direção ao alvo
   const fallback: GridCoord[] = [];

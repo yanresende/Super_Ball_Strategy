@@ -343,6 +343,7 @@ export function DraftScreen() {
   const [rerollsLeft, setRerollsLeft] = useState<number>(3);
   const [packNonce, setPackNonce] = useState<number>(0);
   const [inspectId, setInspectId] = useState<string | null>(null);
+  const [swapFromIdx, setSwapFromIdx] = useState<number | null>(null);
   const [note, setNote] = useState<string>('');
   const [hasActiveSplash, setHasActiveSplash] = useState<boolean>(false);
 
@@ -441,6 +442,31 @@ export function DraftScreen() {
   const curInPack = currentPack.some((c) => c.id === cur.id);
   const curSlotIndex = slots.indexOf(cur.id);
 
+  const handleSlotClick = useCallback(
+    (idx: number) => {
+      if (swapFromIdx !== null) {
+        if (swapFromIdx === idx) {
+          setSwapFromIdx(null);
+          setNote('');
+          return;
+        }
+        const next = slots.slice();
+        const tmp = next[swapFromIdx] ?? null;
+        next[swapFromIdx] = next[idx] ?? null;
+        next[idx] = tmp;
+        setSlots(next);
+        setSwapFromIdx(null);
+        setNote('Posição trocada com sucesso!');
+        return;
+      }
+      const id = slots[idx];
+      if (id) {
+        setInspectId(id);
+      }
+    },
+    [swapFromIdx, slots]
+  );
+
   const pickFromPack = useCallback(
     (charId: string) => {
       if (isFull || rollingTier || slots.includes(charId)) return;
@@ -448,6 +474,7 @@ export function DraftScreen() {
       next[activeSlotIdx] = charId;
       setSlots(next);
       setInspectId(null);
+      setSwapFromIdx(null);
       setNote('');
       if (isPvpDrafting) {
         const nextCount = next.filter(Boolean).length;
@@ -855,8 +882,28 @@ export function DraftScreen() {
                 ★ ESCOLHER {cur.shortName.toUpperCase()} ({POS_FULL[activePos].toUpperCase()})
               </button>
             ) : curSlotIndex >= 0 ? (
-              <button className="dr-go no" disabled>
-                ✓ ESCALADO ({SLOT_DEF[curSlotIndex]!.p} · TIER {cur.tier})
+              <button
+                className="dr-go"
+                style={{
+                  background:
+                    swapFromIdx === curSlotIndex
+                      ? 'linear-gradient(180deg,#ef4444,#b91c1c)'
+                      : 'linear-gradient(180deg,#38bdf8,#0284c7)',
+                  color: '#fff',
+                }}
+                onClick={() => {
+                  if (swapFromIdx === curSlotIndex) {
+                    setSwapFromIdx(null);
+                    setNote('');
+                  } else {
+                    setSwapFromIdx(curSlotIndex);
+                    setNote(`Clique em qualquer vaga no campo ou na reserva para trocar com ${cur.shortName}!`);
+                  }
+                }}
+              >
+                {swapFromIdx === curSlotIndex
+                  ? '✕ CANCELAR TROCA'
+                  : `⇄ TROCAR ${cur.shortName.toUpperCase()} DE VAGA (CAMPO ↔ RESERVA)`}
               </button>
             ) : (
               <button className="dr-go no" disabled>
@@ -880,16 +927,21 @@ export function DraftScreen() {
               return (
                 <button
                   key={`st-${idx}`}
-                  className={`dr-slot ${p ? 'f' : ''} ${isActive ? 'hl' : ''}`}
+                  className={`dr-slot ${p ? 'f' : ''} ${isActive || swapFromIdx !== null ? 'hl' : ''}`}
                   style={{
                     left: d.x,
                     top: d.y,
                     ...(p ? { ['--tc' as string]: TIER_COLOR[p.tier][0] } : {}),
+                    ...(swapFromIdx === idx ? { boxShadow: '0 0 0 4px #38bdf8' } : {}),
                   }}
-                  title={p ? `${p.name} (Tier ${p.tier} · OVR ${p.geral})` : `Vaga ${d.p}`}
-                  onClick={() => {
-                    if (p) setInspectId(p.id);
-                  }}
+                  title={
+                    swapFromIdx !== null
+                      ? `Clique para trocar para esta vaga (${d.p})`
+                      : p
+                        ? `${p.name} (Tier ${p.tier} · OVR ${p.geral})`
+                        : `Vaga ${d.p}`
+                  }
+                  onClick={() => handleSlotClick(idx)}
                 >
                   <span className="c">
                     {p && spr ? (
@@ -920,12 +972,19 @@ export function DraftScreen() {
               return (
                 <button
                   key={`res-${idx}`}
-                  className={`dr-slot ${p ? 'f' : ''} ${isActive ? 'hl' : ''}`}
-                  style={p ? { ['--tc' as string]: TIER_COLOR[p.tier][0] } : undefined}
-                  title={p ? `${p.name} (Tier ${p.tier} · OVR ${p.geral})` : `Reserva ${k + 1}`}
-                  onClick={() => {
-                    if (p) setInspectId(p.id);
+                  className={`dr-slot ${p ? 'f' : ''} ${isActive || swapFromIdx !== null ? 'hl' : ''}`}
+                  style={{
+                    ...(p ? { ['--tc' as string]: TIER_COLOR[p.tier][0] } : {}),
+                    ...(swapFromIdx === idx ? { boxShadow: '0 0 0 4px #38bdf8' } : {}),
                   }}
+                  title={
+                    swapFromIdx !== null
+                      ? `Clique para trocar para Reserva ${k + 1}`
+                      : p
+                        ? `${p.name} (Tier ${p.tier} · OVR ${p.geral})`
+                        : `Reserva ${k + 1}`
+                  }
+                  onClick={() => handleSlotClick(idx)}
                 >
                   <span className="c">
                     {p && spr ? (

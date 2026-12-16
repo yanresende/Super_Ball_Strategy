@@ -466,4 +466,62 @@ describe('shared-engine simultaneous turn mechanics', () => {
     expect(passEvents[1]!.payload.passerId).toBe(unitB.id);
     expect(res.events.some((e) => e.kind === 'GOAL_SCORED' || e.kind === 'SAVE_MADE')).toBe(true);
   });
+
+  it('permite 2 aliados andarem na mesma direção (fila) e desvia de obstáculos na diagonal', () => {
+    const state = createMatchState({ matchId: 'test_train_and_diag' });
+    const a = state.units.find((u) => u.side === 'home' && u.positionLabel === 'MEI')!;
+    const b = state.units.find((u) => u.side === 'home' && u.positionLabel === 'PE')!;
+    const rival = state.units.find((u) => u.side === 'away' && u.positionLabel === 'VOL')!;
+
+    // Afasta os demais para testar exatamente A atrás de B + rival bloqueando diagonal
+    for (const u of state.units) {
+      if (u.id !== a.id && u.id !== b.id && u.id !== rival.id && u.role !== 'GK' && u.coord) {
+        u.coord = u.side === 'home' ? { x: 2, y: 1 } : { x: 17, y: 9 };
+      }
+    }
+
+    // 1) A em (6,5) atrás de B em (7,5), ambos andando para a direita (A->(8,5), B->(9,5))
+    //    Mesmo com A listado ANTES de B no plano!
+    a.coord = { x: 6, y: 5 };
+    b.coord = { x: 7, y: 5 };
+    // 2) Rival em (7,4) — mas fora do caminho reto de A e B
+    rival.coord = { x: 12, y: 2 };
+
+    const resTrain = resolveSimultaneousRound(
+      state,
+      {
+        roundNumber: 1,
+        side: 'home',
+        orders: [
+          { orderIndex: 1, type: 'MOVE', actorId: a.id, moveTo: { x: 8, y: 5 } },
+          { orderIndex: 2, type: 'MOVE', actorId: b.id, moveTo: { x: 9, y: 5 } },
+        ],
+      },
+      { roundNumber: 1, side: 'away', orders: [] },
+      createSeededRng('train1')
+    );
+    expect(resTrain.nextState.units.find((u) => u.id === a.id)!.coord).toEqual({ x: 8, y: 5 });
+    expect(resTrain.nextState.units.find((u) => u.id === b.id)!.coord).toEqual({ x: 9, y: 5 });
+
+    // 3) Movimento na diagonal desviando de rival em (9,5): A sai de (8,5) para (9,6) passando por (8,6)
+    const state2 = resTrain.nextState;
+    const a2 = state2.units.find((u) => u.id === a.id)!;
+    const b2 = state2.units.find((u) => u.id === b.id)!;
+    const r2 = state2.units.find((u) => u.id === rival.id)!;
+    a2.coord = { x: 8, y: 5 };
+    b2.coord = { x: 4, y: 2 };
+    r2.coord = { x: 9, y: 5 }; // bloqueia direita direta
+
+    const resDiag = resolveSimultaneousRound(
+      state2,
+      {
+        roundNumber: 2,
+        side: 'home',
+        orders: [{ orderIndex: 1, type: 'MOVE', actorId: a2.id, moveTo: { x: 9, y: 6 } }],
+      },
+      { roundNumber: 2, side: 'away', orders: [] },
+      createSeededRng('diag1')
+    );
+    expect(resDiag.nextState.units.find((u) => u.id === a2.id)!.coord).toEqual({ x: 9, y: 6 });
+  });
 });
