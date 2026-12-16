@@ -1,6 +1,7 @@
 import type { MatchState, PlayerUnit } from '@raio-tatico/shared-engine';
 
 export type ChibiHairStyle = 'spiky' | 'flat' | 'long' | 'pomp' | 'pony' | 'wavy';
+export type ChibiPose = 'idle' | 'run' | 'kick' | 'tackle' | 'save' | 'hit' | 'win';
 
 interface ChibiSpec {
   hair: string;
@@ -311,32 +312,201 @@ function makeSprite(o: ChibiSpec): { img: string; pimg: string } {
 const spriteCache = new Map<string, { img: string; pimg: string }>();
 
 /**
- * Jogadores que já possuem sprite chibi + retrato pixel art dedicados
- * em `apps/web/public/art/players/<id>_sprite.png` e `<id>_portrait.png`.
+ * Jogadores que já possuem cabeça + retrato pixel art dedicados
+ * em `apps/web/public/art/players/<id>_head.png`, `<id>_sprite.png` e `<id>_portrait.png`.
  */
 const CUSTOM_PLAYER_ART = new Set<string>([
   'shuuya-gouenji',
 ]);
 
-function resolveCustomPlayerArt(rawId?: string): { img: string; pimg: string } | null {
-  if (!rawId) return null;
-  const charId = rawId.replace(/^draft_/, '');
-  if (!CUSTOM_PLAYER_ART.has(charId)) return null;
-  return {
-    img: `/art/players/${charId}_sprite.png`,
-    pimg: `/art/players/${charId}_portrait.png`,
+const MODULAR_CANVAS_W = 192;
+const MODULAR_CANVAS_H = 208;
+
+const POSE_ANCHORS: Record<ChibiPose, { neckX: number; neckY: number; headRot: number }> = {
+  idle: { neckX: 96, neckY: 110, headRot: 0 },
+  run: { neckX: 95, neckY: 115, headRot: 5 },
+  kick: { neckX: 90, neckY: 115, headRot: -6 },
+  tackle: { neckX: 81, neckY: 149, headRot: -16 },
+  save: { neckX: 121, neckY: 127, headRot: 24 },
+  hit: { neckX: 85, neckY: 128, headRot: -18 },
+  win: { neckX: 89, neckY: 124, headRot: 0 },
+};
+
+const loadedImages = new Map<string, HTMLImageElement>();
+const loadingImages = new Set<string>();
+const modularCompositeCache = new Map<string, string>();
+const modularListeners = new Set<() => void>();
+
+function notifyModularReady(): void {
+  modularListeners.forEach((cb) => cb());
+}
+
+export function subscribeModularSprites(cb: () => void): () => void {
+  modularListeners.add(cb);
+  return () => {
+    modularListeners.delete(cb);
   };
 }
 
-export function getChibiSprite(unit: PlayerUnit, match: MatchState): { img: string; pimg: string } {
-  const custom = resolveCustomPlayerArt(unit.templateId);
-  if (custom) return custom;
+function getOrLoadImage(url: string): HTMLImageElement | null {
+  const cached = loadedImages.get(url);
+  if (cached) return cached;
+  if (typeof window === 'undefined' || loadingImages.has(url)) return null;
+  loadingImages.add(url);
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    loadedImages.set(url, img);
+    loadingImages.delete(url);
+    notifyModularReady();
+  };
+  img.onerror = () => {
+    loadingImages.delete(url);
+  };
+  img.src = url;
+  return null;
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+  const clean = hex.replace('#', '');
+  const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
+  const n = parseInt(full, 16);
+  if (Number.isNaN(n)) return [232, 80, 58];
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function buildModularComposite(
+  charId: string,
+  pose: ChibiPose,
+  shirtHex: string,
+  shortsHex: string,
+  flipLeft = false
+): string | null {
+  const cacheKey = `${charId}|${pose}|${shirtHex}|${shortsHex}|${flipLeft ? 'L' : 'R'}`;
+  const hit = modularCompositeCache.get(cacheKey);
+  if (hit) return hit;
+
+  const bodyUrl = `/art/bodies/default/${pose}.png`;
+  const headUrl = `/art/players/${charId}_head.png`;
+  const bodyImg = getOrLoadImage(bodyUrl);
+  const headImg = getOrLoadImage(headUrl);
+  if (!bodyImg || !headImg || typeof document === 'undefined') return null;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = MODULAR_CANVAS_W;
+  canvas.height = MODULAR_CANVAS_H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.imageSmoothingEnabled = false;
+
+  // 1. Desenhar corpo base e recolorir camisa/calção conforme a equipe
+  const bodyCanvas = document.createElement('canvas');
+  bodyCanvas.width = MODULAR_CANVAS_W;
+  bodyCanvas.height = MODULAR_CANVAS_H;
+  const bctx = bodyCanvas.getContext('2d')!;
+  bctx.imageSmoothingEnabled = false;
+  bctx.drawImage(bodyImg, 0, 0, MODULAR_CANVAS_W, MODULAR_CANVAS_H);
+
+  const imgData = bctx.getImageData(0, 0, MODULAR_CANVAS_W, MODULAR_CANVAS_H);
+  const data = imgData.data;
+  let by0 = MODULAR_CANVAS_H;
+  let by1 = 0;
+  for (let y = 0; y < MODULAR_CANVAS_H; y++) {
+    for (let x = 0; x < MODULAR_CANVAS_W; x++) {
+      if (data[(y * MODULAR_CANVAS_W + x) * 4 + 3]! > 128) {
+        if (y < by0) by0 = y;
+        if (y > by1) by1 = y;
+      }
+    }
+  }
+  const bh = Math.max(1, by1 - by0);
+  const [sr, sg, sb] = hexToRgb(shirtHex);
+  const [br, bg, bb] = hexToRgb(shortsHex);
+
+  for (let y = by0; y <= by1; y++) {
+    const relY = (y - by0) / bh;
+    for (let x = 0; x < MODULAR_CANVAS_W; x++) {
+      const idx = (y * MODULAR_CANVAS_W + x) * 4;
+      const a = data[idx + 3]!;
+      if (a < 128) continue;
+      const r = data[idx]!;
+      const g = data[idx + 1]!;
+      const b = data[idx + 2]!;
+      const sat = Math.max(r, g, b) - Math.min(r, g, b);
+      const lum = (r + g + b) / 3;
+
+      const isJerseyZone = pose !== 'tackle' && pose !== 'save' ? relY < 0.68 : true;
+      if (sat <= 24 && lum >= 165 && isJerseyZone) {
+        if (pose === 'tackle' && x > MODULAR_CANVAS_W * 0.65) continue;
+        if (pose === 'save' && x < MODULAR_CANVAS_W * 0.36) continue;
+        const factor = lum / 242;
+        data[idx] = Math.min(255, Math.round(sr * factor));
+        data[idx + 1] = Math.min(255, Math.round(sg * factor));
+        data[idx + 2] = Math.min(255, Math.round(sb * factor));
+      } else if (b - r >= 8 && lum >= 42 && lum <= 115 && relY >= 0.38 && relY <= 0.8) {
+        if (pose === 'save' && x < MODULAR_CANVAS_W * 0.32) continue;
+        if (pose === 'tackle' && x > MODULAR_CANVAS_W * 0.68) continue;
+        const factor = lum / 78;
+        data[idx] = Math.min(255, Math.round(br * factor));
+        data[idx + 1] = Math.min(255, Math.round(bg * factor));
+        data[idx + 2] = Math.min(255, Math.round(bb * factor));
+      }
+    }
+  }
+  bctx.putImageData(imgData, 0, 0);
+
+  // 2. Compor corpo + cabeça encaixada no pescoço (com espelhamento se visitante olhando para a esquerda)
+  ctx.save();
+  if (flipLeft) {
+    ctx.translate(MODULAR_CANVAS_W, 0);
+    ctx.scale(-1, 1);
+  }
+  ctx.drawImage(bodyCanvas, 0, 0);
+
+  const anchor = POSE_ANCHORS[pose];
+  const rad = (anchor.headRot * Math.PI) / 180;
+  ctx.save();
+  ctx.translate(anchor.neckX, anchor.neckY + 10);
+  ctx.rotate(rad);
+  ctx.drawImage(headImg, -headImg.width / 2, -headImg.height, headImg.width, headImg.height);
+  ctx.restore();
+  ctx.restore();
+
+  const outUrl = canvas.toDataURL('image/png');
+  modularCompositeCache.set(cacheKey, outUrl);
+  return outUrl;
+}
+
+function resolveCustomPlayerArt(
+  rawId?: string,
+  pose: ChibiPose = 'idle',
+  shirtHex = '#e8503a',
+  shortsHex = '#f4f6ff',
+  flipLeft = false
+): { img: string; pimg: string; isModular: boolean } | null {
+  if (!rawId) return null;
+  const charId = rawId.replace(/^draft_/, '');
+  if (!CUSTOM_PLAYER_ART.has(charId)) return null;
+  const composite = buildModularComposite(charId, pose, shirtHex, shortsHex, flipLeft);
+  return {
+    img: composite ?? `/art/players/${charId}_sprite.png`,
+    pimg: `/art/players/${charId}_portrait.png`,
+    isModular: Boolean(composite),
+  };
+}
+
+export function getChibiSprite(
+  unit: PlayerUnit,
+  match: MatchState,
+  pose: ChibiPose = 'idle'
+): { img: string; pimg: string; isModular?: boolean } {
   const team = match.teams[unit.side];
   const ov = FAMOUS_OVERRIDES[unit.templateId];
   const gk = unit.role === 'GK';
   const defaultShirt = unit.side === 'home' ? '#e8503a' : '#2d62c8';
-  const shirt =
-    unit.side === 'home'
+  const shirt = gk
+    ? '#1f8a4c'
+    : unit.side === 'home'
       ? team.schoolId === 'estrela'
         ? '#e8503a'
         : team.primaryColor
@@ -345,6 +515,9 @@ export function getChibiSprite(unit: PlayerUnit, match: MatchState): { img: stri
         : team.primaryColor || defaultShirt;
   const shorts = unit.side === 'home' ? '#f4f6ff' : '#101d44';
   const trim = unit.side === 'home' ? '#ffd24a' : '#ffffff';
+
+  const custom = resolveCustomPlayerArt(unit.templateId, pose, shirt, shorts, unit.side === 'away');
+  if (custom) return custom;
 
   const spec: ChibiSpec = {
     hair: ov?.hair ?? HAIRS[(unit.catalogIndex * 7 + 2) % HAIRS.length]!,
@@ -411,7 +584,9 @@ export function getDraftCharPortrait(
   isTierS = false,
   charId?: string
 ): { img: string; pimg: string } {
-  const custom = resolveCustomPlayerArt(charId);
+  const shirt = isGk ? '#1f8a4c' : side === 'home' ? '#e8503a' : '#2d62c8';
+  const shorts = side === 'home' ? '#f4f6ff' : '#101d44';
+  const custom = resolveCustomPlayerArt(charId, 'idle', shirt, shorts, false);
   if (custom) return custom;
   const styles: ChibiHairStyle[] = ['spiky', 'wavy', 'pomp', 'long', 'pony', 'flat'];
   const spec: ChibiSpec = {

@@ -1,0 +1,41 @@
+{
+  "canvasW": 192,
+  "canvasH": 208,
+  "poses": {
+    "idle": {
+      "neckX": 96,
+      "neckY": 110,
+      "headRot": 0
+    },
+    "run": {
+      "neckX": 95,
+      "neckY": 115,
+      "headRot": 5
+    },
+    "kick": {
+      "neckX": 90,
+      "neckY": 115,
+      "headRot": -6
+    },
+    "tackle": {
+      "neckX": 81,
+      "neckY": 149,
+      "headRot": -16
+    },
+    "save": {
+      "neckX": 121,
+      "neckY": 127,
+      "headRot": 24
+    },
+    "hit": {
+      "neckX": 85,
+      "neckY": 128,
+      "headRot": -18
+    },
+    "win": {
+      "neckX": 89,
+      "neckY": 124,
+      "headRot": 0
+    }
+  }
+}

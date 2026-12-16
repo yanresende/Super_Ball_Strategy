@@ -35,7 +35,7 @@ import {
   buildIslandGeometry,
   gridCenter,
 } from './camera3d';
-import { getChibiSprite } from './chibiSprites';
+import { getChibiSprite, subscribeModularSprites, type ChibiPose } from './chibiSprites';
 import { getHissatsuArtUrl } from '../art/hissatsuArt';
 import { VfxStageOverlay, type ActiveVfxTrigger } from '../vfx/VfxStageOverlay';
 import {
@@ -137,6 +137,9 @@ export function MatchScreenOpcaoC() {
   const [hoverTile, setHoverTile] = useState<GridCoord | null>(null);
   const [panelTac, setPanelTac] = useState(false);
   const [replayCopied, setReplayCopied] = useState(false);
+  const [, setModularSpriteTick] = useState(0);
+
+  useEffect(() => subscribeModularSprites(() => setModularSpriteTick((t) => t + 1)), []);
 
   // Estado do motor VFX PixiJS v8 + shake + hit flash + Laboratório 100p/246h
   const [vfxTrigger, setVfxTrigger] = useState<ActiveVfxTrigger | null>(null);
@@ -928,7 +931,7 @@ export function MatchScreenOpcaoC() {
           );
         })() : null}
 
-        {/* 22 Atletas Chibi 32x47 em pé */}
+        {/* 22 Atletas Chibi em pé (com poses dinâmicas: idle, run, kick, tackle, save, hit, win) */}
         {onPitchUnits.map((u) => {
           const gp = gridCenter(u.coord!.x, u.coord!.y);
           const isSel = u.id === sel.id;
@@ -940,13 +943,61 @@ export function MatchScreenOpcaoC() {
               ((pm === 'TACKLE' || pm === 'GO_AT') &&
                 u.side === enemySide &&
                 manhattanDistance(selOrigin, u.coord!) <= sel.stats.mov + 2));
-          const { img } = getChibiSprite(u, match);
+
+          const activeEv = s.activeVfxEvent;
+          const evPayload = activeEv?.payload ?? {};
+          const evActorId =
+            (typeof evPayload.actorId === 'string' ? evPayload.actorId : undefined) ??
+            (typeof evPayload.unitId === 'string' ? evPayload.unitId : undefined) ??
+            (typeof evPayload.shooterId === 'string' ? evPayload.shooterId : undefined) ??
+            (typeof evPayload.scorerId === 'string' ? evPayload.scorerId : undefined);
+          const evTargetId =
+            (typeof evPayload.targetId === 'string' ? evPayload.targetId : undefined) ??
+            (typeof evPayload.defenderId === 'string' ? evPayload.defenderId : undefined) ??
+            (typeof evPayload.keeperId === 'string' ? evPayload.keeperId : undefined);
+          const evSide = typeof evPayload.side === 'string' ? evPayload.side : undefined;
+
+          let pose: ChibiPose = 'idle';
+          if (hitUnitId === u.id || u.statusEffects.includes('stunned')) {
+            pose = 'hit';
+          } else if (activeEv) {
+            if (activeEv.kind === 'GOAL_SCORED' && (u.id === evActorId || u.side === evSide)) {
+              pose = 'win';
+            } else if ((activeEv.kind === 'SAVE_MADE' || activeEv.kind === 'MIRACLE_SAVE') && (u.id === evActorId || u.id === evTargetId || u.role === 'GK')) {
+              pose = 'save';
+            } else if (activeEv.kind === 'KNOCKBACK_UNIT' && (u.id === evTargetId || u.id === evActorId)) {
+              pose = 'hit';
+            } else if (
+              (activeEv.kind === 'DUEL_RESOLVED' || activeEv.kind === 'PASS_INTERCEPTED' || activeEv.kind === 'PATH_COLLISION') &&
+              (u.id === evActorId || u.id === evTargetId)
+            ) {
+              pose = 'tackle';
+            } else if (
+              (activeEv.kind === 'BALL_TRAJECTORY' || activeEv.kind === 'HISSATSU_CUTIN' || activeEv.kind === 'HISSATSU_CLASH' || activeEv.kind === 'CHAIN_SHOT_LINKED') &&
+              u.id === evActorId
+            ) {
+              pose = 'kick';
+            } else if (activeEv.kind === 'UNIT_MOVED' && u.id === evActorId) {
+              pose = 'run';
+            }
+          } else if (isResolving && s.currentSubphase === 'MOVEMENT_AND_SHIFT') {
+            pose = 'run';
+          } else if (
+            match.phase === 'FINISHED' &&
+            ((u.side === 'home' && match.teams.home.score > match.teams.away.score) ||
+              (u.side === 'away' && match.teams.away.score > match.teams.home.score))
+          ) {
+            pose = 'win';
+          }
+
+          const { img, isModular } = getChibiSprite(u, match, pose);
+          const sprW = isModular ? 48 : 36;
           return (
             <button
               key={u.id}
               className={`oc-tkn ${u.side} ${isSel ? 'sel' : ''} ${isTarget ? 'tgt' : ''} ${u.statusEffects.includes('stunned') ? 'stunned' : ''} ${hitUnitId === u.id ? 'hit' : ''}`}
               style={{
-                left: gp.x - 18,
+                left: gp.x - sprW / 2,
                 top: gp.y - 48,
                 zIndex: Math.round(gp.y),
                 transform: `scale(${gp.s})`,
@@ -959,7 +1010,7 @@ export function MatchScreenOpcaoC() {
             >
               <span className="gm" />
               {hasBall ? <i className="oc-fl" /> : null}
-              <img className="spr" src={img} width={36} height={52} alt="" />
+              <img className="spr" src={img} width={sprW} height={52} alt="" />
               {isSel ? <i className="oc-arr" /> : null}
               {hasBall ? <i className="oc-bl" /> : null}
               {ord ? <b className="oc-ord">{ord.orderIndex}</b> : null}

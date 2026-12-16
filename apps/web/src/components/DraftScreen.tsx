@@ -8,7 +8,7 @@ import {
   type HissatsuCategory,
   type PositionRole,
 } from '@raio-tatico/shared-engine';
-import { getDraftCharPortrait } from '../match/chibiSprites';
+import { getDraftCharPortrait, subscribeModularSprites } from '../match/chibiSprites';
 import { STAGE_H, STAGE_W } from '../match/camera3d';
 import { useGameStore } from '../store/gameStore';
 import './draftScreen.css';
@@ -230,6 +230,9 @@ export function DraftScreen() {
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
   }, []);
+
+  const [, setModularTick] = useState(0);
+  useEffect(() => subscribeModularSprites(() => setModularTick((t) => t + 1)), []);
 
   const usedPoints = useMemo(
     () => slots.reduce((sum, id) => sum + (id ? (byId[id]?.cost ?? 0) : 0), 0),
