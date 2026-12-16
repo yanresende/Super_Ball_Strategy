@@ -1611,7 +1611,7 @@ export function resolveSimultaneousRound(
     state.roundNumber = finishedRound + 1;
     state.half = 2;
     state.phase = 'HALFTIME';
-    // Intervalo: +3 Fôlego em todos os titulares e +4 Espírito de equipe
+    // Intervalo: +4 Fôlego em todos os titulares, +4 Espírito e saída do meio-campo para o Visitante no 2º Tempo
     for (const u of state.units) {
       if (!u.onBench) {
         u.stamina = Math.min(MAX_STAMINA, u.stamina + HALFTIME_STAMINA_RECOVERY);
@@ -1619,12 +1619,13 @@ export function resolveSimultaneousRound(
     }
     addSpirit(state, 'home', 4);
     addSpirit(state, 'away', 4);
+    resetPositionsForKickoff(state, 'away');
     pushEvent(
       'SHOTS_AND_GK',
       'HALFTIME_REACHED',
       800,
-      `INTERVALO (45')! Todos os titulares recuperam +${HALFTIME_STAMINA_RECOVERY} Fôlego.`,
-      { half: 2 }
+      `INTERVALO (45')! Titulares recuperam +${HALFTIME_STAMINA_RECOVERY} Fôlego. O 2º Tempo recomeça no meio-campo!`,
+      { half: 2, kickoffSide: 'away' }
     );
   } else {
     state.roundNumber = finishedRound + 1;

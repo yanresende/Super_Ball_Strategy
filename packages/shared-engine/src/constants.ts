@@ -12,16 +12,16 @@ import type {
 
 export const GRID_WIDTH = 20;
 export const GRID_HEIGHT = 11;
-export const MAX_ROUNDS = 12;
-export const HALFTIME_AFTER_ROUND = 6;
-export const CLIMAX_START_ROUND = 10;
+export const MAX_ROUNDS = 24;
+export const HALFTIME_AFTER_ROUND = 12;
+export const CLIMAX_START_ROUND = 20;
 export const MAX_PA_PER_ROUND = 4;
 export const MAX_STAMINA = 8;
 export const MAX_TEAM_SPIRIT = 30;
 export const TEAM_CAP_BUDGET = 38;
 export const TEAM_TACTIC_SPIRIT_COST = 18;
 export const PLANNING_DURATION_MS = 40_000;
-export const HALFTIME_STAMINA_RECOVERY = 3;
+export const HALFTIME_STAMINA_RECOVERY = 4;
 
 export const ELEMENT_BEATS: Record<ElementType, ElementType> = {
   fire: 'wood',
@@ -110,7 +110,7 @@ export const ARENA_META: Record<
   },
 };
 
-export const TIDE_TRIGGER_ROUNDS = [4, 8, 11] as const;
+export const TIDE_TRIGGER_ROUNDS = [4, 8, 12, 16, 20, 23] as const;
 
 export function getElementMultiplier(attacker: ElementType, defender: ElementType): number {
   if (ELEMENT_BEATS[attacker] === defender) return 1.2;

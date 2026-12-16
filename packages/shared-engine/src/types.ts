@@ -289,7 +289,7 @@ export interface MatchState {
   };
   teams: Record<TeamSide, TeamMatchState>;
   roundNumber: number; // 1..12
-  maxRounds: 12;
+  maxRounds: 24;
   maxActionPointsPerRound: 4;
   matchMinute: number; // 0..90
   half: 1 | 2;

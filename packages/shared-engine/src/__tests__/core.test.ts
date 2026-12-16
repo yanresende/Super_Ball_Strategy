@@ -165,9 +165,9 @@ describe('shared-engine simultaneous turn mechanics', () => {
     expect(res.nextState.teams.home.teamSpirit).toBe(20);
   });
 
-  it('simula uma partida completa de 12 rodadas (IA vs IA) com Intervalo na Rodada 6', () => {
+  it('simula uma partida completa de 24 rodadas (IA vs IA) com Intervalo na Rodada 12 e reinício no meio-campo', () => {
     let state = createMatchState({
-      matchId: 'sim_12_rounds',
+      matchId: 'sim_24_rounds',
       homeSchool: 'estrela',
       awaySchool: 'cascata',
       arenaId: 'floresta_cachoeiras',
@@ -176,9 +176,14 @@ describe('shared-engine simultaneous turn mechanics', () => {
     let sawHalftime = false;
     const rng = createSeededRng('full_match_v31');
 
-    for (let safety = 0; safety < 14 && state.phase !== 'FINISHED'; safety++) {
+    for (let safety = 0; safety < 28 && state.phase !== 'FINISHED'; safety++) {
       if (state.phase === 'HALFTIME') {
         sawHalftime = true;
+        // No intervalo, a bola deve estar no meio-campo com saída do Visitante!
+        const carrier = state.units.find((u) => u.id === state.ball.carrierUnitId);
+        expect(carrier?.side).toBe('away');
+        expect(state.ball.coord.x).toBe(10);
+        expect(state.ball.coord.y).toBe(5);
         state = { ...state, phase: 'PLANNING' };
       }
       const homePlan = generateAiRoundPlan(state, 'home', rng);
@@ -277,7 +282,7 @@ describe('shared-engine simultaneous turn mechanics', () => {
       arenaId: 'cratera_trovao',
     });
     const rng = createSeededRng('pico_trovao_12');
-    for (let i = 0; i < 14 && state.phase !== 'FINISHED'; i++) {
+    for (let i = 0; i < 28 && state.phase !== 'FINISHED'; i++) {
       if (state.phase === 'HALFTIME') state = { ...state, phase: 'PLANNING' };
       const res = resolveSimultaneousRound(
         state,
@@ -325,18 +330,18 @@ describe('shared-engine simultaneous turn mechanics', () => {
     expect(bad.ok).toBe(false);
   });
 
-  it('ativa prorrogação Gol de Ouro ao empatar na Rodada 12 quando allowOvertime=true', () => {
+  it('ativa prorrogação Gol de Ouro ao empatar na Rodada 24 quando allowOvertime=true', () => {
     const state = createMatchState({
       matchId: 'test_golden_goal',
       homeSchool: 'estrela',
       awaySchool: 'cascata',
       allowOvertime: true,
     });
-    state.roundNumber = 12;
+    state.roundNumber = 24;
     const res = resolveSimultaneousRound(
       state,
-      { roundNumber: 12, side: 'home', orders: [] },
-      { roundNumber: 12, side: 'away', orders: [] },
+      { roundNumber: 24, side: 'home', orders: [] },
+      { roundNumber: 24, side: 'away', orders: [] },
       createSeededRng('gg1')
     );
     expect(res.nextState.phase).toBe('PLANNING');

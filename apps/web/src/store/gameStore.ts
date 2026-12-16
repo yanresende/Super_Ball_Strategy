@@ -1527,7 +1527,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
     }
     set({
       match: { ...state.match, phase: 'PLANNING' },
-      liveHeadline: '2º Tempo iniciado! Rodada 7/12 em andamento.',
+      selectedUnitId: findInitialSelectedUnit(state.match, state.localSide),
+      liveHeadline: `2º Tempo iniciado no meio-campo! Rodada ${state.match.roundNumber}/${state.match.maxRounds}.`,
     });
   },
 }));

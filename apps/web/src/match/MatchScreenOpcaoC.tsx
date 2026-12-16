@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CLIMAX_START_ROUND,
   ELEMENT_META,
+  GRID_HEIGHT,
+  GRID_WIDTH,
   HISSATSU_LIBRARY,
   TEAM_TACTIC_META,
   TEAM_TACTIC_SPIRIT_COST,
@@ -91,7 +93,7 @@ const GK_RULES: Array<{ id: ConditionalTriggerRule | 'OFF'; label: string }> = [
   { id: 'OFF', label: 'Desligada' },
 ];
 
-type CmdMenu = 'cmd' | 'def' | 'tech' | null;
+type CmdMenu = 'cmd' | 'pass' | 'def' | 'tech' | null;
 
 function orderSummary(type: string, hissatsuId?: string, targetName?: string): string {
   if (hissatsuId && HISSATSU_LIBRARY[hissatsuId]) return HISSATSU_LIBRARY[hissatsuId]!.name;
@@ -327,11 +329,11 @@ export function MatchScreenOpcaoC() {
         s.selectedHissatsuId === 'lancamento_torrente'
           ? 9
           : pm === 'LOB'
-            ? 8
-            : 6;
+            ? 11
+            : 8;
       const list: GridCoord[] = [];
-      for (let y = 0; y < 9; y++) {
-        for (let x = 0; x < 16; x++) {
+      for (let y = 0; y < GRID_HEIGHT; y++) {
+        for (let x = 0; x < GRID_WIDTH; x++) {
           const d = manhattanDistance(selOrigin, { x, y });
           if (d > 0 && d <= range) list.push({ x, y });
         }
@@ -346,7 +348,7 @@ export function MatchScreenOpcaoC() {
         { x: sel.coord.x - 2, y: sel.coord.y },
         { x: sel.coord.x, y: sel.coord.y + 2 },
         { x: sel.coord.x, y: sel.coord.y - 2 },
-      ].filter((c) => c.x >= 0 && c.y >= 0 && c.x < 16 && c.y < 9);
+      ].filter((c) => c.x >= 0 && c.y >= 0 && c.x < GRID_WIDTH && c.y < GRID_HEIGHT);
     }
     const blocked = plannedOrders
       .filter((o) => o.actorId !== sel.id && o.moveTo)
@@ -413,6 +415,10 @@ export function MatchScreenOpcaoC() {
       setPickingMode('MOVE');
       setMenu(null);
       setHoverCmd(null);
+    } else if (key === 'PASS_MENU') {
+      if (!isCarrier) return;
+      setMenu('pass');
+      setHoverCmd(null);
     } else if (key === 'PASS') {
       if (!isCarrier) return;
       s.setActionMode('PASS', null);
@@ -431,9 +437,16 @@ export function MatchScreenOpcaoC() {
       setPickingMode(null);
       setMenu(null);
       setHoverCmd(null);
-    } else if (key === 'TACKLE' || key === 'GO_AT') {
-      s.setActionMode(key, null);
-      setPickingMode(key);
+    } else if (key === 'TACKLE') {
+      if (isCarrier) return;
+      s.setActionMode('TACKLE', null);
+      setPickingMode('TACKLE');
+      setMenu(null);
+      setHoverCmd(null);
+    } else if (key === 'GO_AT') {
+      if (!isCarrier) return;
+      s.setActionMode('GO_AT', null);
+      setPickingMode('GO_AT');
       setMenu(null);
       setHoverCmd(null);
     } else if (key === 'HOLD') {
@@ -1153,14 +1166,14 @@ export function MatchScreenOpcaoC() {
               </button>
               <button
                 className={`oc-ci ${!isCarrier ? 'dis' : ''}`}
-                onClick={() => handleMenuPick('PASS')}
+                onClick={() => handleMenuPick('PASS_MENU')}
                 onMouseEnter={() => setHoverCmd('PASS')}
                 onMouseLeave={() => setHoverCmd(null)}
               >
                 <i className="cur">▶</i>
                 <b>2</b>
-                <span>PASSAR</span>
-                <em />
+                <span>PASSAR / LOB</span>
+                <em>▸</em>
               </button>
               <button
                 className={`oc-ci ${!isCarrier ? 'dis' : ''}`}
@@ -1192,7 +1205,7 @@ export function MatchScreenOpcaoC() {
               >
                 <i className="cur">▶</i>
                 <b>5</b>
-                <span>DEFENDER</span>
+                <span>DUELO 1v1</span>
                 <em>▸</em>
               </button>
               <button
@@ -1209,29 +1222,18 @@ export function MatchScreenOpcaoC() {
             </>
           ) : null}
 
-          {showList && menu === 'def' ? (
+          {showList && menu === 'pass' ? (
             <>
               <button
-                className="oc-ci"
-                onClick={() => handleMenuPick('TACKLE')}
-                onMouseEnter={() => setHoverCmd('TACKLE')}
+                className={`oc-ci ${!isCarrier ? 'dis' : ''}`}
+                onClick={() => handleMenuPick('PASS')}
+                onMouseEnter={() => setHoverCmd('PASS')}
                 onMouseLeave={() => setHoverCmd(null)}
               >
                 <i className="cur">▶</i>
                 <b>1</b>
-                <span>DESARMAR</span>
-                <em>duelo DEF</em>
-              </button>
-              <button
-                className="oc-ci"
-                onClick={() => handleMenuPick('GO_AT')}
-                onMouseEnter={() => setHoverCmd('GO_AT')}
-                onMouseLeave={() => setHoverCmd(null)}
-              >
-                <i className="cur">▶</i>
-                <b>2</b>
-                <span>ENFRENTAR</span>
-                <em>duelo DRI</em>
+                <span>PASSE RASTEIRO</span>
+                <em>8 tiles · 90%</em>
               </button>
               <button
                 className={`oc-ci ${!isCarrier ? 'dis' : ''}`}
@@ -1240,9 +1242,42 @@ export function MatchScreenOpcaoC() {
                 onMouseLeave={() => setHoverCmd(null)}
               >
                 <i className="cur">▶</i>
-                <b>3</b>
+                <b>2</b>
                 <span>LANÇAR (LOB)</span>
-                <em>1 Fôl</em>
+                <em>11 tiles · alto</em>
+              </button>
+              <button className="oc-ci" onClick={() => handleMenuPick('BACK')}>
+                <i className="cur">▶</i>
+                <b>‹</b>
+                <span>VOLTAR</span>
+                <em />
+              </button>
+            </>
+          ) : null}
+
+          {showList && menu === 'def' ? (
+            <>
+              <button
+                className={`oc-ci ${isCarrier ? 'dis' : ''}`}
+                onClick={() => handleMenuPick('TACKLE')}
+                onMouseEnter={() => setHoverCmd('TACKLE')}
+                onMouseLeave={() => setHoverCmd(null)}
+              >
+                <i className="cur">▶</i>
+                <b>1</b>
+                <span>DESARMAR</span>
+                <em>sem bola · DEF</em>
+              </button>
+              <button
+                className={`oc-ci ${!isCarrier ? 'dis' : ''}`}
+                onClick={() => handleMenuPick('GO_AT')}
+                onMouseEnter={() => setHoverCmd('GO_AT')}
+                onMouseLeave={() => setHoverCmd(null)}
+              >
+                <i className="cur">▶</i>
+                <b>2</b>
+                <span>ENFRENTAR</span>
+                <em>com bola · DRI</em>
               </button>
               <button className="oc-ci" onClick={() => handleMenuPick('BACK')}>
                 <i className="cur">▶</i>

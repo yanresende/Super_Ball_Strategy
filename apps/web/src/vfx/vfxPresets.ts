@@ -1069,7 +1069,16 @@ export function mapMatchEventToVfx(
   const center: VfxPoint = { x: 960, y: 420 };
 
   if (ev.kind === 'GOAL_SCORED') {
-    return { id: 'gol', S: center, T: center };
+    const shooter = typeof p.shooterId === 'string' ? match.units.find((u) => u.id === p.shooterId) : undefined;
+    const goalCoord = shooter ? getGoalCenter(getOppositeSide(shooter.side)) : getGoalCenter('away');
+    const S = ptOfUnit(p.shooterId) ?? ptOfCoord(p.from) ?? center;
+    const T = ptOfCoord(goalCoord) ?? center;
+    return {
+      id: 'gol',
+      S,
+      T,
+      sourceUnitId: typeof p.shooterId === 'string' ? p.shooterId : undefined,
+    };
   }
   if (ev.kind === 'CRITICAL_TRIGGERED') {
     const uPt = ptOfUnit(p.unitId) ?? center;
@@ -1077,7 +1086,14 @@ export function mapMatchEventToVfx(
   }
   if (ev.kind === 'MIRACLE_SAVE') {
     const gkPt = ptOfUnit(p.gkId) ?? center;
-    return { id: 'guardiao', S: center, T: gkPt };
+    const shooterPt = ptOfUnit(p.shooterId) ?? ptOfCoord(p.from) ?? center;
+    return {
+      id: 'guardiao',
+      S: shooterPt,
+      T: gkPt,
+      sourceUnitId: typeof p.shooterId === 'string' ? p.shooterId : undefined,
+      targetUnitId: typeof p.gkId === 'string' ? p.gkId : undefined,
+    };
   }
   if (ev.kind === 'TEAM_TACTIC_ACTIVATED') {
     const tid = typeof p.tacticId === 'string' ? p.tacticId : '';
@@ -1107,7 +1123,7 @@ export function mapMatchEventToVfx(
     const targetId = p.gkId ?? p.defenderId;
     const actor = typeof shooterId === 'string' ? match.units.find((u) => u.id === shooterId) : undefined;
     const S = ptOfUnit(shooterId) ?? center;
-    const goalCoord = actor ? getGoalCenter(getOppositeSide(actor.side)) : { x: 15, y: 4 };
+    const goalCoord = actor ? getGoalCenter(getOppositeSide(actor.side)) : getGoalCenter('away');
     const T = ptOfUnit(targetId) ?? ptOfCoord(goalCoord) ?? center;
     const skillSpec = mapHissatsuToSkillSpec(hid);
     return {
