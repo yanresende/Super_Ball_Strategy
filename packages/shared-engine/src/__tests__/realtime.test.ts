@@ -167,4 +167,22 @@ describe('Fly High RealTimeMatchEngine & Team Bonds', () => {
     rt.phase = 'SHOT_CLASH';
     expect(canActivateHissatsuCardNow(rt, gk.unit.id).ok).toBe(true);
   });
+
+  it('IA tática adapta postura e formação dinamicamente quando está perdendo no fim', () => {
+    const base = createMatchState({
+      homeSchool: 'estrela',
+      awaySchool: 'cascata',
+    });
+    const rt = createRealTimeMatch(base, { localSide: 'home', controlMode: 'auto', aiVsAi: true });
+    rt.half = 2;
+    rt.elapsedSec = 140; // 40s restantes
+    rt.teams.home.score = 2;
+    rt.teams.away.score = 0; // Away perdendo de 2x0 no fim!
+
+    stepRealTimeMatch(rt, 0.05);
+    expect(rt.teams.away.posture).toBe('high_press');
+    expect(rt.teams.away.formation).toBe('3-5-2');
+    expect(rt.teams.home.posture).toBe('counter');
+    expect(rt.teams.home.formation).toBe('4-2-3-1');
+  });
 });

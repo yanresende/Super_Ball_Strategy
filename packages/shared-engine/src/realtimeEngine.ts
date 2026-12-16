@@ -104,6 +104,7 @@ export interface RtTeamState {
   starCardIds: string[]; // 5 craques titulares na barra inferior
   consecutiveAttacks: number;
   subsUsed: number;
+  lastTacticAdjustSec: number;
   stats: {
     shots: number;
     shotsOnTarget: number;
@@ -366,10 +367,11 @@ function getStarters(state: RealTimeMatchState, side: TeamSide): RtUnitState[] {
   return Object.values(state.units).filter((u) => u.unit.side === side && !u.unit.onBench);
 }
 
-function pickUnitByRoles(
+function pickSmartTarget(
   state: RealTimeMatchState,
   side: TeamSide,
   roles: Array<'GK' | 'DF' | 'MF' | 'FW'>,
+  purpose: 'BUILDUP' | 'INFILTRATION' | 'DECISIVE_PASS' | 'SHOT',
   excludeId?: string | null
 ): RtUnitState {
   const starters = getStarters(state, side);
@@ -378,9 +380,61 @@ function pickUnitByRoles(
   );
   const pool = matching.length > 0 ? matching : starters.filter((u) => u.unit.id !== excludeId);
   if (pool.length === 0) return starters[0]!;
-  // Peso maior para jogadores com mais fôlego e stats mais altos
-  const idx = Math.floor(nextRand(state) * pool.length);
-  return pool[idx]!;
+  if (pool.length === 1) return pool[0]!;
+
+  const enemySide: TeamSide = side === 'home' ? 'away' : 'home';
+  const team = state.teams[side];
+  const carrier = excludeId ? state.units[excludeId] : null;
+  const carrierName = carrier?.unit.name.toLowerCase() ?? '';
+
+  const scored = pool.map((u) => {
+    const s = u.unit.stats;
+    let score = 0;
+
+    // 1. Atributo principal para a fase
+    if (purpose === 'SHOT') score += s.chu * 1.35 + s.dri * 0.25;
+    else if (purpose === 'DECISIVE_PASS') score += s.pas * 1.25 + s.dri * 0.35;
+    else if (purpose === 'INFILTRATION') score += s.dri * 1.15 + s.mov * 6 + s.chu * 0.25;
+    else score += s.pas * 0.9 + s.def * 0.45 + s.dri * 0.35;
+
+    // 2. Espaço livre (distância do marcador mais próximo)
+    const nearestDef = findNearestDefender(state, enemySide, u.x, u.y, ['DF', 'MF']);
+    const sep = Math.hypot(u.x - nearestDef.x, u.y - nearestDef.y);
+    score += Math.min(sep, 5) * 9;
+
+    // 3. Vantagem de arquétipo sobre o marcador
+    const archMult = getArchetypeMultiplier(u.archetype, nearestDef.archetype);
+    if (archMult > 1.05) score += 22;
+    else if (archMult < 0.95) score -= 12;
+
+    // 4. Fôlego e carga de Hissatsu pronta (alimenta craques carregados!)
+    if (u.staminaPct < RT_FATIGUE_THRESHOLD_PCT) score -= 35;
+    else if (u.staminaPct > 70) score += 10;
+    if (u.charge >= 95 && u.primaryHissatsu) score += 28;
+
+    // 5. Sinergia de Vínculos Canônicos (combos reais!)
+    const nm = u.unit.name.toLowerCase();
+    if (team.bondMods.gouenjiKidouShotBonus > 0 && carrierName.includes('kidou') && nm.includes('gouenji')) {
+      score += 48;
+    }
+    if (team.bondMods.gouenjiFubukiShotBonus > 0 && purpose === 'SHOT' && (nm.includes('gouenji') || nm.includes('fubuki'))) {
+      score += 30;
+    }
+    if (team.bondMods.nagumoSuzunoStreakBonus > 0 && team.consecutiveAttacks >= 1 && (nm.includes('nagumo') || nm.includes('suzuno'))) {
+      score += 24;
+    }
+
+    // Leve aleatoriedade tática para não ficar robótico
+    score += nextRand(state) * 18;
+    return { u, score };
+  });
+
+  scored.sort((a, b) => b.score - a.score);
+  // 78% escolhe a melhor opção tática, 22% escolhe a 2ª melhor para variar a jogada
+  if (scored.length >= 2 && nextRand(state) < 0.22) {
+    return scored[1]!.u;
+  }
+  return scored[0]!.u;
 }
 
 function findNearestDefender(
@@ -424,7 +478,7 @@ function computeUnitPower(
   // Base numérica estilo Fly High (escala ~700..1900)
   let rawStat = 65;
   if (kind === 'SHOT') {
-    rawStat = isAttacker ? s.chu * 1.19 + s.dri * 0.2 : rtUnit.unit.role === 'GK' ? s.gol * 1.08 + s.def * 0.14 : s.def * 1.08 + s.gol * 0.14;
+    rawStat = isAttacker ? s.chu * 1.15 + s.dri * 0.18 : rtUnit.unit.role === 'GK' ? s.gol * 1.17 + s.def * 0.16 : s.def * 1.12 + s.gol * 0.15;
   } else if (kind === 'DRIBBLE') {
     rawStat = isAttacker ? s.dri * 1.05 + s.mov * 4 : s.def * 1.02 + s.pas * 0.2;
   } else {
@@ -652,6 +706,7 @@ export function createRealTimeMatch(
       starCardIds,
       consecutiveAttacks: 0,
       subsUsed: 0,
+      lastTacticAdjustSec: -30,
       stats: {
         shots: 0,
         shotsOnTarget: 0,
@@ -725,13 +780,119 @@ export function createRealTimeMatch(
 function shouldAiUseHissatsu(
   state: RealTimeMatchState,
   unit: RtUnitState,
+  opponent: RtUnitState,
   kind: ClashKind,
   isAttacker: boolean
 ): boolean {
   if (unit.charge < 100 || !unit.primaryHissatsu) return false;
-  if (kind === 'SHOT') return true; // Sempre usa em chute ou defesa do GK
-  if (kind === 'DRIBBLE' && isAttacker) return nextRand(state) < 0.7;
-  return nextRand(state) < 0.5;
+
+  const team = state.teams[unit.unit.side];
+  const enemyTeam = state.teams[opponent.unit.side];
+  const timeLeft = RT_TOTAL_DURATION_SEC - state.elapsedSec;
+  const scoreDiff = team.score - enemyTeam.score;
+
+  const estSelf = computeUnitPower(state, unit, kind, isAttacker, opponent, null).power;
+  const estOpp = computeUnitPower(state, opponent, kind, !isAttacker, unit, null).power;
+  const tierMult =
+    unit.primaryHissatsu.tier === 'ultimate'
+      ? 1.45
+      : unit.primaryHissatsu.tier === 'advanced'
+      ? 1.25
+      : 1.05;
+  const estBoost = (260 + unit.primaryHissatsu.powerBonus * 14) * tierMult;
+  const gap = estSelf - estOpp;
+
+  // Se usar Hissatsu vai estourar o Modo Despertar (>= 85% Moral), prioridade altíssima!
+  if (team.awakeningRemainingSec <= 0 && team.morale >= 85) {
+    return true;
+  }
+
+  if (kind === 'SHOT') {
+    if (isAttacker) {
+      // Economiza carga se já vence o goleiro com muita folga (+280), dispara em chutes decisivos
+      if (gap > 280 && timeLeft > 30) return false;
+      return true;
+    }
+    // Goleiro / Bloqueio: dispara contra chutes perigosos; guarda se o chute for muito fraco
+    if (gap > 280) return false;
+    return true;
+  }
+
+  // Drible ou Passe Decisivo: só dispara se o Hissatsu realmente fizer diferença no duelo!
+  if (gap > 190) return false; // Já ganha sem gastar carga
+  if (gap + estBoost < -120) return false; // Perderia mesmo gastando — economiza!
+  // Em momento decisivo (perdendo no fim), é mais agressivo
+  const clutchBias = scoreDiff <= 0 && timeLeft < 50 ? 0.85 : 0.68;
+  return nextRand(state) < clutchBias;
+}
+
+function evaluateAiTactics(state: RealTimeMatchState, side: TeamSide) {
+  const team = state.teams[side];
+  if (state.elapsedSec - team.lastTacticAdjustSec < 18) return;
+
+  const enemySide: TeamSide = side === 'home' ? 'away' : 'home';
+  const enemyTeam = state.teams[enemySide];
+  const scoreDiff = team.score - enemyTeam.score;
+  const timeLeft = RT_TOTAL_DURATION_SEC - state.elapsedSec;
+  const starters = getStarters(state, side).filter((u) => u.unit.role !== 'GK');
+  const avgStamina =
+    starters.length > 0
+      ? starters.reduce((acc, u) => acc + u.staminaPct, 0) / starters.length
+      : 100;
+
+  let desiredPosture: LivePosture = 'balanced';
+  let desiredFormation: FormationType = team.formation;
+  let reason = '';
+
+  if (team.awakeningRemainingSec > 2) {
+    desiredPosture = 'high_press';
+    desiredFormation = '4-3-3';
+    reason = 'aproveitando Modo Despertar';
+  } else if (scoreDiff < 0 && timeLeft <= 60) {
+    desiredPosture = 'high_press';
+    desiredFormation = scoreDiff <= -2 ? '3-5-2' : '4-3-3';
+    reason = 'buscando a virada';
+  } else if (enemyTeam.awakeningRemainingSec > 2) {
+    desiredPosture = 'counter';
+    desiredFormation = '4-2-3-1';
+    reason = 'segurando Despertar rival';
+  } else if (scoreDiff > 0 && timeLeft <= 48) {
+    desiredPosture = 'counter';
+    desiredFormation = '4-2-3-1';
+    reason = 'protegendo a vantagem';
+  } else if (avgStamina < 52) {
+    desiredPosture = 'counter';
+    desiredFormation = '4-4-2';
+    reason = 'poupando fôlego';
+  } else {
+    const archMult = getArchetypeMultiplier(team.archetype, enemyTeam.archetype);
+    if (archMult > 1.05) {
+      desiredPosture = 'high_press';
+      desiredFormation = '4-3-3';
+      reason = 'explorando vantagem de arquétipo';
+    } else if (archMult < 0.95) {
+      desiredPosture = 'counter';
+      desiredFormation = '4-2-3-1';
+      reason = 'fechando espaços contra arquétipo rival';
+    }
+  }
+
+  if (desiredPosture !== team.posture || desiredFormation !== team.formation) {
+    team.posture = desiredPosture;
+    team.formation = desiredFormation;
+    team.lastTacticAdjustSec = state.elapsedSec;
+    const pLabel =
+      desiredPosture === 'high_press'
+        ? 'Pressão Total'
+        : desiredPosture === 'counter'
+        ? 'Contra-Ataque'
+        : 'Equilibrado';
+    pushTicker(
+      state,
+      `🧠 Tática (${team.name}): ${pLabel} · ${desiredFormation} (${reason}).`,
+      'info'
+    );
+  }
 }
 
 function executeClash(
@@ -830,7 +991,7 @@ function executeClash(
       addMorale(state, defender.unit.side, 12, 'Toque Parcial');
       headline = '💥 TOQUE PARCIAL — REBOTE!';
       subline = `${defender.unit.shortName} desviou! Bola viva na entrada da área!`;
-      const reboundWinner = pickUnitByRoles(state, attacker.unit.side, ['FW', 'MF'], attacker.unit.id);
+      const reboundWinner = pickSmartTarget(state, attacker.unit.side, ['FW', 'MF'], 'SHOT', attacker.unit.id);
       state.possessionSide = attacker.unit.side;
       state.phase = 'DECISIVE_PASS';
       state.phaseTimerSec = 0;
@@ -865,7 +1026,7 @@ function executeClash(
       state.phase = 'BUILDUP';
       state.phaseTimerSec = 0;
       state.phaseDurationSec = 1.3;
-      const outlet = pickUnitByRoles(state, defender.unit.side, ['DF', 'MF'], defender.unit.id);
+      const outlet = pickSmartTarget(state, defender.unit.side, ['DF', 'MF'], 'BUILDUP', defender.unit.id);
       state.ball = {
         x: defender.x,
         y: defender.y,
@@ -901,7 +1062,7 @@ function executeClash(
       state.phase = 'DECISIVE_PASS';
       state.phaseTimerSec = 0;
       state.phaseDurationSec = 1.25;
-      const playmaker = pickUnitByRoles(state, attacker.unit.side, ['MF', 'FW'], attacker.unit.id);
+      const playmaker = pickSmartTarget(state, attacker.unit.side, ['MF', 'FW'], 'DECISIVE_PASS', attacker.unit.id);
       state.ball = {
         x: attacker.x,
         y: attacker.y,
@@ -964,7 +1125,7 @@ function executeClash(
       headline = '🎯 PASSE DECISIVO!';
       subline = `${attacker.unit.shortName} enfiou na medida para o ataque!`;
       state.lastPasserId = attacker.unit.id;
-      const striker = pickUnitByRoles(state, attacker.unit.side, ['FW'], attacker.unit.id);
+      const striker = pickSmartTarget(state, attacker.unit.side, ['FW'], 'SHOT', attacker.unit.id);
       const dir = attacker.unit.side === 'home' ? 1 : -1;
       striker.targetX = clamp(
         attacker.unit.side === 'home' ? GRID_WIDTH - 4.2 : 3.2,
@@ -1142,9 +1303,9 @@ function triggerConfrontation(
     }
   }
 
-  // Caso Auto ou sem carga pronta para o jogador: IA decide e resolve imediatamente
-  const useAtk = shouldAiUseHissatsu(state, attacker, kind, true) ? atkHiss : null;
-  const useDef = shouldAiUseHissatsu(state, defender, kind, false) ? defHiss : null;
+  // Caso Auto ou sem carga pronta para o jogador: IA decide taticamente e resolve imediatamente
+  const useAtk = shouldAiUseHissatsu(state, attacker, defender, kind, true) ? atkHiss : null;
+  const useDef = shouldAiUseHissatsu(state, defender, attacker, kind, false) ? defHiss : null;
   executeClash(state, kind, attacker, defender, useAtk, useDef);
 }
 
@@ -1170,12 +1331,12 @@ export function resolveSlowMoDecision(
 
   if (prompt.userIsAttacker) {
     atkHiss = activateHissatsu ? prompt.userHissatsu : null;
-    defHiss = shouldAiUseHissatsu(state, defender, prompt.kind, false)
+    defHiss = shouldAiUseHissatsu(state, defender, attacker, prompt.kind, false)
       ? pickPrimaryHissatsu(defender.unit, defPreferred)
       : null;
   } else {
     defHiss = activateHissatsu ? prompt.userHissatsu : null;
-    atkHiss = shouldAiUseHissatsu(state, attacker, prompt.kind, true)
+    atkHiss = shouldAiUseHissatsu(state, attacker, defender, prompt.kind, true)
       ? pickPrimaryHissatsu(attacker.unit, atkPreferred)
       : null;
   }
@@ -1381,15 +1542,40 @@ function runAutoSubsForSide(state: RealTimeMatchState, side: TeamSide) {
   const bench = Object.values(state.units).filter((u) => u.unit.side === side && u.unit.onBench);
   if (bench.length === 0) return;
 
+  const threshold = state.half === 2 ? 42 : RT_FATIGUE_THRESHOLD_PCT;
+  // Prioriza substituir titular cansado que NÃO esteja com carga de Hissatsu quase cheia
   const tiredStarter = Object.values(state.units)
-    .filter((u) => u.unit.side === side && !u.unit.onBench && u.unit.role !== 'GK' && u.staminaPct < RT_FATIGUE_THRESHOLD_PCT)
-    .sort((a, b) => a.staminaPct - b.staminaPct)[0];
+    .filter(
+      (u) =>
+        u.unit.side === side &&
+        !u.unit.onBench &&
+        u.unit.role !== 'GK' &&
+        u.staminaPct < threshold
+    )
+    .sort((a, b) => {
+      const scoreA = a.staminaPct + (a.charge >= 80 ? 18 : 0);
+      const scoreB = b.staminaPct + (b.charge >= 80 ? 18 : 0);
+      return scoreA - scoreB;
+    })[0];
   if (!tiredStarter) return;
 
-  const freshBench = bench.find((b) => b.unit.role === tiredStarter.unit.role) ?? bench.find((b) => b.unit.role !== 'GK');
-  if (freshBench) {
-    performQuickSub(state, side, tiredStarter.unit.id, freshBench.unit.id);
-  }
+  const enemySide: TeamSide = side === 'home' ? 'away' : 'home';
+  const enemyArch = state.teams[enemySide].archetype;
+
+  // Escolhe o reserva que melhor encaixa na posição e contra-joga o arquétipo rival
+  const candidates = bench.filter((b) => b.unit.role !== 'GK');
+  if (candidates.length === 0) return;
+  candidates.sort((a, b) => {
+    const roleA = a.unit.role === tiredStarter.unit.role ? 30 : 0;
+    const roleB = b.unit.role === tiredStarter.unit.role ? 30 : 0;
+    const archA = getArchetypeMultiplier(a.archetype, enemyArch) > 1.05 ? 25 : 0;
+    const archB = getArchetypeMultiplier(b.archetype, enemyArch) > 1.05 ? 25 : 0;
+    const statA = a.unit.stats.chu + a.unit.stats.dri + a.unit.stats.pas + a.unit.stats.def;
+    const statB = b.unit.stats.chu + b.unit.stats.dri + b.unit.stats.pas + b.unit.stats.def;
+    return roleB + archB + statB - (roleA + archA + statA);
+  });
+
+  performQuickSub(state, side, tiredStarter.unit.id, candidates[0]!.unit.id);
 }
 
 export function stepRealTimeMatch(
@@ -1490,9 +1676,14 @@ export function stepRealTimeMatch(
     drainStamina(state, u, runDrain);
   }
 
-  // Auto-substituições para IA (e para localSide se estiver em Auto)
-  if (Math.floor(state.elapsedSec) % 12 === 0 && state.phaseTimerSec < dt * 1.5) {
-    const awaySide: TeamSide = state.localSide === 'home' ? 'away' : 'home';
+  // Decisões táticas + Auto-substituições da IA (e para localSide se estiver em Auto/IA vs IA)
+  const awaySide: TeamSide = state.localSide === 'home' ? 'away' : 'home';
+  evaluateAiTactics(state, awaySide);
+  if (state.controlMode === 'auto' || state.aiVsAi) {
+    evaluateAiTactics(state, state.localSide);
+  }
+
+  if (Math.floor(state.elapsedSec) % 10 === 0 && state.phaseTimerSec < dt * 1.5) {
     runAutoSubsForSide(state, awaySide);
     if (state.controlMode === 'auto' || state.aiVsAi) {
       runAutoSubsForSide(state, state.localSide);
@@ -1520,7 +1711,7 @@ export function stepRealTimeMatch(
     state.phase = 'BUILDUP';
     state.phaseTimerSec = 0;
     state.phaseDurationSec = 1.3;
-    const builder = pickUnitByRoles(state, atkSide, ['DF', 'MF'], state.ball.carrierId);
+    const builder = pickSmartTarget(state, atkSide, ['DF', 'MF'], 'BUILDUP', state.ball.carrierId);
     const prevX = state.ball.x;
     const prevY = state.ball.y;
     state.ball = {
@@ -1542,7 +1733,7 @@ export function stepRealTimeMatch(
   if (state.phase === 'BUILDUP') {
     // Fase 1 -> Fase 2: Construção passa para o infiltrador (MEI/ATA)
     const carrier = state.ball.carrierId ? state.units[state.ball.carrierId] : null;
-    const infiltrator = pickUnitByRoles(state, atkSide, ['MF', 'FW'], carrier?.unit.id);
+    const infiltrator = pickSmartTarget(state, atkSide, ['MF', 'FW'], 'INFILTRATION', carrier?.unit.id);
     const dir = atkSide === 'home' ? 1 : -1;
     infiltrator.targetX = clamp(infiltrator.x + dir * 2.4, 2.5, GRID_WIDTH - 3.5);
     state.lastPasserId = carrier?.unit.id ?? null;
@@ -1569,7 +1760,7 @@ export function stepRealTimeMatch(
     // Fase 2: Confronto de Infiltração / Drible 1v1!
     const attacker =
       (state.ball.carrierId && state.units[state.ball.carrierId]) ||
-      pickUnitByRoles(state, atkSide, ['MF', 'FW']);
+      pickSmartTarget(state, atkSide, ['MF', 'FW'], 'INFILTRATION');
     const defender = findNearestDefender(state, defSide, attacker.x, attacker.y, ['DF', 'MF']);
     triggerConfrontation(state, 'DRIBBLE', attacker, defender);
     return state;
@@ -1579,7 +1770,7 @@ export function stepRealTimeMatch(
     // Fase 3: Passe Decisivo do Armador × Interceptação!
     const passer =
       (state.ball.carrierId && state.units[state.ball.carrierId]) ||
-      pickUnitByRoles(state, atkSide, ['MF']);
+      pickSmartTarget(state, atkSide, ['MF'], 'DECISIVE_PASS');
     const interceptor = findNearestDefender(state, defSide, passer.x, passer.y, ['MF', 'DF']);
     triggerConfrontation(state, 'PASS', passer, interceptor);
     return state;
@@ -1589,7 +1780,7 @@ export function stepRealTimeMatch(
     // Fase 4: Chute ao Gol × Goleiro / Bloqueio!
     const shooter =
       (state.ball.carrierId && state.units[state.ball.carrierId]) ||
-      pickUnitByRoles(state, atkSide, ['FW']);
+      pickSmartTarget(state, atkSide, ['FW'], 'SHOT');
     const gk =
       getStarters(state, defSide).find((u) => u.unit.role === 'GK') ??
       findNearestDefender(state, defSide, shooter.x, shooter.y, ['DF']);
@@ -1650,12 +1841,30 @@ function updateUnitPositionsAndBall(state: RealTimeMatchState, dt: number) {
       u.targetX = clamp(carrier.x + dir * 0.85, 1.6, GRID_WIDTH - 2.6);
       u.targetY = carrier.y;
     } else if (u.unit.role !== 'GK' && state.phase !== 'KICKOFF') {
-      // Desmarques orgânicos contínuos dos demais atletas (o campo inteiro respira o tempo todo!)
+      const dir = u.unit.side === 'home' ? 1 : -1;
       const phaseShift = u.unit.formationSlotIndex * 1.37;
-      const driftX = Math.sin(state.elapsedSec * 1.9 + phaseShift) * 0.55;
-      const driftY = Math.cos(state.elapsedSec * 1.5 + phaseShift) * 0.48;
-      u.targetX = clamp(anchorTarget.x + driftX, 1.5, GRID_WIDTH - 2.5);
-      u.targetY = clamp(anchorTarget.y + driftY, 0.8, GRID_HEIGHT - 1.8);
+      if (hasPoss && (u.unit.role === 'FW' || u.unit.role === 'MF') && carrier) {
+        // Infiltração diagonal nas costas da zaga + triângulo de apoio ao portador!
+        const runForward = u.unit.role === 'FW' ? 2.1 : 1.1;
+        const spreadY = u.y < carrier.y ? -0.9 : 0.9;
+        const waveX = Math.sin(state.elapsedSec * 2.2 + phaseShift) * 0.6;
+        u.targetX = clamp(anchorTarget.x + dir * runForward + waveX, 1.8, GRID_WIDTH - 2.2);
+        u.targetY = clamp(anchorTarget.y + spreadY * 0.65 + Math.cos(state.elapsedSec * 1.7 + phaseShift) * 0.4, 0.8, GRID_HEIGHT - 1.8);
+      } else if (!hasPoss && (u.unit.role === 'DF' || u.unit.role === 'MF')) {
+        // Marcação individual ativa: acompanha o atacante rival mais próximo na sua zona!
+        const rivalSide: TeamSide = u.unit.side === 'home' ? 'away' : 'home';
+        const nearestOpp = findNearestDefender(state, rivalSide, anchorTarget.x, anchorTarget.y, ['FW', 'MF']);
+        const goalGuardX = u.unit.side === 'home' ? -0.8 : 0.8;
+        const blendX = anchorTarget.x * 0.45 + (nearestOpp.x + goalGuardX) * 0.55;
+        const blendY = anchorTarget.y * 0.45 + nearestOpp.y * 0.55;
+        u.targetX = clamp(blendX, 1.6, GRID_WIDTH - 2.6);
+        u.targetY = clamp(blendY, 0.8, GRID_HEIGHT - 1.8);
+      } else {
+        const driftX = Math.sin(state.elapsedSec * 1.9 + phaseShift) * 0.55;
+        const driftY = Math.cos(state.elapsedSec * 1.5 + phaseShift) * 0.48;
+        u.targetX = clamp(anchorTarget.x + driftX, 1.5, GRID_WIDTH - 2.5);
+        u.targetY = clamp(anchorTarget.y + driftY, 0.8, GRID_HEIGHT - 1.8);
+      }
     } else {
       u.targetX = anchorTarget.x;
       u.targetY = anchorTarget.y;
