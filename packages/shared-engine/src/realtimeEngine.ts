@@ -13,6 +13,7 @@ import {
 } from './teamBonds';
 import type {
   ArenaId,
+  ElementType,
   FormationType,
   HissatsuCategory,
   MatchState,
@@ -141,10 +142,16 @@ export interface RtClashBanner {
   defenderId: string;
   attackerName: string;
   defenderName: string;
+  attackerPos: string;
+  defenderPos: string;
+  attackerElement: ElementType;
+  defenderElement: ElementType;
   attackerSide: TeamSide;
   attackerArchetype: FlyArchetype;
   defenderArchetype: FlyArchetype;
   archetypeAdvantage: 'attacker' | 'defender' | 'neutral';
+  attackerHissatsuId?: string;
+  defenderHissatsuId?: string;
   attackerHissatsuName?: string;
   defenderHissatsuName?: string;
   attackPower: number;
@@ -794,17 +801,19 @@ function executeClash(
       subline = `${attacker.unit.shortName}${attackerHissatsu ? ` (${attackerHissatsu.name})` : ''} venceu ${defender.unit.shortName}!`;
       state.phase = 'GOAL_CELEBRATION';
       state.phaseTimerSec = 0;
-      state.phaseDurationSec = 2.4;
-      const goalX = attacker.unit.side === 'home' ? GRID_WIDTH - 0.2 : 0.2;
+      state.phaseDurationSec = 2.6;
+      // Bola entra fundo dentro da rede do gol 3D!
+      const goalX = attacker.unit.side === 'home' ? GRID_WIDTH + 0.35 : -1.12;
+      const goalY = GRID_HEIGHT / 2 - 0.5 + (nextRand(state) - 0.5) * 1.4;
       state.ball = {
         x: attacker.x,
         y: attacker.y,
-        z: 0.4,
+        z: 0.45,
         carrierId: null,
         fromX: attacker.x,
         fromY: attacker.y,
         toX: goalX,
-        toY: GRID_HEIGHT / 2 - 0.5,
+        toY: goalY,
         flightProgress: 0,
         inFlight: true,
         isLob: false,
@@ -1017,8 +1026,10 @@ function executeClash(
     }
   }
 
-  // Banner explosivo de Choque de Poder
+  // Banner explosivo / Split-Screen de Choque de Poder
   state.vfxNonce += 1;
+  const hasAnyHissatsu = Boolean(attackerHissatsu || defenderHissatsu);
+  const clashDuration = kind === 'SHOT' || hasAnyHissatsu ? 2.25 : 1.55;
   state.activeClash = {
     id: state.vfxNonce,
     kind,
@@ -1026,10 +1037,16 @@ function executeClash(
     defenderId: defender.unit.id,
     attackerName: attacker.unit.shortName,
     defenderName: defender.unit.shortName,
+    attackerPos: attacker.unit.positionLabel,
+    defenderPos: defender.unit.positionLabel,
+    attackerElement: attacker.unit.element,
+    defenderElement: defender.unit.element,
     attackerSide: attacker.unit.side,
     attackerArchetype: attacker.archetype,
     defenderArchetype: defender.archetype,
     archetypeAdvantage,
+    attackerHissatsuId: attackerHissatsu?.hissatsuId,
+    defenderHissatsuId: defenderHissatsu?.hissatsuId,
     attackerHissatsuName: attackerHissatsu?.name,
     defenderHissatsuName: defenderHissatsu?.name,
     attackPower: finalAtkPower,
@@ -1038,8 +1055,8 @@ function executeClash(
     isCritical,
     headline,
     subline,
-    remainingSec: kind === 'SHOT' ? 2.1 : 1.5,
-    totalSec: kind === 'SHOT' ? 2.1 : 1.5,
+    remainingSec: clashDuration,
+    totalSec: clashDuration,
   };
 
   // Disparar VFX PixiJS v8 real (se houver Hissatsu ou se for Chute/Gol)

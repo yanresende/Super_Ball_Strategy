@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  DRAFT_CHARACTER_BY_ID,
+  ELEMENT_META,
   FLY_ARCHETYPE_META,
   RT_FATIGUE_THRESHOLD_PCT,
   RT_TOTAL_DURATION_SEC,
@@ -17,6 +19,7 @@ import {
   type RallyPhase,
   type RealTimeMatchState,
 } from '@raio-tatico/shared-engine';
+import { getHissatsuArtUrl } from '../art/hissatsuArt';
 import { bgm } from '../audio/bgm';
 import { sfx } from '../audio/sfx';
 import { useGameStore } from '../store/gameStore';
@@ -606,131 +609,288 @@ export function RealTimeMatchScreen() {
           ))}
         </aside>
 
-        {/* ---------- EXPLOSIVE POWER CLASH BANNER ---------- */}
-        {rt.activeClash && !rt.slowMoPrompt ? (
-          <div className="fh-clash-banner">
-            <div className="fh-clash-head">
-              <span className="fh-clash-headline">
-                {rt.activeClash.headline}
-              </span>
-              {rt.activeClash.archetypeAdvantage !== 'neutral' ? (
-                <span className="fh-clash-adv">
-                  {rt.activeClash.archetypeAdvantage === 'attacker'
-                    ? `VANTAGEM ${FLY_ARCHETYPE_META[rt.activeClash.attackerArchetype].shortName} (+20%)`
-                    : `CONTRA-JOGO ${FLY_ARCHETYPE_META[rt.activeClash.defenderArchetype].shortName} (+20%)`}
-                </span>
-              ) : null}
-            </div>
-            <div className="fh-clash-nums">
-              <div className="fh-clash-fighter">
-                <span className="fh-clash-name">
-                  {rt.activeClash.attackerName} ({FLY_ARCHETYPE_META[rt.activeClash.attackerArchetype].icon})
-                </span>
-                {rt.activeClash.attackerHissatsuName ? (
-                  <span className="fh-clash-skill">⚡ {rt.activeClash.attackerHissatsuName}</span>
-                ) : null}
-                <span className="fh-clash-power atk">
-                  {rt.activeClash.attackPower.toLocaleString('pt-BR')}
-                </span>
+        {/* ---------- SPLIT-SCREEN DIAGONAL CLASH (CHUTES & EMBATES DE HISSATSU) ---------- */}
+        {rt.activeClash && !rt.slowMoPrompt ? (() => {
+          const c = rt.activeClash;
+          const isBigClash =
+            c.kind === 'SHOT' || Boolean(c.attackerHissatsuId || c.defenderHissatsuId);
+          const atkUnit = rt.units[c.attackerId]?.unit;
+          const defUnit = rt.units[c.defenderId]?.unit;
+          const atkSplashChar = atkUnit ? DRAFT_CHARACTER_BY_ID[atkUnit.templateId]?.imageUrl : null;
+          const defSplashChar = defUnit ? DRAFT_CHARACTER_BY_ID[defUnit.templateId]?.imageUrl : null;
+          const atkPortrait = atkUnit ? getChibiSprite(atkUnit, baseMatch).pimg : '';
+          const defPortrait = defUnit ? getChibiSprite(defUnit, baseMatch).pimg : '';
+          const atkBg = getHissatsuArtUrl(
+            c.attackerHissatsuId,
+            c.attackerElement,
+            c.kind === 'SHOT' ? 'CH' : 'DR'
+          );
+          const defBg = getHissatsuArtUrl(
+            c.defenderHissatsuId,
+            c.defenderElement,
+            defUnit?.role === 'GK' ? 'GK' : 'BL'
+          );
+          const atkPct = Math.round(
+            (c.attackPower / Math.max(1, c.attackPower + c.defensePower)) * 100
+          );
+
+          if (isBigClash) {
+            return (
+              <div className="fh-split-clash">
+                <div className="fh-split-stage">
+                  <div
+                    className="fh-split-half left"
+                    style={{ backgroundImage: `url(${atkBg})` }}
+                  />
+                  <div
+                    className="fh-split-half right"
+                    style={{ backgroundImage: `url(${defBg})` }}
+                  />
+                  <div className="fh-split-slash" />
+                  <div className="fh-split-vs">VS</div>
+
+                  <div className="fh-split-content">
+                    {/* LADO ESQUERDO — ATACANTE */}
+                    <div className="fh-split-side left">
+                      <div className="fh-split-portrait">
+                        <img
+                          src={atkSplashChar || atkPortrait}
+                          alt={c.attackerName}
+                          className={atkSplashChar ? '' : 'pixel'}
+                          referrerPolicy="no-referrer"
+                        />
+                      </div>
+                      <div className="fh-split-info">
+                        <span className="fh-split-kicker">
+                          {c.attackerName} · {c.attackerPos} · {ELEMENT_META[c.attackerElement].label}
+                        </span>
+                        <span className="fh-split-skill">
+                          {c.attackerHissatsuName ?? (c.kind === 'SHOT' ? 'Chute Potente' : 'Avanço Rápido')}
+                        </span>
+                        <span className="fh-split-num">
+                          {c.attackPower.toLocaleString('pt-BR')}
+                        </span>
+                        <div className="fh-split-tags">
+                          <span className="fh-split-tag">
+                            {FLY_ARCHETYPE_META[c.attackerArchetype].icon}{' '}
+                            {FLY_ARCHETYPE_META[c.attackerArchetype].shortName}
+                          </span>
+                          {c.archetypeAdvantage === 'attacker' ? (
+                            <span className="fh-split-tag" style={{ borderColor: '#facc15', color: '#fde047' }}>
+                              +20% CONTRA-JOGO
+                            </span>
+                          ) : null}
+                          {c.isCritical ? (
+                            <span className="fh-split-tag" style={{ borderColor: '#f97316', color: '#fed7aa' }}>
+                              ⚡ CRÍTICO
+                            </span>
+                          ) : null}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* LADO DIREITO — DEFENSOR / GOLEIRO */}
+                    <div className="fh-split-side right">
+                      <div className="fh-split-portrait">
+                        <img
+                          src={defSplashChar || defPortrait}
+                          alt={c.defenderName}
+                          className={defSplashChar ? '' : 'pixel'}
+                          referrerPolicy="no-referrer"
+                        />
+                      </div>
+                      <div className="fh-split-info">
+                        <span className="fh-split-kicker">
+                          {c.defenderName} · {c.defenderPos} · {ELEMENT_META[c.defenderElement].label}
+                        </span>
+                        <span className="fh-split-skill">
+                          {c.defenderHissatsuName ?? (defUnit?.role === 'GK' ? 'Defesa de Goleiro' : 'Bote Defensivo')}
+                        </span>
+                        <span className="fh-split-num">
+                          {c.defensePower.toLocaleString('pt-BR')}
+                        </span>
+                        <div className="fh-split-tags">
+                          <span className="fh-split-tag">
+                            {FLY_ARCHETYPE_META[c.defenderArchetype].icon}{' '}
+                            {FLY_ARCHETYPE_META[c.defenderArchetype].shortName}
+                          </span>
+                          {c.archetypeAdvantage === 'defender' ? (
+                            <span className="fh-split-tag" style={{ borderColor: '#facc15', color: '#fde047' }}>
+                              +20% CONTRA-JOGO
+                            </span>
+                          ) : null}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="fh-split-footer">
+                  <div className="fh-split-foot-row">
+                    <span className="fh-split-outcome">{c.headline}</span>
+                    <span className="fh-split-subline">{c.subline}</span>
+                  </div>
+                  <div className="fh-clash-bar" style={{ marginTop: 0 }}>
+                    <div className="fh-clash-bar-atk" style={{ width: `${atkPct}%` }} />
+                  </div>
+                </div>
               </div>
+            );
+          }
 
-              <div className="fh-clash-vs">VS</div>
-
-              <div className="fh-clash-fighter right">
-                <span className="fh-clash-name">
-                  ({FLY_ARCHETYPE_META[rt.activeClash.defenderArchetype].icon}) {rt.activeClash.defenderName}
-                </span>
-                {rt.activeClash.defenderHissatsuName ? (
-                  <span className="fh-clash-skill">🛡️ {rt.activeClash.defenderHissatsuName}</span>
-                ) : null}
-                <span className="fh-clash-power def">
-                  {rt.activeClash.defensePower.toLocaleString('pt-BR')}
-                </span>
-              </div>
-            </div>
-            <div className="fh-clash-bar">
-              <div
-                className="fh-clash-bar-atk"
-                style={{
-                  width: `${Math.round(
-                    (rt.activeClash.attackPower /
-                      Math.max(1, rt.activeClash.attackPower + rt.activeClash.defensePower)) *
-                      100
-                  )}%`,
-                }}
-              />
-            </div>
-            <div className="fh-clash-sub">{rt.activeClash.subline}</div>
-          </div>
-        ) : null}
-
-        {/* ---------- SLOW-MOTION 2s DECISION PROMPT (MANUAL) ---------- */}
-        {rt.slowMoPrompt ? (
-          <div className="fh-slowmo-overlay">
-            <div className="fh-slowmo-card">
-              <span className="fh-slowmo-tag">
-                ⏱️ SLOW-MOTION DECISIVO · {rt.slowMoPrompt.remainingSec.toFixed(1)}s
-              </span>
-              <h2 className="fh-slowmo-title">{rt.slowMoPrompt.headline}</h2>
-
-              <div className="fh-slowmo-vs">
-                <div className="fh-slowmo-side">
-                  <span className="fh-slowmo-side-name">
-                    {rt.units[rt.slowMoPrompt.attackerId]?.unit.shortName}{' '}
-                    ({FLY_ARCHETYPE_META[rt.slowMoPrompt.attackerArchetype].icon}{' '}
-                    {FLY_ARCHETYPE_META[rt.slowMoPrompt.attackerArchetype].shortName})
+          return (
+            <div className="fh-clash-banner">
+              <div className="fh-clash-head">
+                <span className="fh-clash-headline">{c.headline}</span>
+                {c.archetypeAdvantage !== 'neutral' ? (
+                  <span className="fh-clash-adv">
+                    {c.archetypeAdvantage === 'attacker'
+                      ? `VANTAGEM ${FLY_ARCHETYPE_META[c.attackerArchetype].shortName} (+20%)`
+                      : `CONTRA-JOGO ${FLY_ARCHETYPE_META[c.defenderArchetype].shortName} (+20%)`}
                   </span>
-                  <span className="fh-slowmo-side-pwr">
-                    {rt.slowMoPrompt.baseAttackPower.toLocaleString('pt-BR')}
+                ) : null}
+              </div>
+              <div className="fh-clash-nums">
+                <div className="fh-clash-fighter">
+                  <span className="fh-clash-name">
+                    {c.attackerName} ({FLY_ARCHETYPE_META[c.attackerArchetype].icon})
+                  </span>
+                  <span className="fh-clash-power atk">
+                    {c.attackPower.toLocaleString('pt-BR')}
                   </span>
                 </div>
-                <div style={{ fontSize: 24, fontWeight: 900, color: '#facc15' }}>VS</div>
-                <div className="fh-slowmo-side def">
-                  <span className="fh-slowmo-side-name">
-                    {rt.units[rt.slowMoPrompt.defenderId]?.unit.shortName}{' '}
-                    ({FLY_ARCHETYPE_META[rt.slowMoPrompt.defenderArchetype].icon}{' '}
-                    {FLY_ARCHETYPE_META[rt.slowMoPrompt.defenderArchetype].shortName})
+                <div className="fh-clash-vs">VS</div>
+                <div className="fh-clash-fighter right">
+                  <span className="fh-clash-name">
+                    ({FLY_ARCHETYPE_META[c.defenderArchetype].icon}) {c.defenderName}
                   </span>
-                  <span className="fh-slowmo-side-pwr">
-                    {rt.slowMoPrompt.baseDefensePower.toLocaleString('pt-BR')}
+                  <span className="fh-clash-power def">
+                    {c.defensePower.toLocaleString('pt-BR')}
                   </span>
                 </div>
               </div>
-
-              <div className="fh-slowmo-timer-bar">
-                <div
-                  className="fh-slowmo-timer-fill"
-                  style={{
-                    width: `${(rt.slowMoPrompt.remainingSec / rt.slowMoPrompt.totalSec) * 100}%`,
-                  }}
-                />
+              <div className="fh-clash-bar">
+                <div className="fh-clash-bar-atk" style={{ width: `${atkPct}%` }} />
               </div>
+              <div className="fh-clash-sub">{c.subline}</div>
+            </div>
+          );
+        })() : null}
 
-              <div className="fh-slowmo-actions">
-                <button
-                  type="button"
-                  className="fh-btn-hissatsu"
-                  onClick={() => {
-                    resolveSlowMoDecision(rt, true);
-                    forceRender();
-                  }}
-                >
-                  ⚡ ATIVAR {rt.slowMoPrompt.userHissatsu.name.toUpperCase()} (Espaço)
-                </button>
-                <button
-                  type="button"
-                  className="fh-btn-hold"
-                  onClick={() => {
-                    resolveSlowMoDecision(rt, false);
-                    forceRender();
-                  }}
-                >
-                  Guardar Carga (Esc)
-                </button>
+        {/* ---------- SLOW-MOTION 2s HISSATSU CUT-IN COM SPLASH ART (MANUAL) ---------- */}
+        {rt.slowMoPrompt ? (() => {
+          const sm = rt.slowMoPrompt;
+          const userU = rt.units[sm.userUnitId]?.unit;
+          const oppU = rt.units[sm.opponentUnitId]?.unit;
+          const hissArt = getHissatsuArtUrl(
+            sm.userHissatsu.hissatsuId,
+            sm.userHissatsu.element,
+            sm.userHissatsu.category
+          );
+          const charSplash = userU ? DRAFT_CHARACTER_BY_ID[userU.templateId]?.imageUrl : null;
+          const charPortrait = userU ? getChibiSprite(userU, baseMatch).pimg : '';
+          const myBasePower = sm.userIsAttacker ? sm.baseAttackPower : sm.baseDefensePower;
+          const oppBasePower = sm.userIsAttacker ? sm.baseDefensePower : sm.baseAttackPower;
+          const tierMult =
+            sm.userHissatsu.tier === 'ultimate' ? 1.45 : sm.userHissatsu.tier === 'advanced' ? 1.25 : 1.05;
+          const estBonus = Math.round((260 + sm.userHissatsu.powerBonus * 14) * tierMult);
+
+          return (
+            <div className="fh-slowmo-overlay">
+              <div className="fh-slowmo-stage">
+                <div className="fh-slowmo-bg" style={{ backgroundImage: `url(${hissArt})` }} />
+                <div className="fh-slowmo-bg-grad" />
+
+                <div className="fh-slowmo-inner">
+                  <div className="fh-slowmo-toprow">
+                    <span className="fh-slowmo-tag">
+                      ⏱️ SLOW-MOTION DECISIVO · {sm.remainingSec.toFixed(1)}s
+                    </span>
+                    <span style={{ fontWeight: 900, fontSize: 15, color: '#fef08a' }}>
+                      {sm.headline}
+                    </span>
+                  </div>
+
+                  <div className="fh-slowmo-hero">
+                    <div className="fh-slowmo-portrait">
+                      <img
+                        src={charSplash || charPortrait}
+                        alt={userU?.shortName ?? ''}
+                        className={charSplash ? '' : 'pixel'}
+                        referrerPolicy="no-referrer"
+                      />
+                    </div>
+
+                    <div className="fh-slowmo-skill-meta">
+                      <span className="fh-slowmo-kicker">
+                        {userU?.name} · {userU?.positionLabel} · {ELEMENT_META[sm.userHissatsu.element].label}
+                      </span>
+                      <h2 className="fh-slowmo-skill-name">{sm.userHissatsu.name}</h2>
+                      <div className="fh-slowmo-badges">
+                        <span className="fh-slowmo-badge" style={{ color: '#4ade80', borderColor: '#4ade80' }}>
+                          ⚡ +{estBonus} PODER
+                        </span>
+                        <span className="fh-slowmo-badge">
+                          SEU PODER: {myBasePower.toLocaleString('pt-BR')} →{' '}
+                          {(myBasePower + estBonus).toLocaleString('pt-BR')}
+                        </span>
+                        <span className="fh-slowmo-badge">
+                          +15% MORAL (TMA)
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="fh-slowmo-opp-box">
+                      <span style={{ fontSize: 11, fontWeight: 900, color: '#94a3b8' }}>OPONENTE NO DUELO</span>
+                      <span style={{ fontSize: 18, fontWeight: 900, color: '#f8fafc' }}>
+                        {oppU?.shortName} ({oppU?.positionLabel})
+                      </span>
+                      <span style={{ fontSize: 28, fontWeight: 900, color: '#fb7185' }}>
+                        {oppBasePower.toLocaleString('pt-BR')}
+                      </span>
+                      <span style={{ fontSize: 11, fontWeight: 800, color: '#cbd5e1' }}>
+                        {FLY_ARCHETYPE_META[sm.userIsAttacker ? sm.defenderArchetype : sm.attackerArchetype].icon}{' '}
+                        {FLY_ARCHETYPE_META[sm.userIsAttacker ? sm.defenderArchetype : sm.attackerArchetype].shortName}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="fh-slowmo-timer-bar">
+                    <div
+                      className="fh-slowmo-timer-fill"
+                      style={{
+                        width: `${(sm.remainingSec / sm.totalSec) * 100}%`,
+                      }}
+                    />
+                  </div>
+
+                  <div className="fh-slowmo-actions">
+                    <button
+                      type="button"
+                      className="fh-btn-hissatsu"
+                      onClick={() => {
+                        resolveSlowMoDecision(rt, true);
+                        forceRender();
+                      }}
+                    >
+                      ⚡ DISPARAR {sm.userHissatsu.name.toUpperCase()} (Espaço)
+                    </button>
+                    <button
+                      type="button"
+                      className="fh-btn-hold"
+                      onClick={() => {
+                        resolveSlowMoDecision(rt, false);
+                        forceRender();
+                      }}
+                    >
+                      Guardar Carga (Esc)
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        ) : null}
+          );
+        })() : null}
 
         {/* ---------- 1-CLICK BENCH DRAWER ---------- */}
         {benchOpen ? (
@@ -798,6 +958,15 @@ export function RealTimeMatchScreen() {
               const isPrompted = rt.slowMoPrompt?.userUnitId === ru.unit.id;
               const isTired = ru.staminaPct < RT_FATIGUE_THRESHOLD_PCT;
 
+              const cardBg = ru.primaryHissatsu
+                ? getHissatsuArtUrl(
+                    ru.primaryHissatsu.hissatsuId,
+                    ru.primaryHissatsu.element,
+                    ru.primaryHissatsu.category
+                  )
+                : null;
+              const charSplash = DRAFT_CHARACTER_BY_ID[ru.unit.templateId]?.imageUrl;
+
               return (
                 <button
                   key={ru.unit.id}
@@ -811,6 +980,12 @@ export function RealTimeMatchScreen() {
                     forceRender();
                   }}
                 >
+                  {cardBg ? (
+                    <div
+                      className="fh-star-card-bg"
+                      style={{ backgroundImage: `url(${cardBg})` }}
+                    />
+                  ) : null}
                   {isPrompted ? (
                     <span className="fh-ready-badge">⚡ ATIVAR!</span>
                   ) : isReady ? (
@@ -819,7 +994,12 @@ export function RealTimeMatchScreen() {
 
                   <div className="fh-star-top">
                     <div className="fh-star-avatar">
-                      <img src={sp.pimg} alt={ru.unit.shortName} />
+                      <img
+                        src={charSplash || sp.pimg}
+                        alt={ru.unit.shortName}
+                        referrerPolicy="no-referrer"
+                        style={charSplash ? { width: '100%', height: '100%', objectFit: 'cover', imageRendering: 'auto' } : undefined}
+                      />
                     </div>
                     <div className="fh-star-meta">
                       <div className="fh-star-name">{ru.unit.shortName}</div>
