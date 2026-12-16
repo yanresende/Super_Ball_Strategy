@@ -310,7 +310,27 @@ function makeSprite(o: ChibiSpec): { img: string; pimg: string } {
 
 const spriteCache = new Map<string, { img: string; pimg: string }>();
 
+/**
+ * Jogadores que já possuem sprite chibi + retrato pixel art dedicados
+ * em `apps/web/public/art/players/<id>_sprite.png` e `<id>_portrait.png`.
+ */
+const CUSTOM_PLAYER_ART = new Set<string>([
+  'shuuya-gouenji',
+]);
+
+function resolveCustomPlayerArt(rawId?: string): { img: string; pimg: string } | null {
+  if (!rawId) return null;
+  const charId = rawId.replace(/^draft_/, '');
+  if (!CUSTOM_PLAYER_ART.has(charId)) return null;
+  return {
+    img: `/art/players/${charId}_sprite.png`,
+    pimg: `/art/players/${charId}_portrait.png`,
+  };
+}
+
 export function getChibiSprite(unit: PlayerUnit, match: MatchState): { img: string; pimg: string } {
+  const custom = resolveCustomPlayerArt(unit.templateId);
+  if (custom) return custom;
   const team = match.teams[unit.side];
   const ov = FAMOUS_OVERRIDES[unit.templateId];
   const gk = unit.role === 'GK';
@@ -388,8 +408,11 @@ export function getDraftCharPortrait(
   catalogIndex: number,
   isGk: boolean,
   side: 'home' | 'away' = 'home',
-  isTierS = false
+  isTierS = false,
+  charId?: string
 ): { img: string; pimg: string } {
+  const custom = resolveCustomPlayerArt(charId);
+  if (custom) return custom;
   const styles: ChibiHairStyle[] = ['spiky', 'wavy', 'pomp', 'long', 'pony', 'flat'];
   const spec: ChibiSpec = {
     hair: HAIRS[(catalogIndex * 7 + 3) % HAIRS.length]!,

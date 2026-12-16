@@ -409,7 +409,7 @@ export function DraftScreen() {
   const topStars = draftedTeam.filter((c) => c.tier === 'S' || c.tier === 'A').length;
   const isFull = count === 14;
 
-  const curSpr = getDraftCharPortrait(cur.raw.catalogIndex, cur.pos === 'GOL', 'home', cur.tier === 'S');
+  const curSpr = getDraftCharPortrait(cur.raw.catalogIndex, cur.pos === 'GOL', 'home', cur.tier === 'S', cur.id);
   const canRecruitCur = curSlotIndex < 0 && canAfford(cur, slots) && findFreeSlot(cur, slots) >= 0;
 
   return (
@@ -482,7 +482,7 @@ export function DraftScreen() {
             {filteredList.map((c) => {
               const got = slots.includes(c.id);
               const cant = !got && !canAfford(c, slots);
-              const spr = getDraftCharPortrait(c.raw.catalogIndex, c.pos === 'GOL', 'home', c.tier === 'S');
+              const spr = getDraftCharPortrait(c.raw.catalogIndex, c.pos === 'GOL', 'home', c.tier === 'S', c.id);
               return (
                 <button
                   key={c.id}
@@ -620,7 +620,7 @@ export function DraftScreen() {
               const p = id ? byId[id] : null;
               const hl = !p && d.p === cur.pos && curSlotIndex < 0;
               const spr = p
-                ? getDraftCharPortrait(p.raw.catalogIndex, p.pos === 'GOL', 'home', p.tier === 'S')
+                ? getDraftCharPortrait(p.raw.catalogIndex, p.pos === 'GOL', 'home', p.tier === 'S', p.id)
                 : null;
               return (
                 <button
@@ -663,7 +663,7 @@ export function DraftScreen() {
               const p = id ? byId[id] : null;
               const hl = !p && curSlotIndex < 0;
               const spr = p
-                ? getDraftCharPortrait(p.raw.catalogIndex, p.pos === 'GOL', 'home', p.tier === 'S')
+                ? getDraftCharPortrait(p.raw.catalogIndex, p.pos === 'GOL', 'home', p.tier === 'S', p.id)
                 : null;
               return (
                 <button
