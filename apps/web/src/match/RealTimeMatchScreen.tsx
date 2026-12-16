@@ -623,7 +623,9 @@ export function RealTimeMatchScreen() {
         {rt.activeClash && !rt.slowMoPrompt ? (() => {
           const c = rt.activeClash;
           const isBigClash =
-            c.kind === 'SHOT' || Boolean(c.attackerHissatsuId || c.defenderHissatsuId);
+            c.kind === 'SHOT' ||
+            Boolean(c.attackerHissatsuId && c.defenderHissatsuId) ||
+            (!rt.aiVsAi && Boolean(c.attackerHissatsuId || c.defenderHissatsuId));
           const atkUnit = rt.units[c.attackerId]?.unit;
           const defUnit = rt.units[c.defenderId]?.unit;
           const atkSplashChar = atkUnit ? DRAFT_CHARACTER_BY_ID[atkUnit.templateId]?.imageUrl : null;

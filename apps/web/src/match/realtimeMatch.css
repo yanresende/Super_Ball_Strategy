@@ -525,25 +525,25 @@
 /* ---------- SPLIT-SCREEN DIAGONAL CLASH (ESTILO SUPER ONZE / FLY HIGH) ---------- */
 .fh-split-clash {
   position: absolute;
-  top: 146px;
+  top: 126px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 1260;
-  width: 1180px;
-  border-radius: 22px;
+  width: 1100px;
+  border-radius: 20px;
   overflow: hidden;
   border: 3px solid #facc15;
   background: #0b1224;
   box-shadow:
-    0 24px 64px rgba(0, 0, 0, 0.85),
-    0 0 46px rgba(250, 204, 21, 0.45);
+    0 20px 54px rgba(0, 0, 0, 0.82),
+    0 0 40px rgba(250, 204, 21, 0.42);
   pointer-events: none;
-  animation: fhClashPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: fhClashPop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .fh-split-stage {
   position: relative;
-  height: 290px;
+  height: 226px;
   width: 100%;
   overflow: hidden;
 }

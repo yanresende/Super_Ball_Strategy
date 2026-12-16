@@ -801,7 +801,7 @@ function executeClash(
       subline = `${attacker.unit.shortName}${attackerHissatsu ? ` (${attackerHissatsu.name})` : ''} venceu ${defender.unit.shortName}!`;
       state.phase = 'GOAL_CELEBRATION';
       state.phaseTimerSec = 0;
-      state.phaseDurationSec = 2.6;
+      state.phaseDurationSec = state.aiVsAi ? 1.8 : 2.2;
       // Bola entra fundo dentro da rede do gol 3D!
       const goalX = attacker.unit.side === 'home' ? GRID_WIDTH + 0.35 : -1.12;
       const goalY = GRID_HEIGHT / 2 - 0.5 + (nextRand(state) - 0.5) * 1.4;
@@ -834,7 +834,7 @@ function executeClash(
       state.possessionSide = attacker.unit.side;
       state.phase = 'DECISIVE_PASS';
       state.phaseTimerSec = 0;
-      state.phaseDurationSec = 1.6;
+      state.phaseDurationSec = 1.15;
       state.ball = {
         x: defender.x,
         y: defender.y,
@@ -864,7 +864,7 @@ function executeClash(
       state.possessionSide = defender.unit.side;
       state.phase = 'BUILDUP';
       state.phaseTimerSec = 0;
-      state.phaseDurationSec = 2.0;
+      state.phaseDurationSec = 1.3;
       const outlet = pickUnitByRoles(state, defender.unit.side, ['DF', 'MF'], defender.unit.id);
       state.ball = {
         x: defender.x,
@@ -900,7 +900,7 @@ function executeClash(
       state.lastPasserId = attacker.unit.id;
       state.phase = 'DECISIVE_PASS';
       state.phaseTimerSec = 0;
-      state.phaseDurationSec = 1.7;
+      state.phaseDurationSec = 1.25;
       const playmaker = pickUnitByRoles(state, attacker.unit.side, ['MF', 'FW'], attacker.unit.id);
       state.ball = {
         x: attacker.x,
@@ -933,7 +933,7 @@ function executeClash(
       state.possessionSide = defender.unit.side;
       state.phase = 'BUILDUP';
       state.phaseTimerSec = 0;
-      state.phaseDurationSec = 1.9;
+      state.phaseDurationSec = 1.25;
       state.ball = {
         x: attacker.x,
         y: attacker.y,
@@ -974,7 +974,7 @@ function executeClash(
       striker.targetY = clamp(GRID_HEIGHT / 2 - 0.5 + (nextRand(state) - 0.5) * 3.4, 2, GRID_HEIGHT - 3);
       state.phase = 'SHOT_CLASH';
       state.phaseTimerSec = 0;
-      state.phaseDurationSec = 1.6;
+      state.phaseDurationSec = 1.1;
       state.ball = {
         x: attacker.x,
         y: attacker.y,
@@ -1004,7 +1004,7 @@ function executeClash(
       state.possessionSide = defender.unit.side;
       state.phase = 'BUILDUP';
       state.phaseTimerSec = 0;
-      state.phaseDurationSec = 1.8;
+      state.phaseDurationSec = 1.2;
       state.ball = {
         x: attacker.x,
         y: attacker.y,
@@ -1026,10 +1026,19 @@ function executeClash(
     }
   }
 
-  // Banner explosivo / Split-Screen de Choque de Poder
+  // Banner explosivo / Split-Screen de Choque de Poder (mais ágil no IA vs IA / 2x para não quebrar o ritmo)
   state.vfxNonce += 1;
   const hasAnyHissatsu = Boolean(attackerHissatsu || defenderHissatsu);
-  const clashDuration = kind === 'SHOT' || hasAnyHissatsu ? 2.25 : 1.55;
+  const clashDuration =
+    kind === 'SHOT'
+      ? state.aiVsAi || state.speed === 2
+        ? 1.55
+        : 2.1
+      : hasAnyHissatsu
+      ? state.aiVsAi || state.speed === 2
+        ? 1.25
+        : 1.65
+      : 1.05;
   state.activeClash = {
     id: state.vfxNonce,
     kind,
@@ -1433,7 +1442,7 @@ export function stepRealTimeMatch(
   if (state.half === 1 && state.elapsedSec >= RT_HALF_DURATION_SEC) {
     state.elapsedSec = RT_HALF_DURATION_SEC;
     state.phase = 'HALFTIME';
-    state.halftimeAutoTimerSec = 2.8;
+    state.halftimeAutoTimerSec = state.aiVsAi ? 1.4 : 2.5;
     state.slowMoPrompt = null;
     pushTicker(
       state,
@@ -1510,7 +1519,7 @@ export function stepRealTimeMatch(
   if (state.phase === 'KICKOFF') {
     state.phase = 'BUILDUP';
     state.phaseTimerSec = 0;
-    state.phaseDurationSec = 1.9;
+    state.phaseDurationSec = 1.3;
     const builder = pickUnitByRoles(state, atkSide, ['DF', 'MF'], state.ball.carrierId);
     const prevX = state.ball.x;
     const prevY = state.ball.y;
@@ -1539,7 +1548,7 @@ export function stepRealTimeMatch(
     state.lastPasserId = carrier?.unit.id ?? null;
     state.phase = 'INFILTRATION';
     state.phaseTimerSec = 0;
-    state.phaseDurationSec = 2.0;
+    state.phaseDurationSec = 1.45;
     state.ball = {
       x: state.ball.x,
       y: state.ball.y,
@@ -1620,23 +1629,33 @@ function updateUnitPositionsAndBall(state: RealTimeMatchState, dt: number) {
       state.ball.y
     );
 
-    if (u.unit.id === state.ball.carrierId && state.phase !== 'KICKOFF') {
+    if (u.unit.id === state.ball.carrierId && state.phase !== 'KICKOFF' && state.phase !== 'GOAL_CELEBRATION') {
+      // Portador da bola conduz continuamente para frente em direção ao gol (zero pausa parada!)
       const dir = u.unit.side === 'home' ? 1 : -1;
+      const phaseProgress = clamp(state.phaseTimerSec / Math.max(0.2, state.phaseDurationSec), 0, 1);
       const forwardBias =
         state.phase === 'SHOT_CLASH'
-          ? 4.4
+          ? 3.8 + phaseProgress * 2.2
           : state.phase === 'DECISIVE_PASS'
-          ? 3.0
+          ? 2.2 + phaseProgress * 1.8
           : state.phase === 'INFILTRATION'
-          ? 2.2
-          : 1.1;
-      u.targetX = clamp(anchorTarget.x + dir * forwardBias, 1.8, GRID_WIDTH - 2.8);
-      u.targetY = anchorTarget.y;
+          ? 1.5 + phaseProgress * 2.4
+          : 0.8 + phaseProgress * 1.6;
+      const weaveY = Math.sin(state.elapsedSec * 3.4 + u.unit.formationSlotIndex) * 0.65;
+      u.targetX = clamp(anchorTarget.x + dir * forwardBias, 1.8, GRID_WIDTH - 2.6);
+      u.targetY = clamp(anchorTarget.y + weaveY, 1.0, GRID_HEIGHT - 2.0);
     } else if (chaser && u.unit.id === chaser.unit.id && carrier) {
       // Marcador mais próximo corre para fechar o espaço e dar o bote/carrinho!
       const dir = carrier.unit.side === 'home' ? 1 : -1;
-      u.targetX = clamp(carrier.x + dir * 0.95, 1.6, GRID_WIDTH - 2.6);
+      u.targetX = clamp(carrier.x + dir * 0.85, 1.6, GRID_WIDTH - 2.6);
       u.targetY = carrier.y;
+    } else if (u.unit.role !== 'GK' && state.phase !== 'KICKOFF') {
+      // Desmarques orgânicos contínuos dos demais atletas (o campo inteiro respira o tempo todo!)
+      const phaseShift = u.unit.formationSlotIndex * 1.37;
+      const driftX = Math.sin(state.elapsedSec * 1.9 + phaseShift) * 0.55;
+      const driftY = Math.cos(state.elapsedSec * 1.5 + phaseShift) * 0.48;
+      u.targetX = clamp(anchorTarget.x + driftX, 1.5, GRID_WIDTH - 2.5);
+      u.targetY = clamp(anchorTarget.y + driftY, 0.8, GRID_HEIGHT - 1.8);
     } else {
       u.targetX = anchorTarget.x;
       u.targetY = anchorTarget.y;
