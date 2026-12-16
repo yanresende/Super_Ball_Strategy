@@ -4,6 +4,8 @@ import {
   type CustomSquadConfig,
   type MatchState,
   type PvpLobbyPlayer,
+  type PvpRoomMode,
+  type PvpRoomStage,
   type RoundPlan,
   type SchoolId,
   type ServerToClientMessage,
@@ -22,6 +24,7 @@ export interface PlayerSeat {
   schoolId: SchoolId;
   customSquad?: CustomSquadConfig;
   draftIds?: string[];
+  draftProgress: number;
   readyToStart: boolean;
 }
 
@@ -38,6 +41,9 @@ export interface OutgoingMessage {
 export class MatchRoom {
   public readonly roomCode: string;
   public arenaId: ArenaId = 'escola_estrela';
+  public roomMode: PvpRoomMode = 'schools';
+  public roomStage: PvpRoomStage = 'LOBBY';
+  public draftSeed: string;
   public state: MatchState;
   public seats: Partial<Record<TeamSide, PlayerSeat>> = {};
   public lobbyOpen = true;
@@ -48,12 +54,13 @@ export class MatchRoom {
   constructor(roomCode: string, arenaId: ArenaId = 'escola_estrela') {
     this.roomCode = roomCode.toUpperCase();
     this.arenaId = arenaId;
+    this.draftSeed = this.roomCode;
     this.state = createMatchState({
       matchId: `pvp_${this.roomCode}_${Date.now()}`,
       homeSchool: 'estrela',
       awaySchool: 'cascata',
       arenaId,
-      initialSpirit: 12,
+      initialSpirit: 16,
     });
   }
 
@@ -90,17 +97,72 @@ export class MatchRoom {
       return [{ clientId, message: { type: 'ERROR', message: 'Cliente não está sentado nesta sala.' } }];
     }
 
+    if (msg.type === 'START_DRAFT') {
+      if (this.roomMode !== 'draft') {
+        this.roomMode = 'draft';
+      }
+      this.roomStage = 'DRAFTING';
+      this.lobbyOpen = false;
+      if (this.seats.home) {
+        this.seats.home.draftIds = undefined;
+        this.seats.home.draftProgress = 0;
+        this.seats.home.readyToStart = false;
+      }
+      if (this.seats.away) {
+        this.seats.away.draftIds = undefined;
+        this.seats.away.draftProgress = 0;
+        this.seats.away.readyToStart = false;
+      }
+      this.draftSeed = `${this.roomCode}-${this.rngSeedCounter++}`;
+      return this.broadcastRoomState();
+    }
+
+    if (msg.type === 'DRAFT_PROGRESS') {
+      seat.draftProgress = Math.max(0, Math.min(14, Math.round(msg.pickedCount)));
+      return this.broadcastRoomState();
+    }
+
+    if (msg.type === 'SUBMIT_DRAFT') {
+      if (!Array.isArray(msg.draftIds) || msg.draftIds.length !== 11) {
+        return [{ clientId: seat.clientId, message: { type: 'ERROR', message: 'Elenco de Draft precisa de 11 titulares.' } }];
+      }
+      seat.draftIds = msg.draftIds;
+      seat.draftProgress = 14;
+      seat.readyToStart = false;
+      if (msg.displayName) seat.displayName = msg.displayName;
+
+      // Se ambos enviaram o Draft -> monta a partida e volta ao Lobby para clicarem em Iniciar!
+      if (this.seats.home?.draftIds?.length === 11 && this.seats.away?.draftIds?.length === 11) {
+        this.roomStage = 'LOBBY';
+        this.lobbyOpen = true;
+        this.rebuildMatch();
+      }
+      return this.broadcastRoomState();
+    }
+
     if (msg.type === 'START_MATCH') {
+      if (
+        this.roomMode === 'draft' &&
+        (this.seats.home?.draftIds?.length !== 11 || this.seats.away?.draftIds?.length !== 11)
+      ) {
+        return [
+          {
+            clientId: seat.clientId,
+            message: { type: 'ERROR', message: 'Ambos os jogadores precisam concluir o Draft primeiro!' },
+          },
+        ];
+      }
       seat.readyToStart = true;
       if (this.seats.home?.readyToStart && this.seats.away?.readyToStart) {
+        this.roomStage = 'PLAYING';
         this.lobbyOpen = false;
       }
       return this.broadcastRoomState();
     }
 
     if (msg.type === 'COMMIT_PLAN') {
-      if (this.lobbyOpen) {
-        return [{ clientId: seat.clientId, message: { type: 'ERROR', message: 'Aguardando ambos os jogadores clicarem em Iniciar Partida.' } }];
+      if (this.lobbyOpen || this.roomStage !== 'PLAYING') {
+        return [{ clientId: seat.clientId, message: { type: 'ERROR', message: 'Aguardando ambos os jogadores iniciarem a partida.' } }];
       }
       return this.handleCommit(seat, msg.plan);
     }
@@ -117,6 +179,7 @@ export class MatchRoom {
     }
 
     if (msg.type === 'REMATCH') {
+      this.roomStage = 'LOBBY';
       this.lobbyOpen = true;
       if (this.seats.home) this.seats.home.readyToStart = false;
       if (this.seats.away) this.seats.away.readyToStart = false;
@@ -145,6 +208,11 @@ export class MatchRoom {
     if (side === 'home' && msg.arenaId) {
       this.arenaId = msg.arenaId;
     }
+    if (side === 'home' && msg.roomMode) {
+      this.roomMode = msg.roomMode;
+    } else if (msg.draftIds?.length === 11) {
+      this.roomMode = 'draft';
+    }
 
     const validDraftIds =
       Array.isArray(msg.draftIds) && msg.draftIds.length === 11 ? msg.draftIds : undefined;
@@ -156,11 +224,13 @@ export class MatchRoom {
       schoolId: msg.schoolId,
       customSquad: msg.customSquad,
       draftIds: validDraftIds,
+      draftProgress: validDraftIds ? 14 : 0,
       readyToStart: false,
     };
 
     // Reinicia estado quando os jogadores se conectam antes da rodada 2
     if (this.state.roundNumber === 1 && Object.keys(this.committedPlans).length === 0) {
+      this.roomStage = 'LOBBY';
       this.lobbyOpen = true;
       if (this.seats.home) this.seats.home.readyToStart = false;
       if (this.seats.away) this.seats.away.readyToStart = false;
@@ -241,9 +311,12 @@ export class MatchRoom {
 
   private toLobbyPlayer(seat?: PlayerSeat): PvpLobbyPlayer | undefined {
     if (!seat) return undefined;
-    const isDraft = Boolean(seat.draftIds && seat.draftIds.length === 11);
+    const isDraft = this.roomMode === 'draft' || Boolean(seat.draftIds && seat.draftIds.length === 11);
+    const draftSubmitted = Boolean(seat.draftIds && seat.draftIds.length === 11);
     const squadLabel = isDraft
-      ? 'Draft Estelar (Super Onze)'
+      ? draftSubmitted
+        ? 'Draft Super Onze ✓ (14/14)'
+        : `Draftando... (${seat.draftProgress}/14)`
       : seat.customSquad
         ? seat.customSquad.displayName
         : SCHOOL_PRESETS[seat.schoolId]?.displayName ?? seat.schoolId;
@@ -252,6 +325,8 @@ export class MatchRoom {
       isDraft,
       squadLabel,
       readyToStart: seat.readyToStart,
+      draftSubmitted,
+      draftProgress: seat.draftProgress,
     };
   }
 
@@ -268,6 +343,9 @@ export class MatchRoom {
         message: {
           type: 'ROOM_STATE',
           roomCode: this.roomCode,
+          roomMode: this.roomMode,
+          roomStage: this.roomStage,
+          draftSeed: this.draftSeed,
           assignedSide: side,
           opponentConnected: Boolean(this.seats[otherSide]),
           opponentReady: Boolean(this.committedPlans[otherSide]),

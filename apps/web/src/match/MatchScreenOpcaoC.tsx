@@ -1930,28 +1930,35 @@ export function MatchScreenOpcaoC() {
           onHit={handleVfxHit}
         />
 
-        {/* LOBBY PvP (2 JOGADORES NA SALA + INICIAR PARTIDA) */}
+        {/* LOBBY PvP (2 JOGADORES NA SALA + DRAFT JUNTOS / INICIAR PARTIDA) */}
         {s.pvp && s.pvp.lobbyOpen ? (() => {
           const pvp = s.pvp;
           const myLobbySeat = localSide === 'home' ? pvp.homePlayer : pvp.awayPlayer;
           const bothInRoom = Boolean(pvp.homePlayer && pvp.awayPlayer);
+          const isDraftMode = pvp.roomMode === 'draft';
+          const bothDrafted = Boolean(pvp.homePlayer?.draftSubmitted && pvp.awayPlayer?.draftSubmitted);
+          const needDraft = isDraftMode && !bothDrafted;
           const iAmReady = Boolean(myLobbySeat?.readyToStart);
           const inviteUrl =
             typeof window !== 'undefined'
-              ? `${window.location.origin}/?sala=${encodeURIComponent(pvp.roomCode)}${pvp.isDraftRoom ? '&draft=1' : ''}`
+              ? `${window.location.origin}/?sala=${encodeURIComponent(pvp.roomCode)}`
               : '';
           return (
             <div className="modal-overlay" style={{ zIndex: 980 }}>
               <div className="modal-card" style={{ maxWidth: 680, width: '92%' }}>
                 <h2 className="oc-px" style={{ margin: '0 0 6px', color: '#ffd24a', fontSize: 30 }}>
-                  SALA PvP · {pvp.roomCode}
+                  SALA PvP · {pvp.roomCode} {isDraftMode ? '· DRAFT' : ''}
                 </h2>
                 <p style={{ margin: '0 0 16px', fontSize: 15, color: '#b7c8ee' }}>
                   {pvp.error
                     ? pvp.error
-                    : bothInRoom
-                      ? 'Os 2 jogadores estão na sala! Ambos devem clicar em INICIAR PARTIDA.'
-                      : 'Aguardando o 2º jogador entrar na sala. Envie o código ou link abaixo:'}
+                    : !bothInRoom
+                      ? 'Aguardando o 2º jogador entrar na sala. Envie o código ou link abaixo:'
+                      : needDraft
+                        ? myLobbySeat?.draftSubmitted
+                          ? 'Seu Draft está pronto! Aguardando o oponente concluir as 14 escolhas...'
+                          : 'Os 2 jogadores estão na sala! Clique em INICIAR DRAFT JUNTOS para sortear os elencos (mesma quantidade de Tiers S/A/B/C).'
+                        : 'Os 2 times estão prontos! Ambos devem clicar em INICIAR PARTIDA.'}
                 </p>
 
                 <div
@@ -1969,7 +1976,7 @@ export function MatchScreenOpcaoC() {
                       padding: 14,
                       borderRadius: 10,
                       background: 'rgba(217, 56, 46, 0.16)',
-                      border: `2px solid ${pvp.homePlayer?.readyToStart ? '#4ade80' : 'rgba(255,210,74,0.45)'}`,
+                      border: `2px solid ${pvp.homePlayer?.readyToStart || pvp.homePlayer?.draftSubmitted ? '#4ade80' : 'rgba(255,210,74,0.45)'}`,
                       textAlign: 'left',
                     }}
                   >
@@ -1993,7 +2000,9 @@ export function MatchScreenOpcaoC() {
                       {pvp.homePlayer
                         ? pvp.homePlayer.readyToStart
                           ? '✓ PRONTO PARA JOGAR'
-                          : '● Conectado'
+                          : isDraftMode && pvp.homePlayer.draftSubmitted
+                            ? '✓ Draft concluído'
+                            : '● Conectado'
                         : '○ Vazio'}
                     </div>
                   </div>
@@ -2008,7 +2017,7 @@ export function MatchScreenOpcaoC() {
                       padding: 14,
                       borderRadius: 10,
                       background: 'rgba(43, 102, 200, 0.2)',
-                      border: `2px solid ${pvp.awayPlayer?.readyToStart ? '#4ade80' : 'rgba(147,197,253,0.45)'}`,
+                      border: `2px solid ${pvp.awayPlayer?.readyToStart || pvp.awayPlayer?.draftSubmitted ? '#4ade80' : 'rgba(147,197,253,0.45)'}`,
                       textAlign: 'left',
                     }}
                   >
@@ -2032,7 +2041,9 @@ export function MatchScreenOpcaoC() {
                       {pvp.awayPlayer
                         ? pvp.awayPlayer.readyToStart
                           ? '✓ PRONTO PARA JOGAR'
-                          : '● Conectado'
+                          : isDraftMode && pvp.awayPlayer.draftSubmitted
+                            ? '✓ Draft concluído'
+                            : '● Conectado'
                         : '○ Aguardando...'}
                     </div>
                   </div>
@@ -2053,23 +2064,46 @@ export function MatchScreenOpcaoC() {
                   >
                     {replayCopied ? '✓ Link copiado!' : '📋 Copiar Link de Convite'}
                   </button>
-                  <button
-                    className="oc-chip on"
-                    disabled={!bothInRoom || iAmReady || !pvp.connected}
-                    style={{
-                      background: bothInRoom && !iAmReady ? 'linear-gradient(180deg,#ffd24a,#ff9d1a)' : undefined,
-                      color: bothInRoom && !iAmReady ? '#1c1200' : undefined,
-                      fontWeight: 900,
-                      opacity: !bothInRoom || iAmReady ? 0.65 : 1,
-                    }}
-                    onClick={s.confirmPvpStart}
-                  >
-                    {iAmReady
-                      ? '✓ PRONTO! Aguardando oponente...'
-                      : bothInRoom
-                        ? '★ INICIAR PARTIDA'
-                        : 'Aguardando 2º jogador...'}
-                  </button>
+                  {needDraft ? (
+                    <button
+                      className="oc-chip on"
+                      disabled={!bothInRoom || Boolean(myLobbySeat?.draftSubmitted) || !pvp.connected}
+                      style={{
+                        background:
+                          bothInRoom && !myLobbySeat?.draftSubmitted
+                            ? 'linear-gradient(180deg,#ffd24a,#ff9d1a)'
+                            : undefined,
+                        color: bothInRoom && !myLobbySeat?.draftSubmitted ? '#1c1200' : undefined,
+                        fontWeight: 900,
+                        opacity: !bothInRoom || myLobbySeat?.draftSubmitted ? 0.65 : 1,
+                      }}
+                      onClick={s.startPvpDraft}
+                    >
+                      {myLobbySeat?.draftSubmitted
+                        ? '✓ Draft enviado! Aguardando rival...'
+                        : bothInRoom
+                          ? '⚡ INICIAR DRAFT JUNTOS'
+                          : 'Aguardando 2º jogador...'}
+                    </button>
+                  ) : (
+                    <button
+                      className="oc-chip on"
+                      disabled={!bothInRoom || iAmReady || !pvp.connected}
+                      style={{
+                        background: bothInRoom && !iAmReady ? 'linear-gradient(180deg,#ffd24a,#ff9d1a)' : undefined,
+                        color: bothInRoom && !iAmReady ? '#1c1200' : undefined,
+                        fontWeight: 900,
+                        opacity: !bothInRoom || iAmReady ? 0.65 : 1,
+                      }}
+                      onClick={s.confirmPvpStart}
+                    >
+                      {iAmReady
+                        ? '✓ PRONTO! Aguardando oponente...'
+                        : bothInRoom
+                          ? '★ INICIAR PARTIDA'
+                          : 'Aguardando 2º jogador...'}
+                    </button>
+                  )}
                   <button className="oc-chip" onClick={s.openSetupScreen}>
                     ← Sair da Sala
                   </button>

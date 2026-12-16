@@ -13,6 +13,8 @@ import {
   type PlannedOrder,
   type PlayerUnit,
   type PvpLobbyPlayer,
+  type PvpRoomMode,
+  type PvpRoomStage,
   type ReplayLog,
   type ResolutionSubphase,
   type RoundPlan,
@@ -125,6 +127,9 @@ export interface PvpSessionState {
   waitingForOpponent: boolean;
   lobbyOpen: boolean;
   isDraftRoom: boolean;
+  roomMode: PvpRoomMode;
+  roomStage: PvpRoomStage;
+  draftSeed: string;
   homePlayer?: PvpLobbyPlayer;
   awayPlayer?: PvpLobbyPlayer;
   error: string | null;
@@ -230,8 +235,11 @@ interface GameStore {
   connectPvpRoom: (
     roomCode: string,
     serverUrl?: string,
-    opts?: { draftIds?: string[]; displayName?: string; arenaId?: ArenaId }
+    opts?: { draftIds?: string[]; displayName?: string; arenaId?: ArenaId; roomMode?: PvpRoomMode }
   ) => void;
+  startPvpDraft: () => void;
+  sendPvpDraftProgress: (pickedCount: number) => void;
+  submitPvpDraft: (draftIds: string[], displayName?: string) => void;
   confirmPvpStart: () => void;
   disconnectPvp: () => void;
   playResolutionResult: (result: RoundResolutionResult) => Promise<void>;
@@ -701,7 +709,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const roomCode = rawCode.trim().toUpperCase() || 'RAIO-42';
     clearAiVsAiTimer();
     get().disconnectPvp();
-    const isDraftRoom = Boolean(opts?.draftIds && opts.draftIds.length === 11);
+    const isDraftRoom = opts?.roomMode === 'draft' || Boolean(opts?.draftIds && opts.draftIds.length === 11);
+    const roomMode: PvpRoomMode = isDraftRoom ? 'draft' : 'schools';
 
     set({
       screen: 'match',
@@ -717,6 +726,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
         waitingForOpponent: false,
         lobbyOpen: true,
         isDraftRoom,
+        roomMode,
+        roomStage: 'LOBBY',
+        draftSeed: roomCode,
         error: null,
       },
       liveHeadline: `Conectando à sala PvP ${roomCode} em ${serverUrl}...`,
@@ -733,13 +745,14 @@ export const useGameStore = create<GameStore>((set, get) => ({
         displayName:
           opts?.displayName ||
           (isDraftRoom
-            ? `Draft ${roomCode}`
+            ? `Treinador ${roomCode}`
             : cur.useCustomHome
               ? cur.customSquad.displayName
               : SCHOOL_PRESETS[cur.homeSchool].displayName),
         schoolId: cur.homeSchool,
         customSquad: !isDraftRoom && cur.useCustomHome ? cur.customSquad : undefined,
         draftIds: opts?.draftIds,
+        roomMode,
         arenaId: opts?.arenaId ?? cur.arenaId,
       });
     };
@@ -748,33 +761,45 @@ export const useGameStore = create<GameStore>((set, get) => ({
       try {
         const msg = JSON.parse(String(event.data)) as ServerToClientMessage;
         if (msg.type === 'ROOM_STATE') {
-          set((cur) => ({
-            localSide: msg.assignedSide,
-            match: msg.state,
-            arenaId: msg.state.arenaId,
-            selectedUnitId: findInitialSelectedUnit(msg.state, msg.assignedSide),
-            conditionalDefense: getDefaultGkConditional(msg.state, msg.assignedSide),
-            plannedOrders: [],
-            pvp: cur.pvp
-              ? {
-                  ...cur.pvp,
-                  roomCode: msg.roomCode,
-                  connected: true,
-                  opponentConnected: msg.opponentConnected,
-                  opponentReady: msg.opponentReady,
-                  lobbyOpen: msg.lobbyOpen,
-                  homePlayer: msg.homePlayer,
-                  awayPlayer: msg.awayPlayer,
-                  waitingForOpponent: false,
-                  error: null,
-                }
-              : null,
-            liveHeadline: msg.lobbyOpen
-              ? msg.opponentConnected
-                ? `Sala ${msg.roomCode}: ambos conectados! Clique em INICIAR PARTIDA para começar.`
-                : `Sala ${msg.roomCode} criada! Envie o link de convite e aguarde seu amigo entrar.`
-              : `Sala ${msg.roomCode} (${msg.assignedSide === 'home' ? 'Casa' : 'Visitante'}): partida em andamento! Planeje seus 4 PA.`,
-          }));
+          set((cur) => {
+            const mySeat = msg.assignedSide === 'home' ? msg.homePlayer : msg.awayPlayer;
+            const shouldShowDraft = msg.roomStage === 'DRAFTING' && !mySeat?.draftSubmitted;
+            return {
+              screen: shouldShowDraft ? 'draft' : 'match',
+              localSide: msg.assignedSide,
+              match: msg.state,
+              arenaId: msg.state.arenaId,
+              selectedUnitId: findInitialSelectedUnit(msg.state, msg.assignedSide),
+              conditionalDefense: getDefaultGkConditional(msg.state, msg.assignedSide),
+              plannedOrders: [],
+              pvp: cur.pvp
+                ? {
+                    ...cur.pvp,
+                    roomCode: msg.roomCode,
+                    connected: true,
+                    opponentConnected: msg.opponentConnected,
+                    opponentReady: msg.opponentReady,
+                    lobbyOpen: msg.lobbyOpen || (msg.roomStage === 'DRAFTING' && Boolean(mySeat?.draftSubmitted)),
+                    isDraftRoom: msg.roomMode === 'draft',
+                    roomMode: msg.roomMode,
+                    roomStage: msg.roomStage,
+                    draftSeed: msg.draftSeed,
+                    homePlayer: msg.homePlayer,
+                    awayPlayer: msg.awayPlayer,
+                    waitingForOpponent: false,
+                    error: null,
+                  }
+                : null,
+              liveHeadline:
+                msg.roomStage === 'DRAFTING'
+                  ? `Draft PvP em andamento (Sala ${msg.roomCode})! Sorteie seus 14 atletas.`
+                  : msg.lobbyOpen
+                    ? msg.opponentConnected
+                      ? `Sala ${msg.roomCode}: ambos conectados!`
+                      : `Sala ${msg.roomCode} criada! Envie o link de convite e aguarde seu amigo entrar.`
+                    : `Sala ${msg.roomCode} (${msg.assignedSide === 'home' ? 'Casa' : 'Visitante'}): partida em andamento! Planeje seus 4 PA.`,
+            };
+          });
         } else if (msg.type === 'OPPONENT_READY') {
           set((cur) => ({
             pvp: cur.pvp ? { ...cur.pvp, opponentReady: msg.ready } : null,
@@ -809,6 +834,28 @@ export const useGameStore = create<GameStore>((set, get) => ({
       if (activePvpSocket === ws) activePvpSocket = null;
       set((cur) => (cur.pvp ? { pvp: { ...cur.pvp, connected: false } } : {}));
     };
+  },
+
+  startPvpDraft: () => {
+    const s = get();
+    if (!s.pvp || !s.pvp.connected) return;
+    sendPvpMessage({ type: 'START_DRAFT' });
+  },
+
+  sendPvpDraftProgress: (pickedCount) => {
+    const s = get();
+    if (!s.pvp || !s.pvp.connected) return;
+    sendPvpMessage({ type: 'DRAFT_PROGRESS', pickedCount });
+  },
+
+  submitPvpDraft: (draftIds, displayName) => {
+    const s = get();
+    if (!s.pvp || !s.pvp.connected) return;
+    sendPvpMessage({ type: 'SUBMIT_DRAFT', draftIds, displayName });
+    set({
+      screen: 'match',
+      liveHeadline: 'Seu Draft foi enviado! Aguardando o oponente concluir o Draft...',
+    });
   },
 
   confirmPvpStart: () => {

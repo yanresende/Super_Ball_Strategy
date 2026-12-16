@@ -98,8 +98,11 @@ export function MatchSetupScreen() {
   const openAdminScreen = useGameStore((s) => s.openAdminScreen);
   const connectPvpRoom = useGameStore((s) => s.connectPvpRoom);
 
-  const [sec, setSec] = useState<MenuSectionId>('quick');
+  const hasRoomInUrl =
+    typeof window !== 'undefined' && Boolean(new URLSearchParams(window.location.search).get('sala'));
+  const [sec, setSec] = useState<MenuSectionId>(() => (hasRoomInUrl ? 'pvp' : 'quick'));
   const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [pvpRoomMode, setPvpRoomMode] = useState<'draft' | 'schools'>('draft');
   const [selectedHissatsuId, setSelectedHissatsuId] = useState<string>(
     () => Object.values(HISSATSU_LIBRARY)[0]?.hissatsuId ?? 'chute_faisca'
   );
@@ -819,6 +822,28 @@ export function MatchSetupScreen() {
               <small>Sem login: crie uma sala, envie o link e jogue com Fog of War</small>
             </div>
             <div className="mn-list">
+              <div className="mn-row" style={{ gridTemplateColumns: '1fr auto auto' }}>
+                <div>
+                  <h4>Modo da sala PvP</h4>
+                  <p>
+                    {pvpRoomMode === 'draft'
+                      ? 'Draft Super Onze juntos: mesma quantidade de Tiers S/A/B/C em posições aleatórias!'
+                      : 'Partida rápida com os 4 Colégios Clássicos ou Meu Time.'}
+                  </p>
+                </div>
+                <button
+                  className={`mn-chip ${pvpRoomMode === 'draft' ? 'on' : ''}`}
+                  onClick={() => setPvpRoomMode('draft')}
+                >
+                  ⚡ Draft Super Onze
+                </button>
+                <button
+                  className={`mn-chip ${pvpRoomMode === 'schools' ? 'on' : ''}`}
+                  onClick={() => setPvpRoomMode('schools')}
+                >
+                  ⚽ Colégios
+                </button>
+              </div>
               <div className="mn-row" style={{ gridTemplateColumns: '1fr auto' }}>
                 <div>
                   <h4>Criar sala</h4>
@@ -826,10 +851,15 @@ export function MatchSetupScreen() {
                 </div>
                 <button
                   className="mn-btn go"
-                  style={{ height: 64, fontSize: 24 }}
-                  onClick={handleCreateRoom}
+                  style={{ height: 64, fontSize: 22 }}
+                  onClick={() => {
+                    const fresh = `RAIO-${Math.floor(10 + Math.random() * 89)}`;
+                    setRoomCode(fresh);
+                    void copyInviteLink(fresh);
+                    connectPvpRoom(fresh, undefined, { roomMode: pvpRoomMode });
+                  }}
                 >
-                  CRIAR SALA
+                  CRIAR E ENTRAR
                 </button>
               </div>
               <div className="mn-row" style={{ gridTemplateColumns: '1fr auto auto' }}>
@@ -851,12 +881,15 @@ export function MatchSetupScreen() {
               <div className="mn-row" style={{ gridTemplateColumns: '1fr auto' }}>
                 <div>
                   <h4>Entrar na sala</h4>
-                  <p>Conecte-se à sala {roomCode || 'RAIO-71'} e comece a partida simultânea.</p>
+                  <p>
+                    Entre na sala {roomCode || 'RAIO-71'} (
+                    {pvpRoomMode === 'draft' ? 'Draft Super Onze juntos' : 'Colégios'}).
+                  </p>
                 </div>
                 <button
                   className="mn-btn"
                   style={{ borderColor: '#4ade80', color: '#b9f6ce' }}
-                  onClick={() => connectPvpRoom(roomCode)}
+                  onClick={() => connectPvpRoom(roomCode, undefined, { roomMode: pvpRoomMode })}
                 >
                   Entrar na sala PvP
                 </button>

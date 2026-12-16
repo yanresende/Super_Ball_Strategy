@@ -16,6 +16,9 @@ import './draftScreen.css';
 
 type DraftPos = 'GOL' | 'DEF' | 'MEI' | 'ATA';
 
+// Cota justa fixa para ambos os lados: mesma quantidade exata de S/A/B/C, mas posições independentes!
+const SHARED_TIER_QUOTA: Record<DraftTier, number> = { S: 4, A: 5, B: 4, C: 1 };
+
 const TIER_COLOR: Record<DraftTier, [string, string]> = {
   S: ['#ffd24a', '#ff9d1a'],
   A: ['#c88aff', '#7a3ad8'],
@@ -44,18 +47,19 @@ interface SlotDef {
   y?: number;
 }
 
+// Coordenadas ajustadas para caber com folga os botões finais na coluna direita
 const SLOT_DEF: SlotDef[] = [
-  { p: 'GOL', x: 182, y: 420 },
-  { p: 'DEF', x: 22, y: 304 },
-  { p: 'DEF', x: 130, y: 322 },
-  { p: 'DEF', x: 238, y: 322 },
-  { p: 'DEF', x: 346, y: 304 },
-  { p: 'MEI', x: 62, y: 184 },
-  { p: 'MEI', x: 182, y: 200 },
-  { p: 'MEI', x: 302, y: 184 },
-  { p: 'ATA', x: 62, y: 62 },
-  { p: 'ATA', x: 182, y: 40 },
-  { p: 'ATA', x: 302, y: 62 },
+  { p: 'GOL', x: 182, y: 368 },
+  { p: 'DEF', x: 22, y: 264 },
+  { p: 'DEF', x: 130, y: 280 },
+  { p: 'DEF', x: 238, y: 280 },
+  { p: 'DEF', x: 346, y: 264 },
+  { p: 'MEI', x: 62, y: 158 },
+  { p: 'MEI', x: 182, y: 172 },
+  { p: 'MEI', x: 302, y: 158 },
+  { p: 'ATA', x: 62, y: 52 },
+  { p: 'ATA', x: 182, y: 32 },
+  { p: 'ATA', x: 302, y: 52 },
   { p: 'RES' },
   { p: 'RES' },
   { p: 'RES' },
@@ -154,46 +158,59 @@ function shuffleWithRng<T>(items: T[], seed: string): T[] {
 }
 
 /**
- * Gera a sequência de Tiers para as 14 vagas usando uma seed determinística.
- * No PvP, ambos os jogadores usando a mesma seed recebem EXATAMENTE o mesmo Tier
- * em cada uma das 14 vagas (4x S, 5x A, 4x B, 1x C ou 3x S, 6x A, 4x B, 1x C),
- * mas com sorteios aleatórios de personagens daquele Tier!
+ * Gera uma distribuição de Tiers para as 14 vagas com a MESMA cota total (4x S, 5x A, 4x B, 1x C),
+ * mas com posições aleatórias e independentes por jogador (usando playerSalt) e ordem de sorteio não-cronológica!
  */
-function generateMirrorTierSchedule(seed: string): DraftTier[] {
-  const rng = createSeededRng(`schedule_${seed}`);
-  const schedule: DraftTier[] = Array(14).fill('B');
+function generatePlayerDraftPlan(seed: string, playerSalt: string): {
+  tierBySlot: DraftTier[];
+  pickOrder: number[];
+} {
+  const fullSeed = `${seed}_${playerSalt}`;
+  const bag: DraftTier[] = [
+    ...Array<DraftTier>(SHARED_TIER_QUOTA.S).fill('S'),
+    ...Array<DraftTier>(SHARED_TIER_QUOTA.A).fill('A'),
+    ...Array<DraftTier>(SHARED_TIER_QUOTA.B).fill('B'),
+    ...Array<DraftTier>(SHARED_TIER_QUOTA.C).fill('C'),
+  ];
+  const shuffledBag = shuffleWithRng(bag, `${fullSeed}_bag`);
 
-  // 1) Goleiro (slot 0): 40% Tier S (Endou/Rococo), 60% Tier A
-  const gkIsS = rng.next() < 0.4;
-  schedule[0] = gkIsS ? 'S' : 'A';
+  // Garante restrições reais do catálogo (GK nunca recebe Tier C; DEF recebe no máximo 1 Tier S)
+  const tierBySlot: DraftTier[] = shuffledBag.slice();
 
-  // 2) Defensores (slots 1..4): 1 A, 2 B, 1 C (ou 2 A, 1 B, 1 C)
-  const defTiers: DraftTier[] =
-    rng.next() < 0.55 ? ['A', 'A', 'B', 'B'] : ['A', 'B', 'B', 'C'];
-  const defShuffled = shuffleWithRng(defTiers, `${seed}_def`);
-  for (let i = 0; i < 4; i++) schedule[1 + i] = defShuffled[i]!;
+  // 1) Se GOL (slot 0) caiu com C ou B, troca com algum slot de linha/RES que tenha A ou S
+  if (tierBySlot[0] === 'C' || tierBySlot[0] === 'B') {
+    const swapIdx = tierBySlot.findIndex((t, idx) => idx > 0 && (t === 'A' || t === 'S'));
+    if (swapIdx > 0) {
+      const tmp = tierBySlot[0]!;
+      tierBySlot[0] = tierBySlot[swapIdx]!;
+      tierBySlot[swapIdx] = tmp;
+    }
+  }
 
-  // 3) Meias (slots 5..7): sempre 1 Tier S + 1 Tier A + 1 Tier B
-  const mfShuffled = shuffleWithRng<DraftTier>(['S', 'A', 'B'], `${seed}_mf`);
-  for (let i = 0; i < 3; i++) schedule[5 + i] = mfShuffled[i]!;
+  // 2) Se DEF (slots 1..4) recebeu mais de 1 Tier S, troca excedente com ATA/MEI/RES que não seja S
+  let defSCount = 0;
+  for (let i = 1; i <= 4; i++) {
+    if (tierBySlot[i] === 'S') {
+      defSCount++;
+      if (defSCount > 1) {
+        const swapIdx = tierBySlot.findIndex((t, idx) => idx >= 5 && t !== 'S');
+        if (swapIdx >= 5) {
+          tierBySlot[i] = tierBySlot[swapIdx]!;
+          tierBySlot[swapIdx] = 'S';
+        }
+      }
+    }
+  }
 
-  // 4) Atacantes (slots 8..10): 2 Tier S + 1 Tier A (ou 1 S + 2 A se GK já veio S)
-  const fwTiers: DraftTier[] = gkIsS ? ['S', 'S', 'A'] : ['S', 'S', 'A'];
-  const fwShuffled = shuffleWithRng(fwTiers, `${seed}_fw`);
-  for (let i = 0; i < 3; i++) schedule[8 + i] = fwShuffled[i]!;
+  // Ordem de sorteio totalmente aleatória (não cronológica!)
+  const pickOrder = shuffleWithRng(
+    Array.from({ length: 14 }, (_, i) => i),
+    `${fullSeed}_order`
+  );
 
-  // 5) Reservas (slots 11..13): 1 Tier S ou A + 1 Tier B + 1 Tier C
-  const resTiers: DraftTier[] = gkIsS ? ['A', 'B', 'C'] : ['S', 'A', 'B'];
-  const resShuffled = shuffleWithRng(resTiers, `${seed}_res`);
-  for (let i = 0; i < 3; i++) schedule[11 + i] = resShuffled[i]!;
-
-  return schedule;
+  return { tierBySlot, pickOrder };
 }
 
-/**
- * Sorteia 3 opções aleatórias do Tier e Posição exatos da vaga (sem repetir atletas já escalados).
- * Caso haja menos de 3 atletas restantes naquela combinação exata, completa com o Tier mais próximo da mesma posição.
- */
 function rollPackForSlot(
   pool: EnrichedDraftChar[],
   slotPos: DraftPos | 'RES',
@@ -300,28 +317,49 @@ function DraftArtImg({
 
 export function DraftScreen() {
   const arenaId = useGameStore((s) => s.arenaId);
+  const localSide = useGameStore((s) => s.localSide);
+  const pvp = useGameStore((s) => s.pvp);
   const openSetupScreen = useGameStore((s) => s.openSetupScreen);
   const startDraftMatch = useGameStore((s) => s.startDraftMatch);
   const connectPvpRoom = useGameStore((s) => s.connectPvpRoom);
+  const sendPvpDraftProgress = useGameStore((s) => s.sendPvpDraftProgress);
+  const submitPvpDraft = useGameStore((s) => s.submitPvpDraft);
+
+  const isPvpDrafting = Boolean(pvp && pvp.connected && pvp.roomStage === 'DRAFTING');
 
   const catalogVersion = useGameStore((s) => s.catalogVersion);
   const pool = useMemo(() => DRAFT_CHARACTERS.map(enrichCharacter), [catalogVersion]);
   const byId = useMemo(() => Object.fromEntries(pool.map((c) => [c.id, c])), [pool]);
 
   const [draftSeed, setDraftSeed] = useState<string>(() => {
+    if (pvp?.draftSeed) return pvp.draftSeed;
     if (typeof window !== 'undefined') {
       const fromUrl = new URLSearchParams(window.location.search).get('sala')?.trim().toUpperCase();
       if (fromUrl) return fromUrl;
     }
     return makeRandomDraftCode();
   });
-  const [seedInput, setSeedInput] = useState<string>(() => draftSeed);
   const [slots, setSlots] = useState<Array<string | null>>(() => Array(14).fill(null));
   const [rerollsLeft, setRerollsLeft] = useState<number>(3);
   const [packNonce, setPackNonce] = useState<number>(0);
   const [inspectId, setInspectId] = useState<string | null>(null);
   const [note, setNote] = useState<string>('');
   const [hasActiveSplash, setHasActiveSplash] = useState<boolean>(false);
+
+  // Roleta animada de sorteio de Tier a cada nova vaga
+  const [rollingTier, setRollingTier] = useState<DraftTier | null>(null);
+
+  // Sincroniza seed quando entra em Draft PvP pela sala
+  useEffect(() => {
+    if (isPvpDrafting && pvp?.draftSeed && pvp.draftSeed !== draftSeed) {
+      setDraftSeed(pvp.draftSeed);
+      setSlots(Array(14).fill(null));
+      setRerollsLeft(3);
+      setPackNonce(0);
+      setInspectId(null);
+      setNote('');
+    }
+  }, [isPvpDrafting, pvp?.draftSeed, draftSeed]);
 
   const [scale, setScale] = useState(1);
   useEffect(() => {
@@ -336,33 +374,61 @@ export function DraftScreen() {
   const [, setModularTick] = useState(0);
   useEffect(() => subscribeModularSprites(() => setModularTick((t) => t + 1)), []);
 
-  // Cronograma de Tiers espelhado (mesmo Tier em cada vaga para Casa e Visitante / PvP!)
-  const tierSchedule = useMemo(() => generateMirrorTierSchedule(draftSeed), [draftSeed]);
+  // Cada jogador recebe a MESMA quantidade de Tiers (4 S, 5 A, 4 B, 1 C), em posições e ordem aleatórias!
+  const playerSalt = isPvpDrafting ? localSide : 'home';
+  const { tierBySlot, pickOrder } = useMemo(
+    () => generatePlayerDraftPlan(draftSeed, playerSalt),
+    [draftSeed, playerSalt]
+  );
 
-  const tierSummary = useMemo(() => {
-    const counts: Record<DraftTier, number> = { S: 0, A: 0, B: 0, C: 0 };
-    for (const t of tierSchedule) counts[t]++;
-    return counts;
-  }, [tierSchedule]);
-
-  const activeSlotIdx = useMemo(() => slots.findIndex((s) => !s), [slots]);
+  // Próximo slot livre seguindo a ordem aleatória pickOrder
+  const currentStepIndex = useMemo(() => pickOrder.findIndex((slotIdx) => !slots[slotIdx]), [pickOrder, slots]);
+  const activeSlotIdx = currentStepIndex >= 0 ? pickOrder[currentStepIndex]! : -1;
   const isFull = activeSlotIdx < 0;
+
+  // Dispara animação curta da roleta de Tier ao abrir uma nova vaga
+  useEffect(() => {
+    if (isFull) {
+      setRollingTier(null);
+      return;
+    }
+    const seq: DraftTier[] = ['C', 'B', 'A', 'S', 'B', 'A'];
+    let tick = 0;
+    setRollingTier(seq[0]!);
+    const iv = window.setInterval(() => {
+      tick++;
+      if (tick >= 6) {
+        window.clearInterval(iv);
+        setRollingTier(null);
+      } else {
+        setRollingTier(seq[tick % seq.length]!);
+      }
+    }, 65);
+    return () => window.clearInterval(iv);
+  }, [activeSlotIdx, packNonce, isFull]);
 
   const pickedSet = useMemo(() => new Set(slots.filter((id): id is string => Boolean(id))), [slots]);
 
-  // Pacote atual de 3 cartas sorteadas para a vaga ativa
+  const remainingTiers = useMemo(() => {
+    const rem: Record<DraftTier, number> = { S: 0, A: 0, B: 0, C: 0 };
+    for (let i = 0; i < 14; i++) {
+      if (!slots[i]) rem[tierBySlot[i]!]++;
+    }
+    return rem;
+  }, [slots, tierBySlot]);
+
   const currentPack = useMemo(() => {
     if (isFull) return [];
     const slotPos = SLOT_DEF[activeSlotIdx]!.p;
-    const slotTier = tierSchedule[activeSlotIdx]!;
+    const slotTier = tierBySlot[activeSlotIdx]!;
     return rollPackForSlot(
       pool,
       slotPos,
       slotTier,
       pickedSet,
-      `${draftSeed}_slot_${activeSlotIdx}_roll_${packNonce}`
+      `${draftSeed}_${playerSalt}_slot_${activeSlotIdx}_roll_${packNonce}`
     );
-  }, [isFull, activeSlotIdx, tierSchedule, pool, pickedSet, draftSeed, packNonce]);
+  }, [isFull, activeSlotIdx, tierBySlot, pool, pickedSet, draftSeed, playerSalt, packNonce]);
 
   const cur: EnrichedDraftChar = useMemo(() => {
     if (inspectId && byId[inspectId]) return byId[inspectId]!;
@@ -377,14 +443,18 @@ export function DraftScreen() {
 
   const pickFromPack = useCallback(
     (charId: string) => {
-      if (isFull || slots.includes(charId)) return;
+      if (isFull || rollingTier || slots.includes(charId)) return;
       const next = slots.slice();
       next[activeSlotIdx] = charId;
       setSlots(next);
       setInspectId(null);
       setNote('');
+      if (isPvpDrafting) {
+        const nextCount = next.filter(Boolean).length;
+        sendPvpDraftProgress(nextCount);
+      }
     },
-    [isFull, slots, activeSlotIdx]
+    [isFull, rollingTier, slots, activeSlotIdx, isPvpDrafting, sendPvpDraftProgress]
   );
 
   const handleRerollPack = useCallback(() => {
@@ -392,66 +462,73 @@ export function DraftScreen() {
     setRerollsLeft((r) => r - 1);
     setPackNonce((n) => n + 1);
     setInspectId(null);
-    setNote('Pacote re-sorteado mantendo o mesmo Tier!');
+    setNote('Novas 3 cartas sorteadas mantendo o mesmo Tier!');
   }, [isFull, rerollsLeft]);
 
-  const handleNewDraft = useCallback((customSeed?: string) => {
-    const nextSeed = (customSeed ?? makeRandomDraftCode()).trim().toUpperCase() || makeRandomDraftCode();
+  const handleNewDraft = useCallback(() => {
+    if (isPvpDrafting) return;
+    const nextSeed = makeRandomDraftCode();
     setDraftSeed(nextSeed);
-    setSeedInput(nextSeed);
     setSlots(Array(14).fill(null));
     setRerollsLeft(3);
     setPackNonce(0);
     setInspectId(null);
     setNote('');
-  }, []);
+  }, [isPvpDrafting]);
 
   const handleAutoComplete = useCallback(() => {
     const next = slots.slice();
     const used = new Set(next.filter((id): id is string => Boolean(id)));
-    for (let i = 0; i < SLOT_DEF.length; i++) {
-      if (next[i]) continue;
+    for (const slotIdx of pickOrder) {
+      if (next[slotIdx]) continue;
       const pack = rollPackForSlot(
         pool,
-        SLOT_DEF[i]!.p,
-        tierSchedule[i]!,
+        SLOT_DEF[slotIdx]!.p,
+        tierBySlot[slotIdx]!,
         used,
-        `${draftSeed}_auto_${i}_${packNonce}`
+        `${draftSeed}_${playerSalt}_auto_${slotIdx}_${packNonce}`
       );
       const best = pack.sort((a, b) => b.geral - a.geral)[0];
       if (best) {
-        next[i] = best.id;
+        next[slotIdx] = best.id;
         used.add(best.id);
       }
     }
     setSlots(next);
     setInspectId(null);
-    setNote('Elenco completo por sorteio espelhado!');
-  }, [slots, pool, tierSchedule, draftSeed, packNonce]);
+    setNote('Elenco completo por sorteio!');
+    if (isPvpDrafting) {
+      sendPvpDraftProgress(14);
+    }
+  }, [slots, pickOrder, pool, tierBySlot, draftSeed, playerSalt, packNonce, isPvpDrafting, sendPvpDraftProgress]);
 
   const handleConfirmTeam = useCallback(
     (aiVsAi = false) => {
       if (slots.some((s) => !s)) return;
       const homeIds = slots.slice(0, 11).filter((id): id is string => Boolean(id));
 
-      // Rival recebe EXATAMENTE os mesmos Tiers em cada uma das 14 vagas (personagens aleatórios daquele Tier!)
+      if (isPvpDrafting) {
+        submitPvpDraft(homeIds);
+        return;
+      }
+
+      // Rival recebe a MESMA quantidade de Tiers (4 S, 5 A, 4 B, 1 C), mas distribuídos em posições independentes!
+      const awayPlan = generatePlayerDraftPlan(draftSeed, 'away');
       const usedByHome = new Set(slots.filter((id): id is string => Boolean(id)));
       const rivalUsed = new Set<string>();
       const rivalSlots: Array<string | null> = Array(14).fill(null);
 
-      for (let i = 0; i < SLOT_DEF.length; i++) {
-        const slotPos = SLOT_DEF[i]!.p;
-        const slotTier = tierSchedule[i]!;
-        // Primeiro tenta sortear sem repetir atletas do jogador da casa (mais variedade)
+      for (const slotIdx of awayPlan.pickOrder) {
+        const slotPos = SLOT_DEF[slotIdx]!.p;
+        const slotTier = awayPlan.tierBySlot[slotIdx]!;
         const combinedExclude = new Set<string>([...usedByHome, ...rivalUsed]);
-        let pack = rollPackForSlot(pool, slotPos, slotTier, combinedExclude, `${draftSeed}_away_${i}`);
+        let pack = rollPackForSlot(pool, slotPos, slotTier, combinedExclude, `${draftSeed}_away_${slotIdx}`);
         if (pack.length === 0 || pack[0]!.tier !== slotTier) {
-          // Se o Tier exato (ex: GK S ou DF S) tiver poucos atletas, permite espelhar do pool sem repetir no time rival
-          pack = rollPackForSlot(pool, slotPos, slotTier, rivalUsed, `${draftSeed}_away_mirror_${i}`);
+          pack = rollPackForSlot(pool, slotPos, slotTier, rivalUsed, `${draftSeed}_away_fb_${slotIdx}`);
         }
         const pick = pack[0];
         if (pick) {
-          rivalSlots[i] = pick.id;
+          rivalSlots[slotIdx] = pick.id;
           rivalUsed.add(pick.id);
         }
       }
@@ -466,47 +543,51 @@ export function DraftScreen() {
         aiVsAi,
       });
     },
-    [slots, tierSchedule, pool, draftSeed, startDraftMatch, arenaId]
+    [slots, isPvpDrafting, submitPvpDraft, draftSeed, pool, startDraftMatch, arenaId]
   );
 
   const handleJoinPvpWithDraft = useCallback(() => {
     if (slots.some((s) => !s)) return;
     const homeIds = slots.slice(0, 11).filter((id): id is string => Boolean(id));
+    if (isPvpDrafting) {
+      submitPvpDraft(homeIds);
+      return;
+    }
     connectPvpRoom(draftSeed, undefined, {
       draftIds: homeIds,
       displayName: `Draft ${draftSeed}`,
       arenaId,
+      roomMode: 'draft',
     });
-  }, [slots, draftSeed, connectPvpRoom, arenaId]);
+  }, [slots, isPvpDrafting, submitPvpDraft, draftSeed, connectPvpRoom, arenaId]);
 
-  // Atalhos de teclado: 1/2/3 escolhem carta do pacote, R re-sorteia, Esc volta ao menu
+  // Atalhos de teclado: 1/2/3 selecionam carta, Enter recruta, R re-sorteia, Esc menu
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !isPvpDrafting) {
         e.preventDefault();
         openSetupScreen();
         return;
       }
-      if (!isFull && (e.key === '1' || e.key === '2' || e.key === '3')) {
-        const idx = Number(e.key) - 1;
-        const card = currentPack[idx];
+      if (!isFull && !rollingTier && (e.key === '1' || e.key === '2' || e.key === '3')) {
+        const card = currentPack[Number(e.key) - 1];
         if (card) {
           e.preventDefault();
           setInspectId(card.id);
         }
-      } else if (!isFull && e.key === 'Enter' && curInPack) {
+      } else if (!isFull && !rollingTier && e.key === 'Enter' && curInPack) {
         e.preventDefault();
         pickFromPack(cur.id);
-      } else if (!isFull && (e.key === 'r' || e.key === 'R')) {
+      } else if (!isFull && !rollingTier && (e.key === 'r' || e.key === 'R')) {
         e.preventDefault();
         handleRerollPack();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isFull, currentPack, curInPack, cur.id, pickFromPack, handleRerollPack, openSetupScreen]);
+  }, [isPvpDrafting, isFull, rollingTier, currentPack, curInPack, cur.id, pickFromPack, handleRerollPack, openSetupScreen]);
 
   const filledChars = slots.map((id) => (id ? byId[id] : null)).filter(Boolean) as EnrichedDraftChar[];
   const count = filledChars.length;
@@ -514,8 +595,11 @@ export function DraftScreen() {
   const topStars = filledChars.filter((c) => c.tier === 'S' || c.tier === 'A').length;
 
   const curSpr = getDraftCharPortrait(cur.raw.catalogIndex, cur.pos === 'GOL', 'home', cur.tier === 'S', cur.id);
-  const activeTier = !isFull ? tierSchedule[activeSlotIdx]! : 'S';
+  const activeTier = !isFull ? tierBySlot[activeSlotIdx]! : 'S';
   const activePos = !isFull ? SLOT_DEF[activeSlotIdx]!.p : 'RES';
+  const displayTier = rollingTier ?? activeTier;
+
+  const opponentLobbySeat = pvp ? (localSide === 'home' ? pvp.awayPlayer : pvp.homePlayer) : undefined;
 
   return (
     <div className="dr-viewport">
@@ -525,38 +609,47 @@ export function DraftScreen() {
 
         {/* TOPO */}
         <header className="mn-win dr-top">
-          <div className="mn-wt">DRAFT POR SORTEIO</div>
+          <div className="mn-wt">{isPvpDrafting ? `DRAFT PvP · SALA ${pvp?.roomCode}` : 'DRAFT POR SORTEIO'}</div>
           <div className="dr-rnd">
             <h1>MONTE SEU TIME</h1>
             <div className="sub">
-              Tiers espelhados (PvP justo):{' '}
-              <b>
-                {tierSummary.S}× S · {tierSummary.A}× A · {tierSummary.B}× B · {tierSummary.C}× C
-              </b>{' '}
-              — escolha 1 entre 3 sorteados por vaga.
+              Cota justa: <b>4× S · 5× A · 4× B · 1× C</b> em posições e ordem aleatórias.
             </div>
           </div>
-          <div className="dr-seed-box">
-            <label htmlFor="dr-seed-inp">SEED PvP</label>
-            <input
-              id="dr-seed-inp"
-              className="dr-seed-inp"
-              value={seedInput}
-              onChange={(e) => setSeedInput(e.target.value.toUpperCase())}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') handleNewDraft(seedInput);
-              }}
-              maxLength={12}
-              title="Use a mesma Seed no PvP para ambos receberem os mesmos Tiers por vaga"
-            />
-            <button className="dr-ft on" onClick={() => handleNewDraft(seedInput)}>
-              Usar
-            </button>
+
+          <div className="dr-quota-bar">
+            {(['S', 'A', 'B', 'C'] as DraftTier[]).map((t) => (
+              <span
+                key={t}
+                className="dr-qpill"
+                style={{
+                  borderColor: TIER_COLOR[t][0],
+                  opacity: remainingTiers[t] > 0 ? 1 : 0.35,
+                }}
+              >
+                <b style={{ color: TIER_COLOR[t][0] }}>{t}</b>
+                <em>restam {remainingTiers[t]}</em>
+              </span>
+            ))}
           </div>
+
+          {isPvpDrafting && opponentLobbySeat ? (
+            <div className="dr-pvp-live">
+              <span>RIVAL:</span>
+              <b>
+                {opponentLobbySeat.draftSubmitted
+                  ? '✓ Pronto (14/14)'
+                  : `${opponentLobbySeat.draftProgress}/14`}
+              </b>
+            </div>
+          ) : null}
+
           <div className="dr-sp" />
-          <button className="dr-chip" onClick={() => handleNewDraft()}>
-            🎲 Novo sorteio
-          </button>
+          {!isPvpDrafting ? (
+            <button className="dr-chip" onClick={handleNewDraft}>
+              🎲 Novo sorteio
+            </button>
+          ) : null}
           <button className="dr-chip" onClick={handleAutoComplete} disabled={isFull}>
             ⚡ Completar rápido
           </button>
@@ -565,45 +658,62 @@ export function DraftScreen() {
           </button>
         </header>
 
-        {/* ESQUERDA: PACOTE DA VAGA ATUAL (3 CARTAS SORTEADAS) */}
-        <section className="mn-win dr-pool" aria-label="Pacote sorteado da vaga">
+        {/* ESQUERDA: ROLETA DE TIER + 3 CARTAS SORTEADAS */}
+        <section className="mn-win dr-pool" aria-label="Sorteio da vaga atual">
           <div className="mn-wt">
             {isFull
               ? 'ELENCO COMPLETO · 14/14'
-              : `VAGA ${activeSlotIdx + 1}/14 · ${POS_FULL[activePos].toUpperCase()} · TIER ${activeTier}`}
+              : `ESCOLHA ${count + 1}/14 · ${POS_FULL[activePos].toUpperCase()}`}
           </div>
 
           {!isFull ? (
             <div className="dr-pack-wrap">
-              <div className="dr-pack-head">
+              {/* Banner da Roleta de Tier */}
+              <div
+                className={`dr-roulette-box ${rollingTier ? 'spinning' : 'landed'}`}
+                style={{
+                  borderColor: TIER_COLOR[displayTier][0],
+                  boxShadow: rollingTier
+                    ? `0 0 18px ${TIER_COLOR[displayTier][0]}55`
+                    : `0 0 28px ${TIER_COLOR[displayTier][0]}77`,
+                }}
+              >
                 <span
-                  className="dr-pack-tier"
+                  className="dr-roulette-badge"
                   style={{
-                    background: `linear-gradient(180deg,${TIER_COLOR[activeTier][0]},${TIER_COLOR[activeTier][1]})`,
-                    color: activeTier === 'S' || activeTier === 'C' ? '#1c1200' : '#fff',
+                    background: `linear-gradient(180deg,${TIER_COLOR[displayTier][0]},${TIER_COLOR[displayTier][1]})`,
+                    color: displayTier === 'S' || displayTier === 'C' ? '#1c1200' : '#fff',
                   }}
                 >
-                  TIER {activeTier}
+                  TIER {displayTier}
                 </span>
-                <div>
-                  <strong>Escolha 1 entre 3 sorteados</strong>
-                  <small>Posição: {POS_FULL[activePos]} · Clique para ver ficha ou 2× para recrutar</small>
+                <div className="dr-roulette-info">
+                  <strong>
+                    {rollingTier
+                      ? '🎲 Sorteando o Tier da vaga...'
+                      : `✨ Saiu TIER ${activeTier} para ${POS_FULL[activePos]}!`}
+                  </strong>
+                  <small>
+                    {rollingTier
+                      ? 'Aguarde o sorteio das 3 cartas...'
+                      : 'Clique numa carta para ver a ficha ou clique em ESCOLHER'}
+                  </small>
                 </div>
               </div>
 
-              <div className="dr-pack-grid">
+              {/* 3 Cartas Sorteadas */}
+              <div className={`dr-pack-grid ${rollingTier ? 'dimmed' : ''}`}>
                 {currentPack.map((c, idx) => {
                   const spr = getDraftCharPortrait(c.raw.catalogIndex, c.pos === 'GOL', 'home', c.tier === 'S', c.id);
                   const isSel = c.id === cur.id;
                   return (
-                    <button
+                    <div
                       key={c.id}
                       className={`dr-cd dr-pack-cd ${isSel ? 'on' : ''}`}
                       style={{
                         ['--tc' as string]: TIER_COLOR[c.tier][0],
                         ['--tc2' as string]: TIER_COLOR[c.tier][1],
                       }}
-                      aria-pressed={isSel}
                       onClick={() => setInspectId(c.id)}
                       onDoubleClick={() => pickFromPack(c.id)}
                     >
@@ -619,7 +729,17 @@ export function DraftScreen() {
                           <span className="dr-ovr">{c.geral}</span>
                         </div>
                       </div>
-                    </button>
+                      <button
+                        className="dr-pick-mini"
+                        disabled={Boolean(rollingTier)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          pickFromPack(c.id);
+                        }}
+                      >
+                        ESCOLHER
+                      </button>
+                    </div>
                   );
                 })}
               </div>
@@ -628,50 +748,27 @@ export function DraftScreen() {
                 <button
                   className="dr-chip"
                   style={{ width: '100%' }}
-                  disabled={rerollsLeft <= 0}
+                  disabled={rerollsLeft <= 0 || Boolean(rollingTier)}
                   onClick={handleRerollPack}
                 >
-                  🔄 Trocar 3 cartas do Tier {activeTier} ({rerollsLeft} restantes)
+                  🔄 Trocar 3 cartas deste Tier ({rerollsLeft} restantes)
                 </button>
-              </div>
-
-              <div className="dr-schedule-strip">
-                <div className="dr-schedule-title">CRONOGRAMA ESPELHADO (14 VAGAS)</div>
-                <div className="dr-schedule-pills">
-                  {tierSchedule.map((t, idx) => {
-                    const done = Boolean(slots[idx]);
-                    const isCur = idx === activeSlotIdx;
-                    return (
-                      <span
-                        key={idx}
-                        className={`dr-sch-pill t-${t} ${done ? 'done' : ''} ${isCur ? 'cur' : ''}`}
-                        title={`Vaga ${idx + 1}: ${SLOT_DEF[idx]!.p} (Tier ${t})`}
-                      >
-                        <small>{SLOT_DEF[idx]!.p}</small>
-                        <b>{t}</b>
-                      </span>
-                    );
-                  })}
-                </div>
               </div>
             </div>
           ) : (
             <div className="dr-pack-done">
               <div className="dr-pack-done-icon">⚡</div>
-              <h2>Time 14/14 fechado!</h2>
+              <h2>Elenco 14/14 fechado!</h2>
               <p>
-                Seu rival receberá exatamente a mesma distribuição de Tiers (
-                <b>
-                  {tierSummary.S}× S · {tierSummary.A}× A · {tierSummary.B}× B · {tierSummary.C}× C
-                </b>
-                ) com personagens aleatórios de Super Onze.
+                {isPvpDrafting
+                  ? 'Clique em ENVIAR ELENCO PvP à direita para ir ao Lobby e iniciar a partida contra seu amigo!'
+                  : 'Ambos os times têm exatamente 4× S · 5× A · 4× B · 1× C em posições sorteadas.'}
               </p>
-              <p style={{ fontSize: 14, color: '#9ab0e0' }}>
-                Clique em qualquer jogador no campo à direita para revisar os atributos ou inicie a partida!
-              </p>
-              <button className="dr-chip" onClick={() => handleNewDraft()}>
-                🎲 Sortear outro time
-              </button>
+              {!isPvpDrafting ? (
+                <button className="dr-chip" onClick={handleNewDraft}>
+                  🎲 Sortear outro elenco
+                </button>
+              ) : null}
             </div>
           )}
         </section>
@@ -699,7 +796,7 @@ export function DraftScreen() {
                 alt={cur.name}
                 onModeChange={setHasActiveSplash}
               />
-              <span className="dr-fb">{hasActiveSplash ? 'SPLASH ART' : 'PIXEL ART (SEM SPLASH)'}</span>
+              <span className="dr-fb">{hasActiveSplash ? 'SPLASH ART' : 'PIXEL ART'}</span>
               <span className="dr-bigtier">{cur.tier}</span>
               <div className="tag">
                 {hasActiveSplash ? 'SPLASH ART VINCULADA' : 'ADICIONE IMAGEM NO PAINEL ADMIN'}
@@ -754,33 +851,32 @@ export function DraftScreen() {
 
           <div className="dr-act">
             {!isFull && curInPack ? (
-              <button className="dr-go" onClick={() => pickFromPack(cur.id)}>
-                ★ ESCOLHER {cur.shortName.toUpperCase()} (VAGA {activeSlotIdx + 1}/14)
+              <button className="dr-go" disabled={Boolean(rollingTier)} onClick={() => pickFromPack(cur.id)}>
+                ★ ESCOLHER {cur.shortName.toUpperCase()} ({POS_FULL[activePos].toUpperCase()})
               </button>
             ) : curSlotIndex >= 0 ? (
               <button className="dr-go no" disabled>
-                ✓ ESCALADO NA VAGA {curSlotIndex + 1} ({SLOT_DEF[curSlotIndex]!.p})
+                ✓ ESCALADO ({SLOT_DEF[curSlotIndex]!.p} · TIER {cur.tier})
               </button>
             ) : (
               <button className="dr-go no" disabled>
-                SELECIONE UMA CARTA DO PACOTE À ESQUERDA
+                SELECIONE UMA CARTA SORTEADA À ESQUERDA
               </button>
             )}
           </div>
         </section>
 
-        {/* DIREITA: SEU TIME · 4-3-3 + 3 RESERVAS */}
+        {/* DIREITA: SEU TIME · 4-3-3 + 3 RESERVAS + AÇÕES VISÍVEIS */}
         <aside className="mn-win dr-team" aria-label="Seu time 4-3-3">
           <div className="mn-wt">SEU TIME · 4-3-3</div>
-          <div className="dr-pitch">
+          <div className="dr-pitch dr-pitch-compact">
             {SLOT_DEF.slice(0, 11).map((d, idx) => {
               const id = slots[idx];
               const p = id ? byId[id] : null;
-              const slotTier = tierSchedule[idx]!;
+              const isActive = idx === activeSlotIdx;
               const spr = p
                 ? getDraftCharPortrait(p.raw.catalogIndex, p.pos === 'GOL', 'home', p.tier === 'S', p.id)
                 : null;
-              const isActive = idx === activeSlotIdx;
               return (
                 <button
                   key={`st-${idx}`}
@@ -788,13 +884,9 @@ export function DraftScreen() {
                   style={{
                     left: d.x,
                     top: d.y,
-                    ['--tc' as string]: TIER_COLOR[p ? p.tier : slotTier][0],
+                    ...(p ? { ['--tc' as string]: TIER_COLOR[p.tier][0] } : {}),
                   }}
-                  title={
-                    p
-                      ? `${p.name} (Tier ${p.tier} · OVR ${p.geral})`
-                      : `Vaga ${idx + 1}: ${d.p} · Tier ${slotTier}`
-                  }
+                  title={p ? `${p.name} (Tier ${p.tier} · OVR ${p.geral})` : `Vaga ${d.p}`}
                   onClick={() => {
                     if (p) setInspectId(p.id);
                   }}
@@ -802,12 +894,14 @@ export function DraftScreen() {
                   <span className="c">
                     {p && spr ? (
                       <DraftArtImg splashUrl={p.splashUrl} pixelUrl={spr.pimg} />
+                    ) : isActive ? (
+                      '?'
                     ) : (
                       d.p
                     )}
                   </span>
-                  <span className="tb">{p ? p.tier : slotTier}</span>
-                  <span className="n">{p ? p.shortName : `T-${slotTier}`}</span>
+                  {p ? <span className="tb">{p.tier}</span> : null}
+                  <span className="n">{p ? p.shortName : isActive ? 'SORTEIO' : ''}</span>
                 </button>
               );
             })}
@@ -819,21 +913,16 @@ export function DraftScreen() {
               const idx = 11 + k;
               const id = slots[idx];
               const p = id ? byId[id] : null;
-              const slotTier = tierSchedule[idx]!;
+              const isActive = idx === activeSlotIdx;
               const spr = p
                 ? getDraftCharPortrait(p.raw.catalogIndex, p.pos === 'GOL', 'home', p.tier === 'S', p.id)
                 : null;
-              const isActive = idx === activeSlotIdx;
               return (
                 <button
                   key={`res-${idx}`}
                   className={`dr-slot ${p ? 'f' : ''} ${isActive ? 'hl' : ''}`}
-                  style={{ ['--tc' as string]: TIER_COLOR[p ? p.tier : slotTier][0] }}
-                  title={
-                    p
-                      ? `${p.name} (Tier ${p.tier} · OVR ${p.geral})`
-                      : `Reserva ${k + 1} · Tier ${slotTier}`
-                  }
+                  style={p ? { ['--tc' as string]: TIER_COLOR[p.tier][0] } : undefined}
+                  title={p ? `${p.name} (Tier ${p.tier} · OVR ${p.geral})` : `Reserva ${k + 1}`}
                   onClick={() => {
                     if (p) setInspectId(p.id);
                   }}
@@ -841,12 +930,14 @@ export function DraftScreen() {
                   <span className="c">
                     {p && spr ? (
                       <DraftArtImg splashUrl={p.splashUrl} pixelUrl={spr.pimg} />
+                    ) : isActive ? (
+                      '?'
                     ) : (
                       d.p
                     )}
                   </span>
-                  <span className="tb">{p ? p.tier : slotTier}</span>
-                  <span className="n">{p ? p.shortName : `T-${slotTier}`}</span>
+                  {p ? <span className="tb">{p.tier}</span> : null}
+                  <span className="n">{p ? p.shortName : isActive ? 'SORTEIO' : ''}</span>
                 </button>
               );
             })}
@@ -867,43 +958,43 @@ export function DraftScreen() {
             </div>
           </div>
 
-          <button
-            className={`dr-go dr-fin ${isFull ? '' : 'no'}`}
-            disabled={!isFull}
-            onClick={() => handleConfirmTeam(false)}
-          >
-            {isFull ? 'CONFIRMAR TIME (vs IA) ▶' : `FALTAM ${14 - count} ESCOLHAS`}
-          </button>
-          {isFull ? (
-            <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+          <div className="dr-team-btns">
+            {isPvpDrafting ? (
               <button
-                className="dr-go"
-                style={{
-                  flex: 1,
-                  height: 44,
-                  fontSize: 13,
-                  background: 'linear-gradient(180deg,#22c55e,#15803d)',
-                  color: '#fff',
-                }}
-                onClick={handleJoinPvpWithDraft}
+                className={`dr-go dr-fin ${isFull ? '' : 'no'}`}
+                disabled={!isFull}
+                onClick={() => handleConfirmTeam(false)}
               >
-                🌐 PvP ({draftSeed})
+                {isFull ? '✓ ENVIAR TIME PARA SALA PvP ▶' : `FALTAM ${14 - count} ESCOLHAS`}
               </button>
-              <button
-                className="dr-go"
-                style={{
-                  flex: 1,
-                  height: 44,
-                  fontSize: 13,
-                  background: 'linear-gradient(180deg,#2b427a,#1a2a54)',
-                  color: '#ffd24a',
-                }}
-                onClick={() => handleConfirmTeam(true)}
-              >
-                👁 IA vs IA
-              </button>
-            </div>
-          ) : null}
+            ) : (
+              <>
+                <button
+                  className={`dr-go dr-fin ${isFull ? '' : 'no'}`}
+                  disabled={!isFull}
+                  onClick={() => handleConfirmTeam(false)}
+                >
+                  {isFull ? '★ JOGAR vs IA ▶' : `FALTAM ${14 - count} ESCOLHAS`}
+                </button>
+                <div className="dr-team-subbtns">
+                  <button
+                    className={`dr-subbtn pvp ${isFull ? '' : 'no'}`}
+                    disabled={!isFull}
+                    onClick={handleJoinPvpWithDraft}
+                  >
+                    🌐 JOGAR PvP
+                  </button>
+                  <button
+                    className={`dr-subbtn ai ${isFull ? '' : 'no'}`}
+                    disabled={!isFull}
+                    onClick={() => handleConfirmTeam(true)}
+                  >
+                    👁 IA vs IA
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
         </aside>
       </div>
     </div>
