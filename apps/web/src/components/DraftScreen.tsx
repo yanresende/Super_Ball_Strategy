@@ -496,26 +496,28 @@ export function DraftScreen() {
   const avgGeral = count ? Math.round(filledChars.reduce((sum, c) => sum + c.geral, 0) / count) : 0;
   const topStars = filledChars.filter((c) => c.tier === 'S' || c.tier === 'A').length;
 
-  const [curTierA, curTierB] = TIER_COLOR[cur.tier];
-  const curSpr = getDraftCharPortrait(cur.raw.catalogIndex, cur.pos === 'GOL', 'home', cur.tier === 'S');
+  const curSpr = getDraftCharPortrait(cur.raw.catalogIndex, cur.pos === 'GOL', 'home', cur.tier === 'S', cur.id);
   const activeTier = !isFull ? tierSchedule[activeSlotIdx]! : 'S';
   const activePos = !isFull ? SLOT_DEF[activeSlotIdx]!.p : 'RES';
 
   return (
     <div className="dr-viewport">
       <div className="dr-app" style={{ transform: `scale(${scale})` }}>
-        {/* Barra superior */}
-        <header className="dr-win dr-top">
-          <div className="dr-wt">DRAFT POR SORTEIO · TIERS ESPELHADOS</div>
-          <div className="dr-ttl">
+        <div className="mn-sea" />
+        <div className="mn-waves" />
+
+        {/* TOPO */}
+        <header className="mn-win dr-top">
+          <div className="mn-wt">DRAFT POR SORTEIO</div>
+          <div className="dr-rnd">
             <h1>MONTE SEU TIME</h1>
-            <small>
-              Sorteio justo: os 2 times recebem exatamente{' '}
+            <div className="sub">
+              Tiers espelhados (PvP justo):{' '}
               <b>
                 {tierSummary.S}× S · {tierSummary.A}× A · {tierSummary.B}× B · {tierSummary.C}× C
               </b>{' '}
-              (personagens aleatórios de cada Tier).
-            </small>
+              — escolha 1 entre 3 sorteados por vaga.
+            </div>
           </div>
           <div className="dr-seed-box">
             <label htmlFor="dr-seed-inp">SEED PvP</label>
@@ -530,26 +532,25 @@ export function DraftScreen() {
               maxLength={12}
               title="Use a mesma Seed no PvP para ambos receberem os mesmos Tiers por vaga"
             />
-            <button className="dr-tb" onClick={() => handleNewDraft(seedInput)} title="Aplicar Seed">
+            <button className="dr-ft on" onClick={() => handleNewDraft(seedInput)}>
               Usar
             </button>
           </div>
-          <div className="dr-tbtns">
-            <button className="dr-tb" onClick={() => handleNewDraft()}>
-              🎲 Novo sorteio
-            </button>
-            <button className="dr-tb" onClick={handleAutoComplete} disabled={isFull}>
-              ⚡ Completar rápido
-            </button>
-            <button className="dr-tb" onClick={openSetupScreen}>
-              ‹ Menu
-            </button>
-          </div>
+          <div className="dr-sp" />
+          <button className="dr-chip" onClick={() => handleNewDraft()}>
+            🎲 Novo sorteio
+          </button>
+          <button className="dr-chip" onClick={handleAutoComplete} disabled={isFull}>
+            ⚡ Completar rápido
+          </button>
+          <button className="dr-chip" onClick={openSetupScreen}>
+            ‹ Menu
+          </button>
         </header>
 
-        {/* Coluna 1: Pacote da Vaga Atual (3 Cartas Sorteadas) */}
-        <section className="dr-win dr-list">
-          <div className="dr-wt">
+        {/* ESQUERDA: PACOTE DA VAGA ATUAL (3 CARTAS SORTEADAS) */}
+        <section className="mn-win dr-pool" aria-label="Pacote sorteado da vaga">
+          <div className="mn-wt">
             {isFull
               ? 'ELENCO COMPLETO · 14/14'
               : `VAGA ${activeSlotIdx + 1}/14 · ${POS_FULL[activePos].toUpperCase()} · TIER ${activeTier}`}
@@ -569,36 +570,37 @@ export function DraftScreen() {
                 </span>
                 <div>
                   <strong>Escolha 1 entre 3 sorteados</strong>
-                  <small>Posição: {POS_FULL[activePos]} · Clique para ver ficha ou clique 2× para recrutar</small>
+                  <small>Posição: {POS_FULL[activePos]} · Clique para ver ficha ou 2× para recrutar</small>
                 </div>
               </div>
 
               <div className="dr-pack-grid">
                 {currentPack.map((c, idx) => {
-                  const [ta, tb] = TIER_COLOR[c.tier];
-                  const spr = getDraftCharPortrait(c.raw.catalogIndex, c.pos === 'GOL', 'home', c.tier === 'S');
+                  const spr = getDraftCharPortrait(c.raw.catalogIndex, c.pos === 'GOL', 'home', c.tier === 'S', c.id);
                   const isSel = c.id === cur.id;
                   return (
                     <button
                       key={c.id}
-                      className={`dr-cd dr-pack-cd ${isSel ? 'sel' : ''}`}
+                      className={`dr-cd dr-pack-cd ${isSel ? 'on' : ''}`}
                       style={{
-                        ['--ta' as string]: ta,
-                        ['--tb' as string]: tb,
-                        ['--tc' as string]: c.tier === 'S' || c.tier === 'C' ? '#1c1200' : '#fff',
+                        ['--tc' as string]: TIER_COLOR[c.tier][0],
+                        ['--tc2' as string]: TIER_COLOR[c.tier][1],
                       }}
+                      aria-pressed={isSel}
                       onClick={() => setInspectId(c.id)}
                       onDoubleClick={() => pickFromPack(c.id)}
                     >
-                      <span className="tier">{c.tier}</span>
-                      <span className="cost">#{idx + 1}</span>
+                      <span className="dr-tier">{c.tier}</span>
+                      <span className="dr-cost">#{idx + 1}</span>
                       <div className="art">
                         <DraftArtImg splashUrl={c.splashUrl} pixelUrl={spr.pimg} />
                       </div>
-                      <div className="nm">{c.shortName}</div>
-                      <div className="meta">
-                        <span className="pos">{c.pos}</span>
-                        <span className="ovr">{c.geral}</span>
+                      <div className="info">
+                        <div className="nm">{c.shortName}</div>
+                        <div className="meta">
+                          <span className="dr-pos">{c.pos}</span>
+                          <span className="dr-ovr">{c.geral}</span>
+                        </div>
                       </div>
                     </button>
                   );
@@ -607,8 +609,8 @@ export function DraftScreen() {
 
               <div className="dr-pack-actions">
                 <button
-                  className="dr-tb"
-                  style={{ width: '100%', padding: '10px 14px' }}
+                  className="dr-chip"
+                  style={{ width: '100%' }}
                   disabled={rerollsLeft <= 0}
                   onClick={handleRerollPack}
                 >
@@ -650,119 +652,127 @@ export function DraftScreen() {
               <p style={{ fontSize: 14, color: '#9ab0e0' }}>
                 Clique em qualquer jogador no campo à direita para revisar os atributos ou inicie a partida!
               </p>
-              <button className="dr-tb" onClick={() => handleNewDraft()}>
+              <button className="dr-chip" onClick={() => handleNewDraft()}>
                 🎲 Sortear outro time
               </button>
             </div>
           )}
         </section>
 
-        {/* Coluna 2: Ficha do Atleta */}
-        <section className="dr-win dr-det">
-          <div className="dr-wt">FICHA DO ATLETA</div>
+        {/* CENTRO: FICHA DO ATLETA */}
+        <section
+          className="mn-win dr-det"
+          aria-label="Ficha do atleta"
+          style={{
+            ['--tc' as string]: TIER_COLOR[cur.tier][0],
+            ['--tc2' as string]: TIER_COLOR[cur.tier][1],
+          }}
+        >
+          <div className="mn-wt">FICHA DO ATLETA</div>
           <div className="dr-hero">
-            <div
-              className="dr-frame"
-              style={{
-                ['--ta' as string]: curTierA,
-                ['--tb' as string]: curTierB,
-                ['--tc' as string]: cur.tier === 'S' || cur.tier === 'C' ? '#1c1200' : '#fff',
-              }}
-            >
-              <span className="tg">{cur.tier}</span>
+            <div className="dr-frame">
+              <span className="dr-cb a" />
+              <span className="dr-cb b" />
+              <span className="dr-cb c" />
+              <span className="dr-cb d" />
               <DraftArtImg
                 splashUrl={cur.splashUrl}
-                pixelUrl={curSpr.pimg}
+                pixelUrl={curSpr.img}
                 baseClass="big"
                 alt={cur.name}
                 onModeChange={setHasActiveSplash}
               />
-              {!hasActiveSplash ? (
-                <>
-                  <span className="ph-badge">PIXEL ART (SEM SPLASH)</span>
-                  <span className="ph-note">ADICIONE IMAGEM NO PAINEL ADMIN</span>
-                </>
-              ) : null}
+              <span className="dr-fb">{hasActiveSplash ? 'SPLASH ART' : 'PIXEL ART (SEM SPLASH)'}</span>
+              <span className="dr-bigtier">{cur.tier}</span>
+              <div className="tag">
+                {hasActiveSplash ? 'SPLASH ART VINCULADA' : 'ADICIONE IMAGEM NO PAINEL ADMIN'}
+              </div>
             </div>
 
-            <div className="dr-info">
+            <div className="dr-who">
               <h2>{cur.name}</h2>
-              <div className="dr-chips">
-                <span className="t">TIER {cur.tier}</span>
-                <span>{POS_FULL[cur.pos]}</span>
-                <span>{cur.elemLabel}</span>
+              <div className="row">
+                <span className="dr-tg t">TIER {cur.tier}</span>
+                <span className="dr-tg">{POS_FULL[cur.pos]}</span>
+                <span className="dr-tg">{cur.elemLabel}</span>
               </div>
-              <div className="dr-ovr">
+              <div className="dr-ovrbox">
                 <b>{cur.geral}</b>
                 <span>GERAL</span>
               </div>
               <div className="dr-stats">
                 {cur.stats6.map((st) => (
-                  <div key={st.key} className="dr-stat">
+                  <div key={st.key} className="dr-sr">
                     <em>{st.label}</em>
-                    <i className="bar">
-                      <b style={{ width: `${st.value}%`, background: statBarColor(st.value) }} />
-                    </i>
-                    <strong style={{ color: statNumColor(st.value) }}>{st.value}</strong>
+                    <div className="dr-bar">
+                      <i
+                        style={{
+                          ['--w' as string]: `${st.value}%`,
+                          ['--c' as string]: statBarColor(st.value),
+                        }}
+                      />
+                    </div>
+                    <b style={{ color: statNumColor(st.value) }}>{st.value}</b>
                   </div>
                 ))}
               </div>
             </div>
           </div>
 
-          <div className="dr-skt">HABILIDADES</div>
+          <div className="dr-sec">HABILIDADES</div>
           <div className="dr-sks">
             {cur.skills.map((sk, idx) => (
-              <div key={`${cur.id}-${idx}`} className="dr-sk">
-                <b>{sk.name}</b>
-                <span className="tp" style={{ color: sk.color }}>
-                  {sk.typeLabel}
-                </span>
-                <em>{sk.elem}</em>
+              <div key={`${cur.id}-sk-${idx}`} className="dr-sk" style={{ ['--c' as string]: sk.color }}>
+                <i />
+                <span>{sk.name}</span>
+                <em>{sk.typeLabel}</em>
+                <u>{sk.elem}</u>
               </div>
             ))}
           </div>
 
-          <div className="dr-note">{note}</div>
+          <div className="dr-note" role="status">
+            {note}
+          </div>
 
-          {!isFull && curInPack ? (
-            <button className="dr-go" onClick={() => pickFromPack(cur.id)}>
-              ★ ESCOLHER {cur.shortName.toUpperCase()} (VAGA {activeSlotIdx + 1}/14)
-            </button>
-          ) : curSlotIndex >= 0 ? (
-            <button className="dr-go no" disabled>
-              ✓ JÁ ESCALADO NA VAGA {curSlotIndex + 1} ({SLOT_DEF[curSlotIndex]!.p})
-            </button>
-          ) : (
-            <button className="dr-go no" disabled>
-              SELECIONE UMA CARTA DO PACOTE À ESQUERDA
-            </button>
-          )}
+          <div className="dr-act">
+            {!isFull && curInPack ? (
+              <button className="dr-go" onClick={() => pickFromPack(cur.id)}>
+                ★ ESCOLHER {cur.shortName.toUpperCase()} (VAGA {activeSlotIdx + 1}/14)
+              </button>
+            ) : curSlotIndex >= 0 ? (
+              <button className="dr-go no" disabled>
+                ✓ ESCALADO NA VAGA {curSlotIndex + 1} ({SLOT_DEF[curSlotIndex]!.p})
+              </button>
+            ) : (
+              <button className="dr-go no" disabled>
+                SELECIONE UMA CARTA DO PACOTE À ESQUERDA
+              </button>
+            )}
+          </div>
         </section>
 
-        {/* Coluna 3: Seu Time (Campo 4-3-3 + Reservas) */}
-        <aside className="dr-win dr-team">
-          <div className="dr-wt">SEU TIME · 4-3-3</div>
+        {/* DIREITA: SEU TIME · 4-3-3 + 3 RESERVAS */}
+        <aside className="mn-win dr-team" aria-label="Seu time 4-3-3">
+          <div className="mn-wt">SEU TIME · 4-3-3</div>
           <div className="dr-pitch">
-            <div className="dr-pl" />
-            <div className="dr-mid" />
-            <div className="dr-cir" />
-            <div className="dr-box top" />
-            <div className="dr-box bot" />
             {SLOT_DEF.slice(0, 11).map((d, idx) => {
               const id = slots[idx];
               const p = id ? byId[id] : null;
               const slotTier = tierSchedule[idx]!;
               const spr = p
-                ? getDraftCharPortrait(p.raw.catalogIndex, p.pos === 'GOL', 'home', p.tier === 'S')
+                ? getDraftCharPortrait(p.raw.catalogIndex, p.pos === 'GOL', 'home', p.tier === 'S', p.id)
                 : null;
               const isActive = idx === activeSlotIdx;
-              const isSelected = Boolean(p && p.id === cur.id);
               return (
                 <button
-                  key={idx}
-                  className={`dr-slot ${p ? 'ok' : ''} ${isActive ? 'need' : ''} ${isSelected ? 'cur' : ''}`}
-                  style={{ left: d.x, top: d.y }}
+                  key={`st-${idx}`}
+                  className={`dr-slot ${p ? 'f' : ''} ${isActive ? 'hl' : ''}`}
+                  style={{
+                    left: d.x,
+                    top: d.y,
+                    ['--tc' as string]: TIER_COLOR[p ? p.tier : slotTier][0],
+                  }}
                   title={
                     p
                       ? `${p.name} (Tier ${p.tier} · OVR ${p.geral})`
@@ -786,22 +796,22 @@ export function DraftScreen() {
             })}
           </div>
 
-          <div className="dr-bt">RESERVAS</div>
-          <div className="dr-bench">
+          <div className="dr-rl">RESERVAS</div>
+          <div className="dr-res">
             {SLOT_DEF.slice(11).map((d, k) => {
               const idx = 11 + k;
               const id = slots[idx];
               const p = id ? byId[id] : null;
               const slotTier = tierSchedule[idx]!;
               const spr = p
-                ? getDraftCharPortrait(p.raw.catalogIndex, p.pos === 'GOL', 'home', p.tier === 'S')
+                ? getDraftCharPortrait(p.raw.catalogIndex, p.pos === 'GOL', 'home', p.tier === 'S', p.id)
                 : null;
               const isActive = idx === activeSlotIdx;
-              const isSelected = Boolean(p && p.id === cur.id);
               return (
                 <button
-                  key={idx}
-                  className={`dr-slot ${p ? 'ok' : ''} ${isActive ? 'need' : ''} ${isSelected ? 'cur' : ''}`}
+                  key={`res-${idx}`}
+                  className={`dr-slot ${p ? 'f' : ''} ${isActive ? 'hl' : ''}`}
+                  style={{ ['--tc' as string]: TIER_COLOR[p ? p.tier : slotTier][0] }}
                   title={
                     p
                       ? `${p.name} (Tier ${p.tier} · OVR ${p.geral})`
