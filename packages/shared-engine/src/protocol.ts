@@ -8,6 +8,13 @@ import type {
 } from './types';
 import type { CustomSquadConfig } from './squadCode';
 
+export interface PvpLobbyPlayer {
+  displayName: string;
+  isDraft: boolean;
+  squadLabel: string;
+  readyToStart: boolean;
+}
+
 export type ClientToServerMessage =
   | {
       type: 'JOIN_ROOM';
@@ -15,7 +22,11 @@ export type ClientToServerMessage =
       displayName: string;
       schoolId: SchoolId;
       customSquad?: CustomSquadConfig;
+      draftIds?: string[];
       arenaId?: ArenaId;
+    }
+  | {
+      type: 'START_MATCH';
     }
   | {
       type: 'COMMIT_PLAN';
@@ -35,6 +46,9 @@ export type ServerToClientMessage =
       assignedSide: TeamSide;
       opponentConnected: boolean;
       opponentReady: boolean;
+      lobbyOpen: boolean;
+      homePlayer?: PvpLobbyPlayer;
+      awayPlayer?: PvpLobbyPlayer;
       state: MatchState;
     }
   | {

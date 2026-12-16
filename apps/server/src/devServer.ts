@@ -1,7 +1,11 @@
 import http from 'node:http';
 import crypto from 'node:crypto';
 import type { Duplex } from 'node:stream';
-import type { ClientToServerMessage, ServerToClientMessage } from '@raio-tatico/shared-engine';
+import {
+  applyCatalogOverrides,
+  type ClientToServerMessage,
+  type ServerToClientMessage,
+} from '@raio-tatico/shared-engine';
 import { MatchRoom } from './room';
 import { createCatalogStore } from './db/store';
 import { createHttpRequestHandler } from './api';
@@ -57,7 +61,12 @@ function getOrCreateRoom(roomCode: string): MatchRoom {
 async function bootstrap() {
   const store = createCatalogStore();
   await store.init();
-  const health = await store.getHealth();
+  const [chars, skills, health] = await Promise.all([
+    store.listCharacters({ includeInactive: false }),
+    store.listSkills(),
+    store.getHealth(),
+  ]);
+  applyCatalogOverrides(chars, skills);
 
   const requestHandler = createHttpRequestHandler({
     store,

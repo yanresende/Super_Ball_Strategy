@@ -12,6 +12,7 @@ import {
   type MatchState,
   type PlannedOrder,
   type PlayerUnit,
+  type PvpLobbyPlayer,
   type ReplayLog,
   type ResolutionSubphase,
   type RoundPlan,
@@ -122,6 +123,10 @@ export interface PvpSessionState {
   opponentConnected: boolean;
   opponentReady: boolean;
   waitingForOpponent: boolean;
+  lobbyOpen: boolean;
+  isDraftRoom: boolean;
+  homePlayer?: PvpLobbyPlayer;
+  awayPlayer?: PvpLobbyPlayer;
   error: string | null;
 }
 
@@ -221,7 +226,12 @@ interface GameStore {
   toggleBgm: () => void;
   advanceTutorial: () => void;
   dismissTutorial: () => void;
-  connectPvpRoom: (roomCode: string, serverUrl?: string) => void;
+  connectPvpRoom: (
+    roomCode: string,
+    serverUrl?: string,
+    opts?: { draftIds?: string[]; displayName?: string; arenaId?: ArenaId }
+  ) => void;
+  confirmPvpStart: () => void;
   disconnectPvp: () => void;
   playResolutionResult: (result: RoundResolutionResult) => Promise<void>;
   selectUnit: (unitId: string | null) => void;
@@ -419,7 +429,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
     typeof window !== 'undefined' &&
     (window.location.pathname.startsWith('/admin') || window.location.hash === '#admin')
       ? 'admin'
-      : 'setup',
+      : typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('draft') === '1'
+        ? 'draft'
+        : 'setup',
   catalogVersion: 0,
   localSide: 'home',
   homeSchool: 'estrela',
@@ -673,13 +685,16 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({ pvp: null, localSide: 'home' });
   },
 
-  connectPvpRoom: (rawCode, serverUrl = DEFAULT_PVP_WS_URL) => {
+  connectPvpRoom: (rawCode, serverUrl = DEFAULT_PVP_WS_URL, opts) => {
     const roomCode = rawCode.trim().toUpperCase() || 'RAIO-42';
+    clearAiVsAiTimer();
     get().disconnectPvp();
-    const s = get();
+    const isDraftRoom = Boolean(opts?.draftIds && opts.draftIds.length === 11);
 
     set({
       screen: 'match',
+      aiVsAi: false,
+      aiVsAiPaused: false,
       miniCup: null,
       pvp: {
         roomCode,
@@ -688,6 +703,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
         opponentConnected: false,
         opponentReady: false,
         waitingForOpponent: false,
+        lobbyOpen: true,
+        isDraftRoom,
         error: null,
       },
       liveHeadline: `Conectando à sala PvP ${roomCode} em ${serverUrl}...`,
@@ -701,10 +718,17 @@ export const useGameStore = create<GameStore>((set, get) => ({
       sendPvpMessage({
         type: 'JOIN_ROOM',
         roomCode,
-        displayName: cur.useCustomHome ? cur.customSquad.displayName : SCHOOL_PRESETS[cur.homeSchool].displayName,
+        displayName:
+          opts?.displayName ||
+          (isDraftRoom
+            ? `Draft ${roomCode}`
+            : cur.useCustomHome
+              ? cur.customSquad.displayName
+              : SCHOOL_PRESETS[cur.homeSchool].displayName),
         schoolId: cur.homeSchool,
-        customSquad: cur.useCustomHome ? cur.customSquad : undefined,
-        arenaId: cur.arenaId,
+        customSquad: !isDraftRoom && cur.useCustomHome ? cur.customSquad : undefined,
+        draftIds: opts?.draftIds,
+        arenaId: opts?.arenaId ?? cur.arenaId,
       });
     };
 
@@ -726,13 +750,18 @@ export const useGameStore = create<GameStore>((set, get) => ({
                   connected: true,
                   opponentConnected: msg.opponentConnected,
                   opponentReady: msg.opponentReady,
+                  lobbyOpen: msg.lobbyOpen,
+                  homePlayer: msg.homePlayer,
+                  awayPlayer: msg.awayPlayer,
                   waitingForOpponent: false,
                   error: null,
                 }
               : null,
-            liveHeadline: msg.opponentConnected
-              ? `Sala ${msg.roomCode} (${msg.assignedSide === 'home' ? 'Casa' : 'Visitante'}): ambos conectados! Planeje seus 3 PA.`
-              : `Sala ${msg.roomCode} criada! Envie o link de convite e aguarde seu amigo entrar.`,
+            liveHeadline: msg.lobbyOpen
+              ? msg.opponentConnected
+                ? `Sala ${msg.roomCode}: ambos conectados! Clique em INICIAR PARTIDA para começar.`
+                : `Sala ${msg.roomCode} criada! Envie o link de convite e aguarde seu amigo entrar.`
+              : `Sala ${msg.roomCode} (${msg.assignedSide === 'home' ? 'Casa' : 'Visitante'}): partida em andamento! Planeje seus 4 PA.`,
           }));
         } else if (msg.type === 'OPPONENT_READY') {
           set((cur) => ({
@@ -768,6 +797,13 @@ export const useGameStore = create<GameStore>((set, get) => ({
       if (activePvpSocket === ws) activePvpSocket = null;
       set((cur) => (cur.pvp ? { pvp: { ...cur.pvp, connected: false } } : {}));
     };
+  },
+
+  confirmPvpStart: () => {
+    const s = get();
+    if (!s.pvp || !s.pvp.connected) return;
+    sendPvpMessage({ type: 'START_MATCH' });
+    set({ liveHeadline: 'Você confirmou! Aguardando o oponente clicar em INICIAR PARTIDA...' });
   },
 
   setSetupSelection: (opts) =>

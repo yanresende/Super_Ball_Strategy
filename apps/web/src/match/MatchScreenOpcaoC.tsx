@@ -1923,6 +1923,155 @@ export function MatchScreenOpcaoC() {
           onHit={handleVfxHit}
         />
 
+        {/* LOBBY PvP (2 JOGADORES NA SALA + INICIAR PARTIDA) */}
+        {s.pvp && s.pvp.lobbyOpen ? (() => {
+          const pvp = s.pvp;
+          const myLobbySeat = localSide === 'home' ? pvp.homePlayer : pvp.awayPlayer;
+          const bothInRoom = Boolean(pvp.homePlayer && pvp.awayPlayer);
+          const iAmReady = Boolean(myLobbySeat?.readyToStart);
+          const inviteUrl =
+            typeof window !== 'undefined'
+              ? `${window.location.origin}/?sala=${encodeURIComponent(pvp.roomCode)}${pvp.isDraftRoom ? '&draft=1' : ''}`
+              : '';
+          return (
+            <div className="modal-overlay" style={{ zIndex: 980 }}>
+              <div className="modal-card" style={{ maxWidth: 680, width: '92%' }}>
+                <h2 className="oc-px" style={{ margin: '0 0 6px', color: '#ffd24a', fontSize: 30 }}>
+                  SALA PvP · {pvp.roomCode}
+                </h2>
+                <p style={{ margin: '0 0 16px', fontSize: 15, color: '#b7c8ee' }}>
+                  {pvp.error
+                    ? pvp.error
+                    : bothInRoom
+                      ? 'Os 2 jogadores estão na sala! Ambos devem clicar em INICIAR PARTIDA.'
+                      : 'Aguardando o 2º jogador entrar na sala. Envie o código ou link abaixo:'}
+                </p>
+
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: '1fr auto 1fr',
+                    gap: 12,
+                    alignItems: 'center',
+                    marginBottom: 18,
+                  }}
+                >
+                  {/* Jogador 1 (Casa) */}
+                  <div
+                    style={{
+                      padding: 14,
+                      borderRadius: 10,
+                      background: 'rgba(217, 56, 46, 0.16)',
+                      border: `2px solid ${pvp.homePlayer?.readyToStart ? '#4ade80' : 'rgba(255,210,74,0.45)'}`,
+                      textAlign: 'left',
+                    }}
+                  >
+                    <div style={{ fontSize: 11, fontWeight: 800, color: '#ff9b95' }}>
+                      CASA (JOGADOR 1) {localSide === 'home' ? '· VOCÊ' : ''}
+                    </div>
+                    <div style={{ fontSize: 18, fontWeight: 800, color: '#fff', marginTop: 4 }}>
+                      {pvp.homePlayer ? pvp.homePlayer.displayName : 'Aguardando...'}
+                    </div>
+                    <div style={{ fontSize: 12, color: '#cbd5e1', marginTop: 2 }}>
+                      {pvp.homePlayer ? pvp.homePlayer.squadLabel : 'Vaga aberta'}
+                    </div>
+                    <div
+                      style={{
+                        marginTop: 8,
+                        fontSize: 12,
+                        fontWeight: 800,
+                        color: pvp.homePlayer?.readyToStart ? '#4ade80' : '#ffd24a',
+                      }}
+                    >
+                      {pvp.homePlayer
+                        ? pvp.homePlayer.readyToStart
+                          ? '✓ PRONTO PARA JOGAR'
+                          : '● Conectado'
+                        : '○ Vazio'}
+                    </div>
+                  </div>
+
+                  <div className="oc-px" style={{ fontSize: 22, color: '#ffd24a' }}>
+                    VS
+                  </div>
+
+                  {/* Jogador 2 (Visitante) */}
+                  <div
+                    style={{
+                      padding: 14,
+                      borderRadius: 10,
+                      background: 'rgba(43, 102, 200, 0.2)',
+                      border: `2px solid ${pvp.awayPlayer?.readyToStart ? '#4ade80' : 'rgba(147,197,253,0.45)'}`,
+                      textAlign: 'left',
+                    }}
+                  >
+                    <div style={{ fontSize: 11, fontWeight: 800, color: '#93c5fd' }}>
+                      VISITANTE (JOGADOR 2) {localSide === 'away' ? '· VOCÊ' : ''}
+                    </div>
+                    <div style={{ fontSize: 18, fontWeight: 800, color: '#fff', marginTop: 4 }}>
+                      {pvp.awayPlayer ? pvp.awayPlayer.displayName : 'Aguardando entrar...'}
+                    </div>
+                    <div style={{ fontSize: 12, color: '#cbd5e1', marginTop: 2 }}>
+                      {pvp.awayPlayer ? pvp.awayPlayer.squadLabel : 'Envie o link de convite'}
+                    </div>
+                    <div
+                      style={{
+                        marginTop: 8,
+                        fontSize: 12,
+                        fontWeight: 800,
+                        color: pvp.awayPlayer?.readyToStart ? '#4ade80' : pvp.awayPlayer ? '#ffd24a' : '#94a3b8',
+                      }}
+                    >
+                      {pvp.awayPlayer
+                        ? pvp.awayPlayer.readyToStart
+                          ? '✓ PRONTO PARA JOGAR'
+                          : '● Conectado'
+                        : '○ Aguardando...'}
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
+                  <button
+                    className="oc-chip"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(inviteUrl);
+                        setReplayCopied(true);
+                        window.setTimeout(() => setReplayCopied(false), 2000);
+                      } catch {
+                        // ignore
+                      }
+                    }}
+                  >
+                    {replayCopied ? '✓ Link copiado!' : '📋 Copiar Link de Convite'}
+                  </button>
+                  <button
+                    className="oc-chip on"
+                    disabled={!bothInRoom || iAmReady || !pvp.connected}
+                    style={{
+                      background: bothInRoom && !iAmReady ? 'linear-gradient(180deg,#ffd24a,#ff9d1a)' : undefined,
+                      color: bothInRoom && !iAmReady ? '#1c1200' : undefined,
+                      fontWeight: 900,
+                      opacity: !bothInRoom || iAmReady ? 0.65 : 1,
+                    }}
+                    onClick={s.confirmPvpStart}
+                  >
+                    {iAmReady
+                      ? '✓ PRONTO! Aguardando oponente...'
+                      : bothInRoom
+                        ? '★ INICIAR PARTIDA'
+                        : 'Aguardando 2º jogador...'}
+                  </button>
+                  <button className="oc-chip" onClick={s.openSetupScreen}>
+                    ← Sair da Sala
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })() : null}
+
         {/* MODAIS DE INTERVALO / FIM DE JOGO / PUZZLE */}
         {match.phase === 'HALFTIME' && !isResolving ? (
           <div className="modal-overlay">

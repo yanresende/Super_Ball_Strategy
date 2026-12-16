@@ -302,12 +302,19 @@ export function DraftScreen() {
   const arenaId = useGameStore((s) => s.arenaId);
   const openSetupScreen = useGameStore((s) => s.openSetupScreen);
   const startDraftMatch = useGameStore((s) => s.startDraftMatch);
+  const connectPvpRoom = useGameStore((s) => s.connectPvpRoom);
 
   const catalogVersion = useGameStore((s) => s.catalogVersion);
   const pool = useMemo(() => DRAFT_CHARACTERS.map(enrichCharacter), [catalogVersion]);
   const byId = useMemo(() => Object.fromEntries(pool.map((c) => [c.id, c])), [pool]);
 
-  const [draftSeed, setDraftSeed] = useState<string>(() => makeRandomDraftCode());
+  const [draftSeed, setDraftSeed] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      const fromUrl = new URLSearchParams(window.location.search).get('sala')?.trim().toUpperCase();
+      if (fromUrl) return fromUrl;
+    }
+    return makeRandomDraftCode();
+  });
   const [seedInput, setSeedInput] = useState<string>(() => draftSeed);
   const [slots, setSlots] = useState<Array<string | null>>(() => Array(14).fill(null));
   const [rerollsLeft, setRerollsLeft] = useState<number>(3);
@@ -461,6 +468,16 @@ export function DraftScreen() {
     },
     [slots, tierSchedule, pool, draftSeed, startDraftMatch, arenaId]
   );
+
+  const handleJoinPvpWithDraft = useCallback(() => {
+    if (slots.some((s) => !s)) return;
+    const homeIds = slots.slice(0, 11).filter((id): id is string => Boolean(id));
+    connectPvpRoom(draftSeed, undefined, {
+      draftIds: homeIds,
+      displayName: `Draft ${draftSeed}`,
+      arenaId,
+    });
+  }, [slots, draftSeed, connectPvpRoom, arenaId]);
 
   // Atalhos de teclado: 1/2/3 escolhem carta do pacote, R re-sorteia, Esc volta ao menu
   useEffect(() => {
@@ -855,16 +872,37 @@ export function DraftScreen() {
             disabled={!isFull}
             onClick={() => handleConfirmTeam(false)}
           >
-            {isFull ? 'CONFIRMAR TIME ▶' : `FALTAM ${14 - count} ESCOLHAS`}
+            {isFull ? 'CONFIRMAR TIME (vs IA) ▶' : `FALTAM ${14 - count} ESCOLHAS`}
           </button>
           {isFull ? (
-            <button
-              className="dr-go"
-              style={{ marginTop: 6, background: 'linear-gradient(180deg,#2b427a,#1a2a54)', color: '#ffd24a' }}
-              onClick={() => handleConfirmTeam(true)}
-            >
-              👁 ASSISTIR IA vs IA
-            </button>
+            <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+              <button
+                className="dr-go"
+                style={{
+                  flex: 1,
+                  height: 44,
+                  fontSize: 13,
+                  background: 'linear-gradient(180deg,#22c55e,#15803d)',
+                  color: '#fff',
+                }}
+                onClick={handleJoinPvpWithDraft}
+              >
+                🌐 PvP ({draftSeed})
+              </button>
+              <button
+                className="dr-go"
+                style={{
+                  flex: 1,
+                  height: 44,
+                  fontSize: 13,
+                  background: 'linear-gradient(180deg,#2b427a,#1a2a54)',
+                  color: '#ffd24a',
+                }}
+                onClick={() => handleConfirmTeam(true)}
+              >
+                👁 IA vs IA
+              </button>
+            </div>
           ) : null}
         </aside>
       </div>

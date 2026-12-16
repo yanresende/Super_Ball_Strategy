@@ -3,10 +3,12 @@ import {
   type ClientToServerMessage,
   type CustomSquadConfig,
   type MatchState,
+  type PvpLobbyPlayer,
   type RoundPlan,
   type SchoolId,
   type ServerToClientMessage,
   type TeamSide,
+  SCHOOL_PRESETS,
   createMatchState,
   createSeededRng,
   resolveSimultaneousRound,
@@ -19,6 +21,8 @@ export interface PlayerSeat {
   displayName: string;
   schoolId: SchoolId;
   customSquad?: CustomSquadConfig;
+  draftIds?: string[];
+  readyToStart: boolean;
 }
 
 export interface OutgoingMessage {
@@ -36,6 +40,7 @@ export class MatchRoom {
   public arenaId: ArenaId = 'escola_estrela';
   public state: MatchState;
   public seats: Partial<Record<TeamSide, PlayerSeat>> = {};
+  public lobbyOpen = true;
   private committedPlans: Partial<Record<TeamSide, RoundPlan>> = {};
   private halftimeReady = new Set<TeamSide>();
   private rngSeedCounter = 1;
@@ -68,19 +73,11 @@ export class MatchRoom {
     const otherSide: TeamSide = seat.side === 'home' ? 'away' : 'home';
     const other = this.seats[otherSide];
     if (!other) return [];
-    return [
-      {
-        clientId: other.clientId,
-        message: {
-          type: 'ROOM_STATE',
-          roomCode: this.roomCode,
-          assignedSide: otherSide,
-          opponentConnected: false,
-          opponentReady: false,
-          state: this.state,
-        },
-      },
-    ];
+    if (this.state.roundNumber === 1 && Object.keys(this.committedPlans).length === 0) {
+      this.lobbyOpen = true;
+      other.readyToStart = false;
+    }
+    return this.broadcastRoomState();
   }
 
   public handleMessage(clientId: string, msg: ClientToServerMessage): OutgoingMessage[] {
@@ -93,7 +90,18 @@ export class MatchRoom {
       return [{ clientId, message: { type: 'ERROR', message: 'Cliente não está sentado nesta sala.' } }];
     }
 
+    if (msg.type === 'START_MATCH') {
+      seat.readyToStart = true;
+      if (this.seats.home?.readyToStart && this.seats.away?.readyToStart) {
+        this.lobbyOpen = false;
+      }
+      return this.broadcastRoomState();
+    }
+
     if (msg.type === 'COMMIT_PLAN') {
+      if (this.lobbyOpen) {
+        return [{ clientId: seat.clientId, message: { type: 'ERROR', message: 'Aguardando ambos os jogadores clicarem em Iniciar Partida.' } }];
+      }
       return this.handleCommit(seat, msg.plan);
     }
 
@@ -109,6 +117,9 @@ export class MatchRoom {
     }
 
     if (msg.type === 'REMATCH') {
+      this.lobbyOpen = true;
+      if (this.seats.home) this.seats.home.readyToStart = false;
+      if (this.seats.away) this.seats.away.readyToStart = false;
       this.rebuildMatch();
       return this.broadcastRoomState();
     }
@@ -135,16 +146,24 @@ export class MatchRoom {
       this.arenaId = msg.arenaId;
     }
 
+    const validDraftIds =
+      Array.isArray(msg.draftIds) && msg.draftIds.length === 11 ? msg.draftIds : undefined;
+
     this.seats[side] = {
       clientId,
       side,
       displayName: msg.displayName || (side === 'home' ? 'Treinador Casa' : 'Treinador Visitante'),
       schoolId: msg.schoolId,
       customSquad: msg.customSquad,
+      draftIds: validDraftIds,
+      readyToStart: false,
     };
 
     // Reinicia estado quando os jogadores se conectam antes da rodada 2
     if (this.state.roundNumber === 1 && Object.keys(this.committedPlans).length === 0) {
+      this.lobbyOpen = true;
+      if (this.seats.home) this.seats.home.readyToStart = false;
+      if (this.seats.away) this.seats.away.readyToStart = false;
       this.rebuildMatch();
     }
 
@@ -159,8 +178,10 @@ export class MatchRoom {
       homeSchool: this.seats.home?.schoolId ?? 'estrela',
       awaySchool: this.seats.away?.schoolId ?? 'cascata',
       customHomeSquad: this.seats.home?.customSquad,
+      homeDraftIds: this.seats.home?.draftIds,
+      awayDraftIds: this.seats.away?.draftIds,
       arenaId: this.arenaId,
-      initialSpirit: 12,
+      initialSpirit: 16,
     });
   }
 
@@ -218,8 +239,26 @@ export class MatchRoom {
     return [];
   }
 
+  private toLobbyPlayer(seat?: PlayerSeat): PvpLobbyPlayer | undefined {
+    if (!seat) return undefined;
+    const isDraft = Boolean(seat.draftIds && seat.draftIds.length === 11);
+    const squadLabel = isDraft
+      ? 'Draft Estelar (Super Onze)'
+      : seat.customSquad
+        ? seat.customSquad.displayName
+        : SCHOOL_PRESETS[seat.schoolId]?.displayName ?? seat.schoolId;
+    return {
+      displayName: seat.displayName,
+      isDraft,
+      squadLabel,
+      readyToStart: seat.readyToStart,
+    };
+  }
+
   private broadcastRoomState(): OutgoingMessage[] {
     const out: OutgoingMessage[] = [];
+    const homePlayer = this.toLobbyPlayer(this.seats.home);
+    const awayPlayer = this.toLobbyPlayer(this.seats.away);
     for (const side of ['home', 'away'] as const) {
       const seat = this.seats[side];
       if (!seat) continue;
@@ -232,6 +271,9 @@ export class MatchRoom {
           assignedSide: side,
           opponentConnected: Boolean(this.seats[otherSide]),
           opponentReady: Boolean(this.committedPlans[otherSide]),
+          lobbyOpen: this.lobbyOpen,
+          homePlayer,
+          awayPlayer,
           state: this.state,
         },
       });
